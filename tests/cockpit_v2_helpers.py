@@ -207,3 +207,20 @@ def event(n, type_, **data):
     return {"id": n, "at": f"2026-10-30T10:00:{n:02d}+00:00", "type": type_, "cycle": "x", "data": data}
 
 
+
+
+PAGES = ["/overview", "/live", "/decisions", "/runs", "/analytics", "/submission", "/settings", "/setup", "/run", "/audit",
+         "/cycles/alpha-1", "/cycles/alpha-1/models", "/cycles/alpha-1/features", "/cycles/alpha-1/attempts",
+         "/cycles/alpha-1/report", "/cycles/alpha-1/rounds", "/cycles/alpha-1/guidance", "/cycles/nope"]
+
+
+def one_project(tmp_path, state="AWAITING_PLAN_APPROVAL", name="proj", attempts=ALPHA, extra=None, **kwargs):
+    """A single project whose cycle (``alpha-1``) is in ``state``, served through a root with fake controllers."""
+    extra = extra or {}
+    folder = build_project(Path(tmp_path).resolve() / name, "alpha-1", state, attempts, **kwargs)
+    return folder, single_of(folder, **extra)
+
+
+def controller_of(r) -> FakeController:
+    (project,) = r.root.projects()
+    return r.app.registry.controller_for(project)
