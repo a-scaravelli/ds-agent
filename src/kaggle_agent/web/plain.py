@@ -104,7 +104,7 @@ CONTROLLER_TEXT = {
 INTERNAL_NAMES = (
     *CYCLE_STATES,
     *(name for name in EVENT_TEXT if "_" in name),
-    *(name for name in DECISION_TEXT),
+    *(name for name in DECISION_TEXT if "_" in name),  # "guidance" is also a plain word
     "feature_engineering", "auto_resume", "decisions.jsonl", "events.jsonl",
 )
 

@@ -241,7 +241,7 @@ def register(app) -> None:
     @get("/settings")
     def settings_page():
         src = _source()
-        return _page("settings.html", src, **_setup_context(), **_run_context(),
+        return _page("settings.html", src, **{**_setup_context(), **_run_context()},
                      entries=audit.timeline(project()) if project() else [])
 
     def _active_run(src):

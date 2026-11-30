@@ -101,6 +101,7 @@ class RunController:
         self.job_timeout = job_timeout
         self.heavy_job_timeout = heavy_job_timeout
         self.claude_timeout = claude_timeout
+        self._last_exit = None
         self.gate = gate  # the run gate of a projects root (None for a single project)
         self._lock = threading.RLock()
         self._children: dict[int, subprocess.Popen] = {}
@@ -304,6 +305,7 @@ class RunController:
             deadline = time.monotonic() + self.spawn_wait
             while time.monotonic() < deadline and proc.poll() is None and not self.lock_held():
                 time.sleep(0.05)
+            self._last_exit = proc.poll()  # read by resume_after_decision (an immediate failing exit)
         return {"pid": proc.pid, "command": command}
 
     def _reap(self, proc) -> None:
@@ -352,17 +354,18 @@ class RunController:
         ``started`` | ``already_running`` | ``failed`` (could not start, or exited at once with an error).
         The decision stays saved whatever happens here, and ``launch`` writes no audit entry.
         """
-        try:
-            info = self.launch("resume")
-        except OtherProjectActive as exc:
-            text = str(exc)
-            return {"state": "failed", "message": f"{text[:1].upper()}{text[1:]}. Only one run at a time."}
-        except Conflict:
-            return {"state": "already_running", "message": "The run is already going and will use your decision."}
-        except (OSError, ValueError) as exc:
-            return {"state": "failed", "message": f"the run could not start ({getattr(exc, 'strerror', None) or exc})"}
-        proc = self._children.get(info["pid"])
-        code = proc.poll() if proc is not None else None
+        with self._lock:  # the same lock as launch: the exit code read below is the one of OUR start
+            self._last_exit = None
+            try:
+                self.launch("resume")
+            except OtherProjectActive as exc:
+                text = str(exc)
+                return {"state": "failed", "message": f"{text[:1].upper()}{text[1:]}. Only one run at a time."}
+            except Conflict:
+                return {"state": "already_running", "message": "The run is already going and will use your decision."}
+            except (OSError, ValueError) as exc:
+                return {"state": "failed", "message": f"the run could not start ({getattr(exc, 'strerror', None) or exc})"}
+            code = self._last_exit
         if code is not None:
             state, text = describe_code(code)
             if state == "failed":

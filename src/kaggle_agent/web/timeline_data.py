@@ -171,7 +171,7 @@ def group_rounds(pairs: list[tuple[str, dict]]) -> list[dict]:
         else:
             n += 1
             label = f"Round {n}"
-        out.append({"label": label, "items": groups[key]})
+        out.append({"label": label, "entries": groups[key]})
     out.sort(key=lambda g: g["label"] != "Setup")
     return out
 
