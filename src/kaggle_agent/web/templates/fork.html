@@ -8,7 +8,7 @@
 {% if active_state != 'STOPPED' %}<div class="warnings" role="status">The current cycle {{ active }} is {{ active_state or 'not started' }}: a new run can start only after its review was accepted and no run is active.</div>{% endif %}
 {% if runs %}
 <form id="fork-form" class="stack panel" data-url="{{ url_for('writes.run_fork') }}" data-attempts='{{ attempts | tojson }}'>
-<label>Start from run<select name="from_run">{% for r in runs %}<option value="{{ r.id }}">{{ r.id }} ({{ r.state }})</option>{% endfor %}</select></label>
+<label>Start from run<select name="from_run">{% for r in runs %}<option value="{{ r.id }}">{{ r.id }} ({{ r.state | plain_state }})</option>{% endfor %}</select></label>
 <label>and attempt<select name="from_attempt"><option value="">(the run as a whole)</option></select></label>
 <fieldset><legend>Protocol</legend>
 <label class="check"><input type="radio" name="protocol" value="same" checked> Same frozen protocol: the scores stay comparable with the origin</label>

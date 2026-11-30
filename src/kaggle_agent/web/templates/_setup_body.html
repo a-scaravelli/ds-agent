@@ -38,7 +38,7 @@
 
 <fieldset><legend>Models per role (optional)</legend>
 {% for role in ('coordinator', 'data', 'feature_engineering', 'modeling', 'reviewer', 'writer') %}
-<label>{{ role }}<input name="models.{{ role }}" value="{{ mods.get(role, '') }}" placeholder="default model of the Claude CLI"></label>
+<label>Model for {{ {"coordinator": "the coordinator", "data": "the data analyst", "feature_engineering": "the feature designer", "modeling": "the model builder", "reviewer": "the reviewer", "writer": "the code writer"}[role] }}<input name="models.{{ role }}" value="{{ mods.get(role, '') }}" placeholder="default model of the Claude CLI"></label>
 {% endfor %}
 </fieldset>
 
