@@ -23,7 +23,7 @@
 </div>
 <p id="run-message" class="note" role="status"></p>
 <p class="note">Pause finishes the current call or candidate, then stops at a safe point. Stop sends the run a stop signal, waits, then forces it; the cycle can be resumed afterwards.</p>
-<label><input type="checkbox" id="auto-resume" data-post="{{ url_for('writes.settings') }}"{% if auto_resume %} checked{% endif %}> After I save a decision, resume the run by itself</label>
+<label><input type="checkbox" id="auto-resume" data-post="{{ url_for('writes.settings') }}"{% if auto_resume %} checked{% endif %}> Approve also starts the run: when I approve a plan, give guidance or accept the review, the run starts or continues in the same click</label>
 </section>
 
 <dialog id="stop-dialog" aria-labelledby="stop-h">

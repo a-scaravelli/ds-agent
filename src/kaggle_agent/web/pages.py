@@ -147,7 +147,7 @@ def register(app) -> None:
                    if str(r["what"]).startswith("run.") or r["what"] in (
                        "finished", "paused", "stopped", "suspended", "error")][-20:]
         return _page("run_control.html", src, state=state, started=started, history=history,
-                     auto_resume=bool(settings.get("auto_resume")))
+                     auto_resume=store.approve_starts_run(project()) if project() else True)
 
     @get("/decisions")
     def decisions_page():

@@ -66,10 +66,13 @@
     var jobTarget = button.getAttribute("data-target");
     post(button.getAttribute("data-post"), body).then(function (r) {
       var ok = r.status >= 200 && r.status < 300;
-      show(messageNode(), ok ? "Done." : errorText(r), !ok);
+      var run = ok && r.json && r.json.data ? r.json.data.run : null;
+      show(messageNode(), ok ? ((run && run.message) || "Done.") : errorText(r), !ok || (run && run.state === "failed"));
       if (!ok) { button.dataset.requestId = ""; return; }
       if (jobTarget) { followJob(button, r.json.data.id, jobTarget); return; }
-      if (button.getAttribute("data-after") === "reload") { window.location.reload(); }
+      if (button.getAttribute("data-after") === "reload") {
+        window.setTimeout(function () { window.location.reload(); }, run ? 1500 : 0);  // the plain outcome stays readable
+      }
     });
   });
 
@@ -108,8 +111,9 @@
       };
       post(own.getAttribute("data-post"), body).then(function (r) {
         var ok = r.status === 200;
-        show(document.getElementById("decision-message"), ok ? "Done." : errorText(r), !ok);
-        if (ok) { window.location.reload(); }
+        var run = ok && r.json && r.json.data ? r.json.data.run : null;
+        show(document.getElementById("decision-message"), ok ? ((run && run.message) || "Done.") : errorText(r), !ok);
+        if (ok) { window.setTimeout(function () { window.location.reload(); }, run ? 1500 : 0); }
       });
     });
   }

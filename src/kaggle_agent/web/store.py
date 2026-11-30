@@ -202,6 +202,42 @@ def mtime(path) -> float | None:
 # -- locks ---------------------------------------------------------------------------------------
 
 
+GATE_LOCK = ".cockpit-gate.lock"
+PROJECT_MARKERS = ("config.toml", "registry.db", "project.json", COCKPIT_DIR)
+
+
+def approve_starts_run(project_dir) -> bool:
+    """The 'approve also starts the run' setting: on when the key is absent (the default), off only when false.
+
+    It is the ``auto_resume`` key of ``settings.json`` (the same key and endpoint as before ticket 31).
+    """
+    settings = read_json(cockpit_path(project_dir, "settings.json"), {}) or {}
+    return not (isinstance(settings, dict) and settings.get("auto_resume") is False)
+
+
+def gate_lock(root) -> "FileLock":
+    """The root-wide lock of the run gate: a file in the projects root, outside any ``cockpit/`` folder."""
+    return FileLock(Path(root) / GATE_LOCK)
+
+
+def list_project_folders(root) -> list[Path]:
+    """Sub-folders of the projects root that look like a project (not hidden), sorted by name."""
+    try:
+        entries = sorted(Path(root).iterdir(), key=lambda p: p.name)
+    except OSError:
+        return []
+    return [p for p in entries if not p.name.startswith(".") and p.is_dir()
+            and any((p / marker).exists() for marker in PROJECT_MARKERS)]
+
+
+def make_project_folder(root, folder: str) -> Path:
+    """Create ``<root>/<folder>/cockpit/`` (a new project); an existing folder is never touched (FileExistsError)."""
+    target = Path(root) / folder
+    target.mkdir(parents=False, exist_ok=False)
+    (target / COCKPIT_DIR).mkdir()
+    return target
+
+
 def lock_is_held(path) -> bool:
     """True if another process holds ``flock`` on the file (never creates the file)."""
     try:

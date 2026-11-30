@@ -223,7 +223,7 @@ def register(get, source) -> None:
                        "finished", "paused", "stopped", "suspended", "error", "run_start")][-30:]
         settings = (store.read_json(store.cockpit_path(project, "settings.json"), {}) or {}) if project else {}
         return _ok({"run": state, "limits": limits, "history": history,
-                    "settings": {"auto_resume": bool(settings.get("auto_resume"))},
+                    "settings": {"auto_resume": store.approve_starts_run(project) if project else True},
                     "project_started": project is not None and store.exists(store.project_path(project, "project.json"))})
 
     @get("/decisions/pending")

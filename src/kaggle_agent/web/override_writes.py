@@ -181,7 +181,8 @@ def _override(kind: str):
     project, body = _project(), _body()
     request_id = _request_id(body)
     if (existing := decisions.find_by_request(project, request_id)) is not None:
-        return _ok({"decision": existing["id"], "duplicate": True, "resumed": False, "warnings": []})
+        return _ok({"decision": existing["id"], "duplicate": True, "resumed": False,
+                    "run": {"state": "off", "message": "Already saved."}, "warnings": []})
     src = _source()
     cycle_id, cycle = _active(src)
     if kind == "try_this" and "from_round" not in body:
