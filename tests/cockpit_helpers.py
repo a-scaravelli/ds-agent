@@ -286,11 +286,12 @@ def api(client, url, status=200):
 
 def all_page_urls(run=RUN_A):
     return [
-        "/", f"/cycles/{run}", f"/cycles/{run}/rounds", f"/cycles/{run}/rounds/run-a-R1",
+        "/overview", "/runs", f"/cycles/{run}", f"/cycles/{run}/rounds", f"/cycles/{run}/rounds/run-a-R1",
         f"/cycles/{run}/attempts", f"/cycles/{run}/traces", f"/cycles/{run}/traces/3",
         f"/cycles/{run}/report", f"/cycles/{run}/guidance", "/attempts/a1", "/suggestions",
         # ticket 27: the cockpit pages
-        "/live", "/run", "/decisions", "/setup", "/environment", "/audit",
+        "/live", "/run", "/decisions", "/setup", "/environment", "/audit", "/settings", "/analytics", "/submission",
+        f"/cycles/{run}/models", f"/cycles/{run}/features",
         # ticket 29: the performance analytics pages
         "/attempts/a1/analytics", f"/runs/{run}/compare", f"/runs/{run}/compare?sort=score&order=desc&q=trees",
         f"/runs/{run}/compare?ids=a1,a3", f"/runs/{run}/paired", f"/runs/{run}/paired?a=a1&b=a3",

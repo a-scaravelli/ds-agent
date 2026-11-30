@@ -152,3 +152,22 @@ def _question_words(state, question) -> str:
     if "review" in text:
         return "review the final report"
     return "the run needs a decision"
+
+
+AUDIT_TEXT = {
+    "run.start": "You started the run", "run.resume": "You resumed the run", "run.pause": "You asked the run to pause",
+    "run.stop": "You stopped the run", "config.save": "You saved the settings", "settings.change": "You changed a setting",
+    "project.create": "You created the project", "limits.extend": "You changed the limits",
+    "note.add": "You added a note", "note.edit": "You edited a note", "note.delete": "You deleted a note",
+    "tags.set": "You set tags",
+}
+
+
+def audit_text(what) -> str:
+    """A sentence for an audit entry (the raw name stays in the title of the cell)."""
+    text = str(what or "")
+    if text.startswith("decision."):
+        return DECISION_TEXT.get(text[len("decision."):], "You made a decision")
+    if text in AUDIT_TEXT:
+        return AUDIT_TEXT[text]
+    return text.replace(".", " ").replace("_", " ").capitalize() if text else "-"

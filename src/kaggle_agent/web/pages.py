@@ -3,7 +3,7 @@
 from flask import current_app, redirect, render_template, request, url_for
 
 from . import analytics_pages, override_pages, report_export
-from . import data
+from . import data, features_data, flow_data, models_data, overview_data, timeline_data
 from . import audit, decisions, live, store
 from kaggle_agent.proposals import ALLOWED_LIBRARIES
 
@@ -21,6 +21,38 @@ def register(app) -> None:
         return app.route(rule, methods=["GET"], provide_automatic_options=False)
 
     @get("/")
+    def project_root():
+        return redirect(url_for("overview"))
+
+    @get("/overview")
+    def overview():
+        src = _source()
+        run_id = request.args.get("run") or decisions.cycle_id_of(src)
+        if run_id is None:
+            return _page("overview.html", src, ov=None)
+        run = data.run_row(src, run_id)
+        return _page("overview.html", src, run, ov=overview_data.build(src, run_id), show_run_tabs=False)
+
+    @get("/cycles/<path:cycle_id>/models/<family_slug>")
+    def model_family_page(cycle_id, family_slug):
+        src = _source()
+        run = data.run_row(src, cycle_id)
+        return _page("model_family.html", src, run, fam=models_data.family(src, cycle_id, family_slug),
+                     show_run_tabs=True)
+
+    @get("/cycles/<path:cycle_id>/models")
+    def models_page(cycle_id):
+        src = _source()
+        run = data.run_row(src, cycle_id)
+        return _page("models.html", src, run, models=models_data.build(src, cycle_id), show_run_tabs=True)
+
+    @get("/cycles/<path:cycle_id>/features")
+    def features_page(cycle_id):
+        src = _source()
+        run = data.run_row(src, cycle_id)
+        return _page("features.html", src, run, fx=features_data.build(src, cycle_id), show_run_tabs=True)
+
+    @get("/runs")
     def cycles():
         src = _source()
         q = request.args.get("q") or None
@@ -117,10 +149,22 @@ def register(app) -> None:
         run = data.run_row(src, detail["run_id"])
         return _page("attempt.html", src, run, a=detail, **override_pages.override_context(src, detail["run_id"]))
 
+    def _global_redirect(name):
+        links = current_app.config.get("ROOT_LINKS")
+        if links is None:
+            return None
+        slug = request.script_root.rsplit("/", 1)[-1]
+        return redirect(f"{links[name]}?project={slug}")
+
     @get("/suggestions")
     def suggestions():
+        if (go := _global_redirect("suggestions")) is not None:
+            return go
         src = _source()
-        return _page("suggestions.html", src, items=data.suggestions(src))
+        items = [{**i, "url": url_for("cycle", cycle_id=i["origin_cycle"]),
+                  "spawned": [{"id": c, "url": url_for("cycle", cycle_id=c)} for c in i["spawned_cycles"]],
+                  "project": None} for i in data.suggestions(src)]
+        return _page("suggestions.html", src, items=items)
 
     # -- cockpit pages: live progress, run control, decisions, setup, environment, audit ----------
 
@@ -133,21 +177,30 @@ def register(app) -> None:
     @get("/live")
     def live_page():
         src = _source()
-        recent = live.events_after(project(), 0, 10 ** 9)[-60:] if project() else []
-        return _page("live.html", src, recent=recent)
+        ctl = controller()
+        try:
+            state = ctl.state() if ctl else {"state": "idle"}
+        except Exception:
+            state = {"state": "idle"}
+        events = flow_data.read_events(project())[-2000:]
+        recent = events[-60:]
+        return _page("live.html", src, recent=recent, tl=timeline_data.build(src, state, events),
+                     flow=flow_data.build(src, state, events))
 
-    @get("/run")
-    def run_control():
-        src = _source()
+    def _run_context() -> dict:
         ctl = controller()
         state = ctl.state() if ctl else {"state": "idle", "label": "idle", "text": "Nothing is running."}
-        settings = (store.read_json(store.cockpit_path(project(), "settings.json"), {}) or {}) if project() else {}
         started = bool(project()) and store.exists(store.project_path(project(), "project.json"))
         history = [r for r in (audit.timeline(project()) if project() else [])
                    if str(r["what"]).startswith("run.") or r["what"] in (
                        "finished", "paused", "stopped", "suspended", "error")][-20:]
-        return _page("run_control.html", src, state=state, started=started, history=history,
-                     auto_resume=store.approve_starts_run(project()) if project() else True)
+        return {"state": state, "started": started, "history": history,
+                "auto_resume": store.approve_starts_run(project()) if project() else True}
+
+    @get("/run")
+    def run_control():
+        src = _source()
+        return _page("run_control.html", src, **_run_context())
 
     @get("/decisions")
     def decisions_page():
@@ -173,14 +226,44 @@ def register(app) -> None:
                      lead=store.lead_toml_summary(project()) if project() else None,
                      notices=store.read_notices(project()) if project() else [], report=report)
 
-    @get("/setup")
-    def setup():
-        src = _source()
+    def _setup_context() -> dict:
         ctl = controller()
         raw = store.read_toml(ctl.config_path) if ctl else None
         started = bool(project()) and store.exists(store.project_path(project(), "project.json"))
-        return _page("setup.html", src, cfg=raw or {}, config_exists=raw is not None, started=started,
-                     libraries=list(ALLOWED_LIBRARIES))
+        return {"cfg": raw or {}, "config_exists": raw is not None, "started": started,
+                "libraries": list(ALLOWED_LIBRARIES)}
+
+    @get("/setup")
+    def setup():
+        src = _source()
+        return _page("setup.html", src, **_setup_context())
+
+    @get("/settings")
+    def settings_page():
+        src = _source()
+        return _page("settings.html", src, **_setup_context(), **_run_context(),
+                     entries=audit.timeline(project()) if project() else [])
+
+    def _active_run(src):
+        return decisions.cycle_id_of(src) if project() else None
+
+    @get("/analytics")
+    def analytics_tab():
+        src = _source()
+        run_id = _active_run(src)
+        if run_id is None:
+            return _page("tab_empty.html", src, title="Analytics",
+                         message="Analytics appear when the project has a run with scored attempts.")
+        return current_app.view_functions["analytics_compare"](run_id)
+
+    @get("/submission")
+    def submission_tab():
+        src = _source()
+        run_id = _active_run(src)
+        if run_id is None:
+            return _page("tab_empty.html", src, title="Submission",
+                         message="The submission is prepared once a run has a final result.")
+        return current_app.view_functions["submission_page"](run_id)
 
     @get("/environment")
     def environment_page():

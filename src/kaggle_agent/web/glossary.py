@@ -110,3 +110,10 @@ def family_slug(name) -> str:
         return "not-described"
     import re
     return re.sub(r"[^a-z0-9]+", "-", str(name).lower()).strip("-") or "family"
+
+
+def family_key(name) -> str:
+    """The key that groups the same family written in different ways ('LightGBM', 'lightgbm'); '' for no family."""
+    if name is None or str(name).strip() == "":
+        return ""
+    return _family_key(name) or family_slug(name)
