@@ -91,8 +91,6 @@ def test_no_internal_state_or_event_name_appears_on_a_main_screen(tmp_path, stat
         main = re.sub(r"<(script|style)\b.*?</\1>", "", main, flags=re.S)
         main = re.sub(r"""(?:href|src|action|data-[\w-]+|value|id|class|name|title|aria-[\w]+)="[^"]*"|'[^']*'""", "", main)
         if "/api/" in path:
-            for key in ("cycle_state", "controller"):
-                main = main.replace(f'"{key}"', "")
             main = re.sub(r'"(?:cycle_state|controller)":\s*"?[A-Za-z_]*"?', "", main)
         for raw in INTERNAL_NAMES:
             assert not re.search(rf"(?<![\w-]){re.escape(raw)}(?![\w-])", main), (path, raw)
