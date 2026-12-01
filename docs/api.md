@@ -1058,7 +1058,7 @@ Body `target` and `tags` (a list of at most 20 short texts; the latest list repl
 
 ### POST /api/settings
 
-Body `auto_resume` (boolean): resume the run by itself after a decision is saved.
+Body `auto_resume` (boolean): approving a plan, giving guidance or accepting a review also starts or resumes the run (ticket 31: on when the key is absent; only an explicit `false` turns it off). One audit entry per call.
 
 ## Registry file notes
 
