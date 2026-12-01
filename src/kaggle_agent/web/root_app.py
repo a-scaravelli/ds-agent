@@ -14,11 +14,11 @@ shows the 'choose a project' page and an unprefixed ``/api/...`` answers 404 and
 import re
 import threading
 import time
-from urllib.parse import quote
 
 from flask import Flask, jsonify, redirect, render_template, request, url_for
 from werkzeug.exceptions import HTTPException, MethodNotAllowed, NotFound
 from werkzeug.routing import RequestRedirect
+from werkzeug.urls import iri_to_uri
 
 from kaggle_agent.proposals import ValidationError
 
@@ -27,6 +27,12 @@ from .app import API_VERSION, create_app
 from .controller import RunController
 from .environment import Environment
 from .projects import ProjectsRoot, RunGate
+
+
+def quote(text: str) -> str:
+    """A path piece safe in a URL (stdlib ``urllib`` is not allowed in the web package)."""
+    return iri_to_uri(str(text)).replace("?", "%3F").replace("#", "%23")
+
 
 PREFIX = re.compile(r"^/p/([^/]+)(/.*)?$")
 ROOT_LINKS = {"projects": "/", "suggestions": "/suggestions", "learnings": "/learnings",

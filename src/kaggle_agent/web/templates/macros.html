@@ -22,8 +22,9 @@
 {# a stored JSON value shown as nested definition lists and lists #}
 {% macro value(v, markdown_keys=()) %}
 {% if v is mapping %}
+{% set plan_labels = {"feature_engineering": "Feature ideas", "validation": "How it is checked", "metric": "Metric", "models": "Models to try", "baseline": "Simple baseline"} %}
 <dl class="facts">{% for k, item in v.items() %}
-<dt>{{ k }}</dt><dd>{% if k in markdown_keys and item is string %}{{ md(item) }}{% else %}{{ value(item, markdown_keys) }}{% endif %}</dd>
+<dt>{{ plan_labels.get(k, k) }}</dt><dd>{% if k in markdown_keys and item is string %}{{ md(item) }}{% else %}{{ value(item, markdown_keys) }}{% endif %}</dd>
 {% endfor %}</dl>
 {% elif v is iterable and v is not string %}
 {% if v %}<ul>{% for item in v %}<li>{{ value(item, markdown_keys) }}</li>{% endfor %}</ul>{% else %}-{% endif %}

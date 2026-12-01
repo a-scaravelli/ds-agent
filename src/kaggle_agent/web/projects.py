@@ -87,10 +87,10 @@ class ProjectsRoot:
     def projects(self) -> list[Project]:
         if self.is_single:
             folder = self.single
-            return [Project(slugify(folder.resolve().name), folder, self.db or folder / "registry.db", self.config)]
+            return [Project(slugify(folder.resolve().name), folder, self.db or store.registry_file(folder), self.config)]
         folders = store.list_project_folders(self.root)
         slugs = assign_slugs([f.name for f in folders])
-        return [Project(slug, f, f / "registry.db") for slug, f in zip(slugs, folders)]
+        return [Project(slug, f, store.registry_file(f)) for slug, f in zip(slugs, folders)]
 
     def by_slug(self, slug: str) -> Project | None:
         return next((p for p in self.projects() if p.slug == slug), None)
@@ -102,7 +102,7 @@ class ProjectsRoot:
         if not isinstance(name, str) or not NAME_OK.fullmatch(name.strip()) or name.strip().endswith((".", " ")):
             raise ValueError("a project name has 1 to 64 letters, digits, spaces, dots, dashes or underscores")
         clean = name.strip()
-        taken = {slugify(f.name) for f in self.root.iterdir()} if self.root.is_dir() else set()
+        taken = {slugify(n) for n in store.folder_names(self.root)}
         if slugify(clean) in taken:
             raise FileExistsError(clean)
         folder = store.make_project_folder(self.root, clean)

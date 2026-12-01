@@ -230,6 +230,19 @@ def list_project_folders(root) -> list[Path]:
             and any((p / marker).exists() for marker in PROJECT_MARKERS)]
 
 
+def registry_file(folder) -> Path:
+    """The registry file of a project folder (the web only reads it, through a read-only registry)."""
+    return Path(folder) / "registry.db"
+
+
+def folder_names(root) -> set[str]:
+    """Names of every entry of the projects root (a name that is taken, hidden or not)."""
+    try:
+        return {p.name for p in Path(root).iterdir()}
+    except OSError:
+        return set()
+
+
 def make_project_folder(root, folder: str) -> Path:
     """Create ``<root>/<folder>/cockpit/`` (a new project); an existing folder is never touched (FileExistsError)."""
     target = Path(root) / folder
