@@ -300,6 +300,10 @@ The old `/cycles/<id>/metrics` and `/cycles/<id>/reports` URLs answer 301 to `/c
 Origin check, audit first): `/api/holdout/unseal`, `/api/decisions/choose-model`, `/api/decisions/bar-override`,
 `/api/decisions/steering`, `/api/decisions/try-this`, `/api/jobs/rerun`, `/api/jobs/finalize`, `/api/jobs/reproduce`,
 `/api/jobs/predict`, `/api/run/fork`, `/api/submission/preview`, `/api/submission/confirm`, `/api/submission/recover`.
+**Ticket 31 routes.** Read routes of a project: `/api/waiting`, `/api/project`, `/api/flow`, `/api/timeline`, `/api/runs/<id>/overview`,
+`/api/runs/<id>/matrix`, `/api/runs/<id>/models`, `/api/runs/<id>/models/<family_slug>`, `/api/runs/<id>/feature-effects`; on the projects
+root `/api/projects` (GET the cards, POST creates a project). Shapes and bodies are in `docs/api.md`; the Cockpit v2 section below says how
+projects are mounted under `/p/<slug>/`.
 Shapes and bodies are in `docs/api.md`.
 
 ### Run control, live progress, decisions and files (ticket 27)
