@@ -78,6 +78,8 @@ FINISH_ONLY = {"/api/runs/<id>/labels", "/api/runs/<id>/origin", "/api/runs/<id>
                "/api/runs/<id>/submissions/preview", "/api/runs/<id>/gap", "/api/runs/<id>/bar-override",
                "/api/history", "/api/learnings", "/api/overrides/pending"}
 # downloads are not JSON: documented as "FILE", like the stream is documented as "SSE"
+# ticket 31: the family page needs a slug and the feature effects vary with the run; both are checked by tests/test_cockpit_v2_runs.py
+V2_ONLY = {"/api/runs/<id>/models/<family_slug>", "/api/runs/<id>/feature-effects"}
 NOT_JSON = {"/api/events/stream", "/api/runs/<id>/report.md", "/api/runs/<id>/bundle/files/<name>",
             "/api/jobs/<id>/predictions.csv"}
 
@@ -119,11 +121,11 @@ def test_every_endpoint_has_the_documented_shape(cockpit_client):
     assert rules - NOT_JSON == set(shapes), (rules - NOT_JSON) ^ set(shapes)
     nonempty = 0
     for endpoint in shapes:
-        if endpoint in LIVE_ONLY | ANALYTICS_ONLY | FINISH_ONLY:
+        if endpoint in LIVE_ONLY | ANALYTICS_ONLY | FINISH_ONLY | V2_ONLY:
             continue
         body = api(cockpit_client, endpoint_url(endpoint))
         nonempty += bool(check_shape(endpoint, body))
-    assert nonempty == len(shapes) - len(LIVE_ONLY | ANALYTICS_ONLY | FINISH_ONLY)  # the fixture has data for every endpoint
+    assert nonempty == len(shapes) - len(LIVE_ONLY | ANALYTICS_ONLY | FINISH_ONLY | V2_ONLY)  # the fixture has data for every endpoint
     # the other run (running, nothing read) and the attempt without scores have the same shapes
     check_shape("/api/runs/<id>", api(cockpit_client, f"/api/runs/{RUN_B}"))
     check_shape("/api/runs/<id>/holdout", api(cockpit_client, f"/api/runs/{RUN_B}/holdout"))
@@ -229,7 +231,7 @@ def test_an_old_registry_file_gives_200_with_empty_sections_and_warnings(cockpit
     holdout = api(client, f"/api/runs/{RUN_A}/holdout")["data"]  # the reads table still exists
     assert holdout["status"] == "sealed" and holdout["score"] is None  # sealed: no number before the DS unsealed it
     # the pages render with a note instead of failing
-    for url in ("/", f"/cycles/{RUN_A}", f"/cycles/{RUN_A}/rounds", f"/cycles/{RUN_A}/attempts",
+    for url in ("/runs", f"/cycles/{RUN_A}", f"/cycles/{RUN_A}/rounds", f"/cycles/{RUN_A}/attempts",
                 f"/cycles/{RUN_A}/traces", f"/cycles/{RUN_A}/report", f"/cycles/{RUN_A}/guidance",
                 "/attempts/a1", "/suggestions"):
         html = page(client, url)
@@ -253,7 +255,7 @@ def test_an_old_file_without_the_cycle_columns_gives_a_503_page_not_a_500(cockpi
     for url in (f"/api/runs/{RUN_A}", f"/cycles/{RUN_A}"):
         response = client.get(url)
         assert response.status_code == 503 and "Traceback" not in response.get_data(as_text=True)
-    assert client.get("/").status_code == 200
+    assert client.get("/runs").status_code == 200
 
 
 # 10

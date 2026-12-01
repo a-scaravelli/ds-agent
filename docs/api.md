@@ -1152,3 +1152,167 @@ records the existing submission and sends nothing; `confirm: true`.
 
 `target` may also be `{"type": "competition"}`; a note may carry `tags`.
 
+
+## Cockpit v2 endpoints (ticket 31)
+
+These answer inside a project: `/p/<project>/api/...` through a projects root, or `/api/...` of a single project
+(`--project`). With several projects an unprefixed `/api/...` of any method answers 404 with
+`{"api_version": 1, "error": {"status": 404, "title": ..., "message": "several projects exist: use /p/<project>/api/..."}}`
+and nothing is read or written. The root itself has `GET /api/projects` (the cards) and `POST /api/projects`
+(the New project card: JSON `{"name": "..."}`, CSRF and Origin guarded; 200 with the Settings URL,
+400 for an invalid name, 403 without token or Origin, 409 for a name that exists; it creates
+`<root>/<folder>/cockpit/` and one audit entry, and never overwrites).
+
+The decision endpoints (`POST /api/decisions/plan`, `/guidance`, `/review`) now also start or resume the run
+by default (setting `auto_resume` of `POST /api/settings`, on when absent). Their answer has a new key
+`run`: `{"state": "started" | "already_running" | "failed" | "off", "message": "<plain words>"}`; the decision
+stays saved when the start fails, and `resumed` is kept.
+
+### GET /api/waiting
+
+Whether something waits for the DS: `active` (a question waits and no decision is saved for it), `saved` (a decision is saved and no run is active), the plain `text`, the `button` label and the `url` of the right decision, and `count` (0 or 1, the Decisions badge).
+
+```shape
+data: object
+active: boolean
+button: string
+count: integer
+kind: string|null
+saved: boolean
+saved_text: string|null
+text: string|null
+url: string
+```
+
+### GET /api/project
+
+The project card of this project: plain status (`status` is one of `waiting`, `running`, `finished`, `failed`, `paused`, `not_started`, `label` its plain words), `runs`, `best` result in plain words, the `waiting` object of `/api/waiting` and a `warning` when the registry cannot be read.
+
+```shape
+data: object
+best: string|null
+label: string
+name: string
+runs: integer
+status: string
+text: string|null
+waiting: object
+warning: string|null
+```
+
+### GET /api/flow
+
+The eight steps of the run in a row (plan, data, features, models, check, review, report, submission), each with `state` (`done`, `running`, `waiting`, `todo`, `failed`, `paused`), an icon, a label, a plain `words` text and its `details` (time, calls, result; `not recorded` when the data does not exist). The diagram follows the run over SSE: refetch on each `cockpit:event`.
+
+```shape
+data: object
+controller: string
+current: string|object|null
+cycle: string
+cycle_state: string
+state_text: string
+steps: array
+text: string|null
+```
+
+### GET /api/timeline
+
+The plain timeline of the run grouped by round, with the `now` and `next` sentences. `source` is `events` or `registry` (a run without an event log).
+
+```shape
+data: object
+cycle: string
+next: string
+now: string
+rounds: array
+source: string
+```
+
+### GET /api/runs/<id>/overview
+
+The Overview of a run: KPI cards, the line chart data and the matrix.
+
+```shape
+data: object
+attempt_count: integer
+described: boolean
+kpis: object
+line: object
+matrix: object
+run_id: string
+series: array
+```
+
+### GET /api/runs/<id>/matrix
+
+The model-family by round matrix: `rows` (family, cells with value, text, shade 1-5, best flag, link), `columns`, `legend` and the `min` and `max` texts.
+
+```shape
+data: object
+best_text: string|null
+columns: array
+direction: string
+empty: boolean
+legend: array
+max: string
+min: string
+rows: array
+```
+
+### GET /api/runs/<id>/models
+
+Every model family tried in the run: attempts, best score, gain over the baseline and rounds. Attempts without a describe.json fall in the `Not described` group.
+
+```shape
+data: object
+baseline: number
+baseline_text: string
+direction: string
+direction_text: string
+families: array
+metric: string
+metric_name: string
+run_id: string
+```
+
+### GET /api/runs/<id>/models/<family_slug>
+
+One model family: header texts, the column chart and its attempts. 404 for an unknown family.
+
+```shape
+data: object
+attempts: array
+baseline_text: string
+best_text: string|null
+chart: object
+described: boolean
+direction_text: string
+gain: number
+gain_text: string
+help: null
+metric: string
+metric_name: string
+name: string
+run_id: string
+slug: string
+```
+
+### GET /api/runs/<id>/feature-effects
+
+What each feature group added, from the ablation and the importance job. `described` is false (and no chart is given) for a run without describe.json.
+
+```shape
+data: object
+ablation: object|array|null
+ablation_chart: object|array|null
+caveat: string
+described: boolean
+direction_text: string
+importance: object|array|null
+importance_chart: object|array|null
+message: string|null
+metric: string
+metric_name: string
+run_id: string
+```
+

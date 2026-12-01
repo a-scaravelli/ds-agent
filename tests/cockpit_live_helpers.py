@@ -129,12 +129,15 @@ class SSE:
 
 class LiveProject:
     def __init__(self, tmp_path, scenario=None, grace=1.0, claude="in", sse=None, write_config=True,
-                 controller_kwargs=None, app_kwargs=None):
+                 controller_kwargs=None, app_kwargs=None, auto_resume=False):
         self.tmp = Path(tmp_path)
         self.dir = self.tmp / "proj"
         self.dir.mkdir(parents=True, exist_ok=True)
         self.scenario_file = self.tmp / "scenario.json"
         self.set_scenario(scenario or {})
+        if auto_resume is not None:  # since ticket 31 a decision starts the run by default: these tests drive it by hand
+            (self.dir / "cockpit").mkdir(exist_ok=True)
+            (self.dir / "cockpit" / "settings.json").write_text(json.dumps({"auto_resume": auto_resume}), encoding="utf-8")
         if write_config:
             (self.dir / "config.toml").write_text(CONFIG_TOML, encoding="utf-8")
         self.claude = fake_claude(self.tmp, claude)
@@ -298,6 +301,14 @@ class LiveProject:
 @pytest.fixture
 def live(tmp_path):
     project = LiveProject(tmp_path)
+    yield project
+    project.cleanup()
+
+
+@pytest.fixture
+def live_clean(tmp_path):
+    """A live project with no ``cockpit/`` folder at all (the default of ``auto_resume`` is left alone)."""
+    project = LiveProject(tmp_path, auto_resume=None)
     yield project
     project.cleanup()
 
