@@ -108,7 +108,7 @@ def test_old_projects_open_everywhere_with_empty_new_sections(tmp_path):
                  "/api/runs/toy-1/submissions/preview", "/api/runs/toy-1/final-report", "/api/runs/toy-1/bar-override"):
         response = fw.client.get(path)
         assert response.status_code == 200, (path, response.status_code)
-    for page in ("/", "/cycles/toy-1", "/cycles/toy-1/report", "/cycles/toy-1/report/print", "/cycles/toy-1/bundle",
+    for page in ("/runs", "/cycles/toy-1", "/cycles/toy-1/report", "/cycles/toy-1/report/print", "/cycles/toy-1/bundle",
                  "/cycles/toy-1/predict", "/cycles/toy-1/submission", "/cycles/toy-1/gap", "/history", "/learnings",
                  "/fork"):
         assert fw.client.get(page).status_code == 200, page

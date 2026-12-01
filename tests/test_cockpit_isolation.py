@@ -31,7 +31,7 @@ def test_the_registry_file_is_written_only_by_the_orchestrator(live):
         if rule in ("/api/run/start", "/api/run/resume"):
             continue  # these start the orchestrator, which is the one writer
         live.post(rule, {})  # most are refused; none may reach the registry
-    for url in ("/", "/cycles/toy-1", "/cycles/toy-1/attempts", "/decisions", "/audit", "/live", "/api/run",
+    for url in ("/runs", "/cycles/toy-1", "/cycles/toy-1/attempts", "/decisions", "/audit", "/live", "/api/run",
                 "/api/decisions/pending", "/api/environment", "/api/runs/toy-1/attempts"):
         live.get(url)
     assert (digest(db), digest(db.with_name("registry.db-wal"))) == before
@@ -50,7 +50,7 @@ def test_a_project_without_the_new_files_opens_and_nothing_is_created(live):
                                             claude_executable=live.claude, grace_seconds=1.0)
     live.start_server()
     before = tree(live.dir)
-    for url in ("/", "/live", "/decisions", "/audit", "/environment", "/setup", "/cycles/toy-1",
+    for url in ("/runs", "/live", "/decisions", "/audit", "/environment", "/setup", "/cycles/toy-1",
                 "/api/run", "/api/events?after=0", "/api/audit", "/api/notes", "/api/decisions/pending",
                 "/api/console", "/api/runs"):
         status, _ = live.get(url)

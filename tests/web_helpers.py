@@ -156,7 +156,7 @@ def web_client(db_path):
 def all_urls():
     """One valid URL for every page route of the app, built from the fixture ids."""
     return {
-        "cycles": "/",
+        "cycles": "/runs",
         "cycle": f"/cycles/{MAIN}",
         "rounds": f"/cycles/{MAIN}/rounds",
         "round_view": f"/cycles/{MAIN}/rounds/R1",

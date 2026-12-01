@@ -26,7 +26,7 @@ def test_every_page_and_endpoint_answers_over_a_registry_from_a_fake_end_to_end_
         attempt_id = attempts[0].attempt_id
     assert attempts and scores and outcome is not None and report is not None
     client = client_for(db, world.project)
-    pages = ["/", f"/cycles/{cycle.id}", f"/cycles/{cycle.id}/rounds", f"/cycles/{cycle.id}/rounds/{round_id}",
+    pages = ["/runs", f"/cycles/{cycle.id}", f"/cycles/{cycle.id}/rounds", f"/cycles/{cycle.id}/rounds/{round_id}",
              f"/cycles/{cycle.id}/attempts", f"/cycles/{cycle.id}/traces", f"/cycles/{cycle.id}/report",
              f"/cycles/{cycle.id}/guidance", f"/attempts/{attempt_id}", "/suggestions"]
     for url in pages:
