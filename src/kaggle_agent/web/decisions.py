@@ -145,3 +145,31 @@ def conflicts(project_dir, question: dict | None) -> list[str]:
             return []
     return [f"lead.toml also answers the {question['kind']} question ({', '.join(f'{k} = {v}' for k, v in table.items())}); "
             "your decision from the page wins and the lead.toml entry is ignored."]
+
+
+WAITING_KINDS = {PLAN_STATE: ("plan", ("plan_approve", "plan_revise", "plan_own")),
+                 GUIDANCE_STATE: ("guidance", ("guidance",)),
+                 REVIEW_STATE: ("review", ("review_accept",))}
+
+
+def waiting_state(src: data.Source) -> dict | None:
+    """What the project waits for, from the cycle state and the saved decisions only (no plan or round rendering).
+
+    ``{"status": "waiting", "kind": plan|guidance|review, "cycle": id}`` when a question exists and no saved decision
+    is pending for it; ``{"status": "saved_not_started", ...}`` when a decision for it is saved (the orchestrator
+    applies it when the run resumes); None when nothing waits. The caller decides whether a run is active.
+    """
+    cycle_id = cycle_id_of(src)
+    if cycle_id is None or src.project_dir is None:
+        return None
+    try:
+        state = src.registry.get_cycle(cycle_id).state
+    except Exception:
+        return None
+    if state not in WAITING_KINDS:
+        return None
+    kind, kinds = WAITING_KINDS[state]
+    applied = cycles_data.outcomes(src.project_dir)
+    pending = [d for d in cycles_data.decisions_of(src.project_dir, cycle_id, kinds)
+               if d.get("id") not in applied]
+    return {"status": "saved_not_started" if pending else "waiting", "kind": kind, "cycle": cycle_id}

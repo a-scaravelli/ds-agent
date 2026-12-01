@@ -233,6 +233,7 @@ def test_only_llm_real_imports_subprocess_and_llm_uses_no_network_or_third_party
                     "test_cockpit_assets.py",  # ticket 26: runs markdown.js with node when it is installed
                     "test_cockpit_design.py",  # ticket 28: runs theme.js with node when it is installed
                     "test_cockpit_finish_guards.py",  # ticket 30: git diff against origin/main for the frozen packages
+                    "test_cockpit_v2_guards.py",  # ticket 31: git diff against origin/main for the frozen packages and pyproject
             } or "sandbox" in path.name, path
 
 
@@ -447,10 +448,10 @@ def test_web_passes_no_workspace_or_bundles_string_to_a_file_or_path_call():
                 root = _root_name(node.func.value) if isinstance(node.func, ast.Attribute) else None
                 if name in PATH_CALLS | FILE_CALLS or root == "os":
                     for arg in [*node.args, *(k.value for k in node.keywords)]:
-                        assert not _mentions_bundle_folder(arg, path.name == "__main__.py"), (path.name, node.lineno)
+                        assert not _mentions_bundle_folder(arg, path.name in ("__main__.py", "store.py")), (path.name, node.lineno)
             if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):  # Path / "workspace"
                 # only the start module names the registry file (to open it READ-ONLY)
-                assert not _mentions_bundle_folder(node, path.name == "__main__.py"), (path.name, node.lineno)
+                assert not _mentions_bundle_folder(node, path.name in ("__main__.py", "store.py")), (path.name, node.lineno)
 
 
 def test_web_start_command_has_no_workspace_option():

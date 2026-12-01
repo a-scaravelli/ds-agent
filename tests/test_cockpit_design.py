@@ -140,7 +140,8 @@ def test_every_border_radius_uses_a_token_and_the_main_components_are_rounded():
     assert "--radius-pill" in tokens and tokens["--radius"] == "var(--radius-sm)"
     for text in (TOKENS, APP_CSS):
         for value in re.findall(r"border-radius:\s*([^;}]+)", text):
-            assert re.fullmatch(r"var\(--radius[\w-]*\)|0|50%", value.strip()), value
+            # ticket 31: one to four corners, each a radius token, the chart token or 0 (a tab has rounded top corners only)
+            assert all(re.fullmatch(r"var\(--(?:radius[\w-]*|chart-bar-radius)\)|0|50%", part) for part in value.split()), value
     assert "999px" not in APP_CSS
     for selector in (".side-nav a", ".table-wrap", "dialog", "input, select, button", ".panel", ".kpi", ".badge",
                      ".tag", ".empty"):
@@ -174,7 +175,7 @@ def test_status_colours_are_readable_and_every_status_has_a_glyph_and_a_label(co
         assert match, status
         glyphs[status] = match.group(1)
     assert len(set(glyphs.values())) == len(glyphs)  # each status has its own glyph
-    html = cockpit_client.get("/").get_data(as_text=True)
+    html = cockpit_client.get("/runs").get_data(as_text=True)
     assert re.search(r'<span class="badge status-\w+">\s*[A-Za-z]', html)  # the text label stays
 
 
@@ -262,7 +263,7 @@ def test_every_page_the_error_page_and_the_empty_registry_answer(cockpit_client,
     empty = tmp_path.resolve() / "empty.db"
     SqliteRegistry(empty).close()
     client = client_for(empty)
-    assert "No project yet" in client.get("/").get_data(as_text=True)
+    assert "No project yet" in client.get("/runs").get_data(as_text=True)
     assert "No suggestions" in client.get("/suggestions").get_data(as_text=True)
 
 
@@ -285,9 +286,9 @@ def test_no_functional_markup_was_removed_by_the_restyle():
 def test_csp_dependencies_and_vendored_files_are_unchanged(cockpit_client):
     assert "script-src 'self'" in CSP and "style-src 'self'" in CSP
     assert "unsafe-inline" not in CSP and "unsafe-eval" not in CSP and "http" not in CSP
-    for url in ("/", "/cycles/nope", "/static/js/theme.js"):
+    for url in ("/runs", "/cycles/nope", "/static/js/theme.js"):
         assert cockpit_client.get(url).headers["Content-Security-Policy"] == CSP
-    html = cockpit_client.get("/").get_data(as_text=True)
+    html = cockpit_client.get("/runs").get_data(as_text=True)
     for name, attrs in html_tags(html):
         if name == "script" and attrs.get("src"):
             assert attrs["src"].startswith("/static/")
@@ -343,11 +344,11 @@ def test_the_theme_toggle_is_one_accessible_native_button_on_every_page(cockpit_
 # 15
 def test_the_test_map_holds_exactly_the_cases_of_this_ticket():
     cases = json.loads((ROOT / ".asl" / "test-map.json").read_text(encoding="utf-8"))["cases"]
-    assert sorted(int(k) for k in cases) == list(range(1, 59))
+    assert sorted(int(k) for k in cases) == list(range(1, 51))
     for key, entries in cases.items():
         assert entries, key
         for entry in entries:
             tree = ast.parse((ROOT / entry["file"]).read_text(encoding="utf-8"))
             assert entry["name"] in {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}, (key, entry)
     for name in ("test_cockpit_docs.py", "test_orchestrator_docs.py"):
-        assert "PLAN_CASES = 58" in (ROOT / "tests" / name).read_text(encoding="utf-8")
+        assert "PLAN_CASES = 50" in (ROOT / "tests" / name).read_text(encoding="utf-8")

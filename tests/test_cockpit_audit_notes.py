@@ -5,7 +5,7 @@ import json
 import multiprocessing
 import threading
 
-from cockpit_live_helpers import live, live_factory, wait_for_stage  # noqa: F401  (fixtures)
+from cockpit_live_helpers import live, live_clean, live_factory, wait_for_stage  # noqa: F401  (fixtures)
 
 from kaggle_agent.web import store
 
@@ -70,13 +70,13 @@ def test_every_ds_action_is_audited_before_it_takes_effect_and_merged_with_syste
 
 
 # 39
-def test_an_action_is_refused_when_its_audit_entry_cannot_be_written(live):
-    (live.dir / "cockpit" / "audit.jsonl").mkdir(parents=True)  # a directory: the append fails
-    status, body = live.post("/api/settings", {"auto_resume": True})
+def test_an_action_is_refused_when_its_audit_entry_cannot_be_written(live_clean):
+    (live_clean.dir / "cockpit" / "audit.jsonl").mkdir(parents=True)  # a directory: the append fails
+    status, body = live_clean.post("/api/settings", {"auto_resume": True})
     assert status == 503 and "audit" in body["error"]["message"].lower()
-    assert not (live.dir / "cockpit" / "settings.json").exists()
-    status, _ = live.post("/api/run/start")
-    assert status == 503 and not (live.dir / "cockpit" / "run.json").exists()  # nothing was started
+    assert not (live_clean.dir / "cockpit" / "settings.json").exists()
+    status, _ = live_clean.post("/api/run/start")
+    assert status == 503 and not (live_clean.dir / "cockpit" / "run.json").exists()  # nothing was started
 
 
 # 40
@@ -87,7 +87,7 @@ def test_notes_and_tags_on_a_run_and_an_attempt_are_shown_and_searchable(live):
     live.ok("/api/notes", {"target": attempt_target, "text": "suspiciously fast"})
     live.ok("/api/tags", {"target": attempt_target, "tags": ["promising", "trees", "promising"]})
     assert live.ok("/api/tags", {"target": run_target, "tags": ["baseline-ok"]})["tags"] == ["baseline-ok"]
-    assert "watch the validation folds" in live.get(f"/cycles/{RUN}")[1] and "baseline-ok" in live.get("/")[1]
+    assert "watch the validation folds" in live.get(f"/cycles/{RUN}")[1] and "baseline-ok" in live.get("/runs")[1]
     page = live.get(f"/attempts/{attempt}")[1]
     assert "suspiciously fast" in page and "promising" in page and "trees" in page
     assert page.count("promising") >= 1

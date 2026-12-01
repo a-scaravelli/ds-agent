@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty %}
+{% from "charts.html" import compare_bar %}
+{% block title %}Models{% endblock %}
+{% block body %}
+<h1>Models tried</h1>
+<p class="subtitle">Every model family the agent tried in run {{ run.id }}. Score: {{ models.metric_name }}, {{ models.direction_text }}.{% if models.baseline_text %} The simple baseline scores {{ models.baseline_text }}.{% endif %}</p>
+{% if not models.families %}{{ empty("No attempt yet", "The models appear here when the first attempt is registered.") }}{% else %}
+<div class="table-wrap"><table id="models-table">
+<thead><tr><th>Model family</th><th class="num">Attempts</th><th class="num">Best score</th><th>Against the baseline</th><th>Rounds</th></tr></thead>
+<tbody>
+{% for f in models.families %}
+<tr><td><a href="{{ url_for('model_family_page', cycle_id=run.id, family_slug=f.slug) }}">{{ f.name }}</a>{% if f.help %}<br><span class="muted">{{ f.help }}</span>{% endif %}</td>
+<td class="num">{{ f.attempts }}{% if f.failed %} <span class="muted">({{ f.failed }} failed)</span>{% endif %}</td>
+<td class="num">{{ f.best_text }}</td>
+<td>{% if f.best is not none %}{{ compare_bar(f.bar, f.gain_text, models.baseline_text) }}{% else %}<span class="muted">no scored attempt</span>{% endif %}</td>
+<td>{{ f.round_labels | join(', ') or '-' }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}

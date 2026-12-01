@@ -44,7 +44,7 @@ def run_threads(targets):
 # 1
 def test_the_server_handles_requests_from_16_threads_at_once(cockpit_db):
     before = sha256_of(cockpit_db)
-    urls = ["/", f"/cycles/{RUN_A}", f"/cycles/{RUN_A}/attempts", "/attempts/a1",
+    urls = ["/runs", f"/cycles/{RUN_A}", f"/cycles/{RUN_A}/attempts", "/attempts/a1",
             f"/api/runs/{RUN_A}", f"/api/runs/{RUN_A}/attempts", f"/api/runs/{RUN_A}/chart",
             f"/cycles/{RUN_A}/traces", "/api/meta"]
     statuses = []
@@ -93,7 +93,7 @@ def test_pages_work_while_the_orchestrator_writes_and_the_writer_is_never_blocke
             def work():
                 last = 0
                 while not done.is_set() or last < 61:
-                    for url in ("/", f"/cycles/{RUN_B}", "/attempts/b-base"):
+                    for url in ("/runs", f"/cycles/{RUN_B}", "/attempts/b-base"):
                         status, _, _ = server.get(url)
                         with lock:
                             statuses.append(status)
@@ -120,7 +120,7 @@ def test_a_large_registry_answers_each_page_in_under_two_seconds(tmp_path):
     db = build_large_registry(tmp_path.resolve() / "big.db", attempts=500, rounds=50)
     with Served(db, db.parent) as server:
         for url in ("/cycles/big", "/cycles/big/attempts", "/api/runs/big/chart",
-                    "/cycles/big/traces", "/cycles/big/rounds", "/"):
+                    "/cycles/big/traces", "/cycles/big/rounds", "/runs"):
             started = time.perf_counter()
             status, _, body = server.get(url)
             elapsed = time.perf_counter() - started

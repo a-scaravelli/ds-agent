@@ -31,6 +31,7 @@ guarantee of "one run at a time" is the ``flock`` the orchestrator holds on ``ru
 cleanup.
 """
 
+import contextlib
 import json
 import os
 import re
@@ -71,6 +72,10 @@ class Conflict(Exception):
     """The request cannot be done now (a run is already active, nothing to pause, ...): HTTP 409."""
 
 
+class OtherProjectActive(Conflict):
+    """A run is active in ANOTHER project of the same projects root: only one run at a time."""
+
+
 def _parse_time(text) -> float | None:
     try:
         return datetime.fromisoformat(text).timestamp()
@@ -85,7 +90,7 @@ class RunController:
                  claude_executable="claude", grace_seconds: float = 20.0, config_path=None,
                  heartbeat_stale_seconds: float = 60.0, spawn_wait: float = 15.0,
                  job_timeout: float = 120.0, claude_timeout: float = 15.0,
-                 heavy_job_timeout: float = 3600.0) -> None:
+                 heavy_job_timeout: float = 3600.0, gate=None) -> None:
         self.project_dir = Path(project_dir)
         self.orchestrator_argv = tuple(orchestrator_argv)
         self.claude_executable = str(claude_executable)
@@ -96,6 +101,8 @@ class RunController:
         self.job_timeout = job_timeout
         self.heavy_job_timeout = heavy_job_timeout
         self.claude_timeout = claude_timeout
+        self._last_exit = None
+        self.gate = gate  # the run gate of a projects root (None for a single project)
         self._lock = threading.RLock()
         self._children: dict[int, subprocess.Popen] = {}
 
@@ -266,9 +273,16 @@ class RunController:
         if command not in (*RUN_COMMANDS, "fork") or (command == "fork") != (fork is not None):
             raise ValueError(command)
         extra = self._fork_args(fork) if fork is not None else ()
-        with self._lock, store.FileLock(store.cockpit_path(self.project_dir, "controller.lock")):
+        with self._lock, store.FileLock(store.cockpit_path(self.project_dir, "controller.lock")), \
+                (self.gate.hold() if self.gate is not None else contextlib.nullcontext()):
+            # the gate (all projects of a root) is held from this check until run.json is written and the child
+            # holds its flock (or has exited): two starts in different projects cannot both pass the check
             if self.active():
                 raise Conflict("a run is already active in this project; no second run is started")
+            if self.gate is not None:
+                other = self.gate.other_active(self.project_dir)
+                if other:
+                    raise OtherProjectActive(f"another project is running: {other}")
             store.remove(store.cockpit_path(self.project_dir, "pause-request.json"))
             console = store.console_handle(store.cockpit_path(self.project_dir, "console.log"))
             try:
@@ -291,6 +305,7 @@ class RunController:
             deadline = time.monotonic() + self.spawn_wait
             while time.monotonic() < deadline and proc.poll() is None and not self.lock_held():
                 time.sleep(0.05)
+            self._last_exit = proc.poll()  # read by resume_after_decision (an immediate failing exit)
         return {"pid": proc.pid, "command": command}
 
     def _reap(self, proc) -> None:
@@ -332,6 +347,30 @@ class RunController:
                 os.killpg(int(info["pgid"]), signal.SIGKILL)
             except ProcessLookupError:
                 pass
+
+    def resume_after_decision(self) -> dict:
+        """After a saved decision: resume the run once. Never raises; the plain result is ``{state, message}``.
+
+        ``started`` | ``already_running`` | ``failed`` (could not start, or exited at once with an error).
+        The decision stays saved whatever happens here, and ``launch`` writes no audit entry.
+        """
+        with self._lock:  # the same lock as launch: the exit code read below is the one of OUR start
+            self._last_exit = None
+            try:
+                self.launch("resume")
+            except OtherProjectActive as exc:
+                text = str(exc)
+                return {"state": "failed", "message": f"{text[:1].upper()}{text[1:]}. Only one run at a time."}
+            except Conflict:
+                return {"state": "already_running", "message": "The run is already going and will use your decision."}
+            except (OSError, ValueError) as exc:
+                return {"state": "failed", "message": f"the run could not start ({getattr(exc, 'strerror', None) or exc})"}
+            code = self._last_exit
+        if code is not None:
+            state, text = describe_code(code)
+            if state == "failed":
+                return {"state": "failed", "message": text}
+        return {"state": "started", "message": "The run started."}
 
     def resume_if_idle(self) -> bool:
         """After a decision: resume unless a run is active. True if a process was started."""

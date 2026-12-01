@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty %}
+{% from "charts.html" import line_chart, heat_matrix %}
+{% block title %}Overview{% endblock %}
+{% block body %}
+<h1>Overview: how it went</h1>
+{% if not ov %}
+{{ empty("Nothing has run yet", "Open Settings to set the project up and start the first run. The results appear here as infographics.") }}
+<p><a class="button primary" href="{{ url_for('settings_page') }}">Open Settings</a></p>
+{% else %}
+{% set k = ov.kpis %}
+<p class="subtitle">Run <b>{{ run.id }}</b>. Score: <b>{{ k.metric_name if k.metric else 'not known yet' }}</b>{% if k.metric_help %} <span class="help"><button type="button" class="help-btn" aria-label="What is this?" data-help="help-metric">?</button></span>{% endif %}, {{ k.direction_text }}.</p>
+{% if k.metric_help %}<p id="help-metric" class="help-text" hidden>{{ k.metric_help }}</p>{% endif %}
+<div class="kpis" id="kpi-cards">
+<div class="kpi" data-kpi="best"><div class="label">Best result</div><div class="value">{{ k.best.text }}</div><div class="muted">{{ k.direction_text }}</div></div>
+<div class="kpi" data-kpi="baseline"><div class="label">Simple baseline</div><div class="value">{{ k.baseline.text }}</div><div class="muted">{{ k.baseline.describe or 'the score to beat' }}</div></div>
+<div class="kpi" data-kpi="attempts"><div class="label">Attempts</div><div class="value">{{ k.attempts.total }}</div><div class="muted">{{ k.attempts.failed }} failed</div></div>
+<div class="kpi" data-kpi="model"><div class="label">Best model</div><div class="value">{{ k.model.name }}</div><div class="muted">{{ k.model.help or '' }}</div></div>
+<div class="kpi" data-kpi="holdout"><div class="label">Holdout</div><div class="value">{{ k.holdout.text }}</div><div class="muted">kept apart so the final number is honest</div></div>
+</div>
+
+<section class="panel" aria-labelledby="line-h">
+<h2 id="line-h">Score, attempt by attempt</h2>
+{{ line_chart(ov.line, "Each dot is one attempt. The thick line is the best score so far; the dashed line is the simple baseline. " ~ k.direction_text ~ ".") }}
+</section>
+
+<section class="panel" aria-labelledby="matrix-h">
+<h2 id="matrix-h">Which model family did best in which round</h2>
+{{ heat_matrix(ov.matrix, run.id, "Rows are model families, columns are rounds, and each cell is the best score of that family in that round. Click a cell to open that model.") }}
+<p class="note"><b>How to read this:</b> look for the darkest cells. A family that stays dark round after round is reliable; a family that is dark only once may have been lucky. The best cell is starred.</p>
+</section>
+<p class="note">More: <a href="{{ url_for('models_page', cycle_id=run.id) }}">all models</a> &middot; <a href="{{ url_for('features_page', cycle_id=run.id) }}">what the features added</a> &middot; <a href="{{ url_for('cycle', cycle_id=run.id) }}">run summary</a></p>
+{% endif %}
+{% endblock %}

@@ -37,7 +37,7 @@
 
   function messageNode() {
     return document.getElementById("decision-message") || document.getElementById("run-message") ||
-      document.getElementById("config-message");
+      document.getElementById("config-message") || document.getElementById("banner-message");
   }
 
   function errorText(result) {
@@ -66,10 +66,13 @@
     var jobTarget = button.getAttribute("data-target");
     post(button.getAttribute("data-post"), body).then(function (r) {
       var ok = r.status >= 200 && r.status < 300;
-      show(messageNode(), ok ? "Done." : errorText(r), !ok);
+      var run = ok && r.json && r.json.data ? r.json.data.run : null;
+      show(messageNode(), ok ? ((run && run.message) || "Done.") : errorText(r), !ok || (run && run.state === "failed"));
       if (!ok) { button.dataset.requestId = ""; return; }
       if (jobTarget) { followJob(button, r.json.data.id, jobTarget); return; }
-      if (button.getAttribute("data-after") === "reload") { window.location.reload(); }
+      if (button.getAttribute("data-after") === "reload") {
+        window.setTimeout(function () { window.location.reload(); }, run ? 1500 : 0);  // the plain outcome stays readable
+      }
     });
   });
 
@@ -108,8 +111,9 @@
       };
       post(own.getAttribute("data-post"), body).then(function (r) {
         var ok = r.status === 200;
-        show(document.getElementById("decision-message"), ok ? "Done." : errorText(r), !ok);
-        if (ok) { window.location.reload(); }
+        var run = ok && r.json && r.json.data ? r.json.data.run : null;
+        show(document.getElementById("decision-message"), ok ? ((run && run.message) || "Done.") : errorText(r), !ok);
+        if (ok) { window.setTimeout(function () { window.location.reload(); }, run ? 1500 : 0); }
       });
     });
   }
@@ -182,7 +186,7 @@
 
   function submitConfig(url) {
     post(url, { config: collect() }).then(function (r) {
-      var message = document.getElementById("config-message");
+      var message = document.getElementById("config-message") || document.getElementById("banner-message");
       if (r.status !== 200) { show(message, errorText(r), true); return; }
       var d = r.json.data, general = showErrors(d.errors || []);
       if (d.ok) {
@@ -282,4 +286,21 @@
       loadEnv(document.getElementById("env-refresh").getAttribute("data-url"), 0);
     });
   }
+})();
+
+/* New project card of the projects home: one POST, then the Settings tab of the new project. */
+(function () {
+  "use strict";
+  var form = document.getElementById("new-project-form");
+  if (!form) { return; }
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var message = document.getElementById("new-project-message");
+    window.cockpitPost(form.getAttribute("data-url"), { name: form.elements.name.value }).then(function (r) {
+      if (r.status === 200 && r.json && r.json.data) { window.location.href = r.json.data.url; return; }
+      var e = (r.json || {}).error;
+      message.textContent = e ? e.message : "The project could not be created.";
+      message.className = "note error";
+    });
+  });
 })();

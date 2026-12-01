@@ -10,7 +10,7 @@ from importlib import metadata
 
 from flask import Blueprint, current_app, jsonify, request
 
-from . import analytics_api, data, live, override_api
+from . import analytics_api, data, features_data, live, models_data, overview_data, override_api, status_api
 
 API_VERSION = 1
 blueprint = Blueprint("api", __name__, url_prefix="/api")
@@ -58,6 +58,36 @@ def runs():
 
 analytics_api.register(get, _source, _ok)  # ticket 29: per-fold, panels, segments, compare, ...
 override_api.register(get, _source, _ok)  # ticket 30: labels, bundle, report export, submissions, gap, history, learnings
+
+
+@get("/runs/<path:run_id>/overview")
+def overview(run_id):
+    src = _source()
+    return _ok(overview_data.build(src, run_id), src)
+
+
+@get("/runs/<path:run_id>/matrix")
+def matrix(run_id):
+    src = _source()
+    return _ok(overview_data.build(src, run_id)["matrix"], src)
+
+
+@get("/runs/<path:run_id>/feature-effects")
+def feature_effects(run_id):
+    src = _source()
+    return _ok(features_data.build(src, run_id), src)
+
+
+@get("/runs/<path:run_id>/models/<family_slug>")
+def model_family(run_id, family_slug):
+    src = _source()
+    return _ok(models_data.family(src, run_id, family_slug), src)
+
+
+@get("/runs/<path:run_id>/models")
+def models(run_id):
+    src = _source()
+    return _ok(models_data.build(src, run_id), src)
 
 
 @get("/runs/<path:run_id>/chart")
@@ -177,4 +207,5 @@ def suggestions():
     return _ok(data.suggestions(src), src)
 
 
+status_api.register(get)  # ticket 31: /waiting and /project
 live.register(get, _source)  # events, console, run, decisions/pending, audit, notes, environment, jobs, config

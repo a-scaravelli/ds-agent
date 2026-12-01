@@ -1,44 +1,65 @@
 {% extends "base.html" %}
 {% from "macros.html" import empty %}
 {% block title %}Live{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/flow.js') }}" defer></script>{% endblock %}
 {% block body %}
 <h1>Live</h1>
-<p class="subtitle">What the run is doing now. The page follows the event stream of the run; if the stream cannot be kept open it asks every few seconds instead.</p>
+<p class="subtitle">What the run is doing, in plain words. The page follows the run by itself.</p>
 
-<section class="panel" aria-labelledby="now-h">
-<h2 id="now-h">Now</h2>
-<p id="live-now" class="big">Waiting for the first event...</p>
-<div class="toolbar">
-<button type="button" id="enable-notifications">Turn on browser notifications</button>
-<label><input type="checkbox" id="notify-sound"> short sound</label>
-<span id="notify-state" class="muted">Notifications are off. They are asked for only when you press the button.</span>
+<section class="panel now-next" aria-labelledby="now-h">
+<h2 id="now-h" class="visually-hidden">Now and next</h2>
+<p class="big" id="live-now-text"><b>Now:</b> <span data-now>{{ tl.now }}</span></p>
+<p id="live-next-text"><b>Next:</b> <span data-next>{{ tl.next }}</span></p>
+<p id="live-now" class="visually-hidden"></p>
+</section>
+
+<section class="panel" aria-labelledby="flow-h">
+<h2 id="flow-h">The steps of a run</h2>
+<ol class="flow" id="flow-diagram" data-flow-url="{{ url_for('api.flow') }}" aria-label="Steps of the run">
+{% for s in flow.steps %}
+<li class="flow-step flow-{{ s.state }}" data-step="{{ s.key }}"{% if s.current %} aria-current="step"{% endif %}>
+<button type="button" class="flow-btn" aria-expanded="false" aria-controls="step-{{ s.key }}">
+<span class="flow-icon" aria-hidden="true">{{ s.icon }}</span>
+<span class="flow-label">{{ s.label }}</span>
+<span class="flow-words">{{ s.words }}</span></button>
+<div class="flow-detail" id="step-{{ s.key }}" hidden>
+<p>{{ s.hint }}.</p>
+<dl class="facts"><dt>Time</dt><dd data-d="time">{{ s.details.time }}</dd><dt>Model calls</dt><dd data-d="calls">{{ s.details.calls }}</dd><dt>Result</dt><dd data-d="result">{{ s.details.result }}</dd></dl>
 </div>
+</li>
+{% endfor %}
+</ol>
+<p class="note">Green is done, blue is running now, amber waits for you, grey is still to come, red failed. Click a step for its time, model calls and result. No price is shown: the run does not record one.</p>
 </section>
 
 <section class="panel" aria-labelledby="timeline-h">
-<h2 id="timeline-h">Timeline</h2>
+<h2 id="timeline-h">What happened</h2>
+{% if not tl.rounds %}{{ empty("Nothing has happened yet", "The timeline fills in when the run starts.") }}{% endif %}
+<div id="plain-timeline" data-source="{{ tl.source }}">
+{% for g in tl.rounds %}
+<h3>{{ g.label }}</h3>
+<ul class="plain-timeline">
+{% for i in g.entries %}<li class="tl-{{ i.state }}"><span class="tl-icon" aria-hidden="true">{{ i.icon }}</span> <span class="tl-text">{{ i.text }}</span>{% if i.seconds %} <span class="muted">({{ '%.0f' | format(i.seconds) }} s)</span>{% endif %}{% if i.at %} <time class="muted">{{ i.at }}</time>{% endif %}</li>{% endfor %}
+</ul>
+{% endfor %}
+</div>
+</section>
+
+<details class="panel" id="technical-details">
+<summary><b>Technical details</b> (raw event and state names, for debugging)</summary>
+<p class="note">Cycle state: <code>{{ flow.cycle_state or '-' }}</code>, run process: <code>{{ flow.controller }}</code>. Events of the run as the orchestrator wrote them.</p>
 <ol id="timeline" class="timeline" data-limit="80"></ol>
-</section>
-
-<section class="panel" aria-labelledby="progress-h">
-<h2 id="progress-h">Evaluation progress</h2>
-<p class="note">One bar per attempt: fold k of N, with the partial score of each fold (validation folds only).</p>
+<div class="table-wrap"><table id="raw-events"><thead><tr><th>#</th><th>Time</th><th>Event</th><th>Data</th></tr></thead><tbody>
+{% for e in recent %}<tr><td>{{ e.id }}</td><td>{{ e.at }}</td><td><code>{{ e.type }}</code></td><td class="wrap"><code>{{ e.data | tojson }}</code></td></tr>{% endfor %}
+</tbody></table></div>
+<h3>Evaluation progress</h3>
 <div id="progress-list"></div>
-</section>
-
-<section class="panel" aria-labelledby="calls-h">
-<h2 id="calls-h">Claude calls</h2>
+<h3>Model calls</h3>
 <div class="table-wrap"><table id="call-log">
 <thead><tr><th>Time</th><th>Role</th><th>Outcome</th><th class="num">Tokens in</th><th class="num">Tokens out</th><th class="num">Seconds</th></tr></thead>
 <tbody></tbody></table></div>
-</section>
-
-<section class="panel" aria-labelledby="console-h">
-<h2 id="console-h">Console of the run</h2>
+<h3>Console of the run</h3>
 <p class="note">The captured output of the orchestrator process (token-like text is hidden).</p>
 <pre id="console" class="console" tabindex="0">(empty)</pre>
-</section>
-
-<noscript><section class="panel"><h2>Recent events (without JavaScript)</h2>
-<ul>{% for e in recent %}<li>#{{ e.id }} {{ e.at }} {{ e.type }}</li>{% endfor %}</ul></section></noscript>
+</details>
 {% endblock %}

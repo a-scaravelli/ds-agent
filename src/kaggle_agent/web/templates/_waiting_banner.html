@@ -1,0 +1,14 @@
+{# the banner of every project page: something waits for the DS, or a decision is saved and nothing runs #}
+{% if waiting and waiting.active %}
+<section class="banner banner-waiting" role="alert" data-banner="waiting" data-kind="{{ waiting.kind }}">
+<span class="banner-icon" aria-hidden="true">&#9684;</span>
+<p class="banner-text"><strong>{{ waiting.text }}</strong><span class="muted"> Nothing is decided for you.</span></p>
+<a class="button primary" href="{{ url_for('decisions_page') }}">{{ waiting.button }}</a>
+</section>
+{% elif waiting and waiting.saved %}
+<section class="banner banner-saved" role="status" data-banner="saved">
+<span class="banner-icon" aria-hidden="true">&#10003;</span>
+<p class="banner-text"><strong>{{ waiting.saved_text }}</strong> <span id="banner-message" class="note" role="status"></span></p>
+<button type="button" class="primary" data-post="{{ url_for('writes.run_resume') }}" data-after="reload">Resume the run</button>
+</section>
+{% endif %}

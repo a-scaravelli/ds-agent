@@ -23,7 +23,7 @@ from flask import Response, abort, current_app, jsonify, request
 from kaggle_agent.proposals import ALLOWED_LIBRARIES, ValidationError
 from kaggle_agent.registry import RegistryError
 
-from . import audit, data, decisions, store
+from . import audit, data, decisions, flow_data, store, timeline_data
 from .controller import RunController
 
 API_VERSION = 1
@@ -223,8 +223,27 @@ def register(get, source) -> None:
                        "finished", "paused", "stopped", "suspended", "error", "run_start")][-30:]
         settings = (store.read_json(store.cockpit_path(project, "settings.json"), {}) or {}) if project else {}
         return _ok({"run": state, "limits": limits, "history": history,
-                    "settings": {"auto_resume": bool(settings.get("auto_resume"))},
+                    "settings": {"auto_resume": store.approve_starts_run(project) if project else True},
                     "project_started": project is not None and store.exists(store.project_path(project, "project.json"))})
+
+    def _live_parts():
+        project, controller = _project(), current_app.config.get("CONTROLLER")
+        try:
+            state = controller.state() if controller is not None else {"state": "idle"}
+        except Exception:
+            state = {"state": "idle"}
+        events = flow_data.read_events(project)[-2000:]
+        return source(), state, events
+
+    @get("/flow")
+    def flow():
+        src, state, events = _live_parts()
+        return _ok(flow_data.build(src, state, events))
+
+    @get("/timeline")
+    def timeline():
+        src, state, events = _live_parts()
+        return _ok(timeline_data.build(src, state, events))
 
     @get("/decisions/pending")
     def pending():

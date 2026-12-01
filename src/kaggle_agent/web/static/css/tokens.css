@@ -88,6 +88,25 @@
   --chart-axis: #4a5b73;
   --chart-cursor: #2f80ed;
   --chart-select: #cfe3fb;
+  --chart-bar-radius: 2px;
+
+  --heat-1: #e8f1fd;
+  --heat-2: #c4dcfa;
+  --heat-3: #8fbbf3;
+  --heat-4: #2f74d0;
+  --heat-5: #1a4fa3;
+  --heat-1-fg: #14233b;
+  --heat-2-fg: #14233b;
+  --heat-3-fg: #14233b;
+  --heat-4-fg: #ffffff;
+  --heat-5-fg: #ffffff;
+
+  --flow-done: #15803d;
+  --flow-running: #1d5fd0;
+  --flow-waiting: #b45309;
+  --flow-todo: #6b7280;
+  --flow-failed: #b91c1c;
+  --flow-paused: #4c1d95;
 }
 
 /* Optional dark variant, only on explicit opt-in. Radius, spacing and type tokens are not redefined. */
@@ -141,4 +160,22 @@
   --chart-axis: #a9b7cc;
   --chart-cursor: #8cbcff;
   --chart-select: #25395c;
+
+  --heat-1: #1f3358;
+  --heat-2: #27467a;
+  --heat-3: #2a56a0;
+  --heat-4: #3a7be0;
+  --heat-5: #8cbcff;
+  --heat-1-fg: #e6edf7;
+  --heat-2-fg: #e6edf7;
+  --heat-3-fg: #ffffff;
+  --heat-4-fg: #0a1a33;
+  --heat-5-fg: #0a1a33;
+
+  --flow-done: #4ade80;
+  --flow-running: #7aa7ff;
+  --flow-waiting: #fcd34d;
+  --flow-todo: #9aa9c0;
+  --flow-failed: #f87171;
+  --flow-paused: #c4b5fd;
 }

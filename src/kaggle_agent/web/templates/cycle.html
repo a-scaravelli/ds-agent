@@ -9,7 +9,7 @@
 {% block body %}
 {% set p = summary.protocol %}
 <h1>Run {{ summary.id }}</h1>
-<p class="subtitle">{{ badge(summary.status, summary.state) }} project {{ summary.project_id or '-' }}; metric <b>{{ p.metric or '-' }}</b> ({{ p.direction }} is better, from {{ p.direction_source }})</p>
+<p class="subtitle">{{ badge(summary.status, summary.state | plain_state) }} project {{ summary.project_id or '-' }}; metric <b>{{ p.metric or '-' }}</b> ({{ p.direction }} is better, from {{ p.direction_source }})</p>
 
 <div class="kpis">
 <div class="kpi"><div class="label">Rounds done</div><div class="value">{{ summary.rounds_done }} of {{ summary.rounds_planned }}</div></div>

@@ -4,7 +4,7 @@ They call the same functions as the JSON API. The pages that write (unseal, choo
 'Try this', re-run, reproduce, predict, send, fork) only post to the guarded endpoints of ``override_writes``.
 """
 
-from flask import current_app, render_template, request
+from flask import current_app, redirect, render_template, request, url_for
 
 from kaggle_agent.proposals import FOCUSES, MODEL_FAMILIES
 
@@ -64,12 +64,16 @@ def register(app) -> None:
 
     @get("/learnings")
     def learnings_page():
+        links = current_app.config.get("ROOT_LINKS")
+        if links is not None:
+            return redirect(f"{links['learnings']}?project={request.script_root.rsplit('/', 1)[-1]}")
         src = _source()
         q = request.args.get("q") or ""
         project = current_app.config["PROJECT_DIR"]
         info = data.read_project_file(project) or {}
         return _page("learnings.html", src, found=history_data.learnings(src, q), q=q,
-                     competition=info.get("competition"))
+                     competition=info.get("competition"), notes_url=url_for("writes.notes"),
+                     tags_url=url_for("writes.tags"), projects=None, project_filter=None)
 
     @get("/fork")
     def fork_page():

@@ -3,13 +3,13 @@
 {% block title %}Suggestions{% endblock %}
 {% block body %}
 <h1>Suggestions</h1>
-<p class="subtitle">Ideas for next cycles, with the cycles spawned from each.</p>
+<p class="subtitle">Ideas for next runs, with the runs started from each{% if project_filter %} (project filter: {{ project_filter }}){% endif %}.</p>
 {% for s in items %}
 <section class="panel">
-<h2>{{ s.id }}</h2>
+<h2>{{ s.id }}{% if s.project %} <span class="muted">in {{ s.project }}</span>{% endif %}</h2>
 {{ md(s.text) }}
-<p class="note">Origin: <a href="{{ url_for('cycle', cycle_id=s.origin_cycle) }}">{{ s.origin_cycle }}</a>.
-Spawned cycles: {% for c in s.spawned_cycles %}<a href="{{ url_for('cycle', cycle_id=c) }}">{{ c }}</a> {% else %}none{% endfor %}</p>
+<p class="note">Origin: <a href="{{ s.url }}">{{ s.origin_cycle }}</a>.
+Runs started from it: {% for c in s.spawned %}<a href="{{ c.url }}">{{ c.id }}</a> {% else %}none{% endfor %}</p>
 </section>
 {% else %}
 {{ empty("No suggestions", "No suggestion has been recorded yet.") }}

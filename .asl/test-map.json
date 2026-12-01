@@ -2,570 +2,418 @@
  "cases": {
   "1": [
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_the_holdout_seal_states_and_the_kind_of_a_read"
-   },
-   {
-    "file": "tests/test_cockpit_holdout_seal.py",
-    "name": "test_a_sealed_holdout_shows_a_plain_status_and_no_number_anywhere"
+    "file": "tests/test_projects_root.py",
+    "name": "test_home_lists_one_card_per_project_folder_and_a_new_project_card"
    }
   ],
   "2": [
    {
-    "file": "tests/test_cockpit_holdout_seal.py",
-    "name": "test_unseal_and_read_at_the_review_needs_no_reason_and_shows_the_number"
+    "file": "tests/test_projects_root.py",
+    "name": "test_pages_of_one_project_never_show_the_data_of_another_and_slugs_never_collide"
+   },
+   {
+    "file": "tests/test_projects_root.py",
+    "name": "test_no_request_opens_a_registry_outside_its_own_project"
    }
   ],
   "3": [
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_the_holdout_seal_states_and_the_kind_of_a_read"
+    "file": "tests/test_projects_root.py",
+    "name": "test_project_option_is_one_project_whatever_the_folder_name_and_old_urls_work"
    },
    {
-    "file": "tests/test_cockpit_holdout_seal.py",
-    "name": "test_an_early_read_warns_wants_a_reason_is_logged_finishes_the_run_and_labels_it"
+    "file": "tests/test_projects_root.py",
+    "name": "test_empty_folders_and_the_current_folder_are_mounted_too"
+   },
+   {
+    "file": "tests/test_projects_root.py",
+    "name": "test_with_several_projects_unprefixed_paths_choose_a_project_and_api_is_404_and_touches_nothing"
    }
   ],
   "4": [
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_the_labels_come_from_the_records_and_stale_ones_are_not_labelled"
+    "file": "tests/test_projects_root.py",
+    "name": "test_projects_root_option_and_the_old_options_keep_their_meaning"
    },
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_the_holdout_seal_states_and_the_kind_of_a_read"
-   },
-   {
-    "file": "tests/test_cockpit_holdout_seal.py",
-    "name": "test_a_second_read_is_labelled_and_logged_and_the_registry_file_is_identical"
+    "file": "tests/test_projects_root.py",
+    "name": "test_projects_root_cannot_be_combined_with_the_single_project_options"
    }
   ],
   "5": [
    {
-    "file": "tests/test_cockpit_holdout_seal.py",
-    "name": "test_unseal_is_a_guarded_write_without_a_token_or_with_a_foreign_origin"
+    "file": "tests/test_projects_status.py",
+    "name": "test_the_status_of_a_project_follows_the_stated_precedence"
+   },
+   {
+    "file": "tests/test_projects_status.py",
+    "name": "test_a_stopped_cycle_without_any_result_is_failed_and_a_saved_decision_is_paused"
+   },
+   {
+    "file": "tests/test_projects_status.py",
+    "name": "test_no_registry_and_an_unreadable_registry_never_crash"
    }
   ],
   "6": [
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_the_labels_come_from_the_records_and_stale_ones_are_not_labelled"
-   },
-   {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_a_fork_is_labelled_by_its_protocol_and_the_repeated_look"
-   },
-   {
-    "file": "tests/test_orchestrator_cycles_fork.py",
-    "name": "test_the_labels_of_a_same_protocol_fork_and_of_a_new_protocol_fork_differ"
+    "file": "tests/test_projects_root.py",
+    "name": "test_new_project_card_creates_a_folder_with_one_audit_entry"
    }
   ],
   "7": [
    {
-    "file": "tests/test_cockpit_report_export.py",
-    "name": "test_the_report_page_has_every_section_and_escapes_what_it_shows"
+    "file": "tests/test_projects_root.py",
+    "name": "test_every_request_opens_its_own_read_only_registry_and_closes_it"
+   },
+   {
+    "file": "tests/test_projects_root.py",
+    "name": "test_no_web_module_opens_a_writable_registry"
    }
   ],
   "8": [
    {
-    "file": "tests/test_cockpit_report_export.py",
-    "name": "test_the_markdown_export_is_masked_while_sealed_and_the_print_view_has_no_external_assets"
+    "file": "tests/test_projects_root.py",
+    "name": "test_one_run_at_a_time_across_projects_and_the_gate_is_held_while_spawning"
+   },
+   {
+    "file": "tests/test_projects_root.py",
+    "name": "test_two_simultaneous_starts_spawn_exactly_one_process"
    }
   ],
   "9": [
    {
-    "file": "tests/test_cockpit_report_export.py",
-    "name": "test_the_bundle_page_shows_the_hashes_and_the_library_versions"
+    "file": "tests/test_cockpit_v2_pages.py",
+    "name": "test_the_sidebar_is_global_only_on_every_page"
    }
   ],
   "10": [
    {
-    "file": "tests/test_orchestrator_bundle_jobs.py",
-    "name": "test_reproduce_of_an_intact_bundle_is_ok_with_both_values_and_leaves_the_registry_alone"
-   },
-   {
-    "file": "tests/test_cockpit_bundle_predict.py",
-    "name": "test_reproduce_runs_as_a_job_and_shows_the_ok_line_with_both_values"
+    "file": "tests/test_cockpit_v2_pages.py",
+    "name": "test_the_seven_tabs_answer_200_in_order_with_the_badge"
    }
   ],
   "11": [
    {
-    "file": "tests/test_orchestrator_bundle_jobs.py",
-    "name": "test_reproduce_shows_the_exact_text_when_the_reported_metric_changed"
-   },
-   {
-    "file": "tests/test_orchestrator_bundle_jobs.py",
-    "name": "test_reproduce_names_the_persisted_file_that_was_tampered_with"
-   },
-   {
-    "file": "tests/test_cockpit_bundle_predict.py",
-    "name": "test_reproduce_shows_the_exact_mismatch_text_for_a_changed_metric_and_a_tampered_file"
+    "file": "tests/test_cockpit_v2_pages.py",
+    "name": "test_old_standalone_pages_open_under_a_tab_or_redirect_to_the_page_that_holds_them"
    }
   ],
   "12": [
    {
-    "file": "tests/test_cockpit_bundle_predict.py",
-    "name": "test_only_the_allowed_bundle_files_download_and_the_code_never_does"
+    "file": "tests/test_cockpit_v2_waiting.py",
+    "name": "test_the_banner_is_on_every_page_of_a_project_when_something_waits"
+   },
+   {
+    "file": "tests/test_cockpit_v2_waiting.py",
+    "name": "test_no_page_shows_the_banner_when_nothing_waits"
    }
   ],
   "13": [
    {
-    "file": "tests/test_cockpit_bundle_predict.py",
-    "name": "test_the_upload_is_validated_by_size_name_columns_and_rows_and_nothing_is_kept_after_a_rejection"
+    "file": "tests/test_cockpit_v2_waiting.py",
+    "name": "test_a_saved_decision_with_no_run_gives_the_soft_banner_and_a_zero_badge"
    }
   ],
   "14": [
    {
-    "file": "tests/test_orchestrator_bundle_jobs.py",
-    "name": "test_predict_returns_one_prediction_per_row_with_the_id_column_and_checks_the_columns"
-   },
-   {
-    "file": "tests/test_cockpit_bundle_predict.py",
-    "name": "test_predict_runs_the_orchestrator_command_and_returns_a_prediction_per_row_and_a_csv"
+    "file": "tests/test_cockpit_v2_waiting.py",
+    "name": "test_header_card_and_badge_say_waiting_and_clear_together"
    }
   ],
   "15": [
    {
-    "file": "tests/test_orchestrator_submit_cockpit.py",
-    "name": "test_the_dry_run_result_has_the_structured_preview_and_sends_nothing"
-   },
-   {
-    "file": "tests/test_cockpit_submission.py",
-    "name": "test_the_dry_run_preview_shows_the_file_hash_rows_columns_message_and_the_daily_limit"
+    "file": "tests/test_cockpit_v2_waiting.py",
+    "name": "test_the_notification_permission_is_asked_only_inside_the_click_handler"
    }
   ],
   "16": [
    {
-    "file": "tests/test_orchestrator_submit_cockpit.py",
-    "name": "test_a_confirmed_send_needs_the_hash_of_the_preview_and_sends_exactly_once"
-   },
-   {
-    "file": "tests/test_orchestrator_submit_cockpit.py",
-    "name": "test_a_confirmed_send_takes_the_run_lock_and_is_refused_while_a_run_is_active"
-   },
-   {
-    "file": "tests/test_cockpit_submission.py",
-    "name": "test_the_confirm_needs_the_word_the_hash_and_sends_exactly_once"
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_one_click_saves_the_decision_and_starts_the_run_once"
    }
   ],
   "17": [
    {
-    "file": "tests/test_orchestrator_submit_cockpit.py",
-    "name": "test_the_daily_limit_shows_zero_left_with_the_reset_and_refuses_with_22"
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_one_click_saves_the_decision_and_starts_the_run_once"
    },
    {
-    "file": "tests/test_cockpit_submission.py",
-    "name": "test_a_daily_limit_of_zero_is_shown_with_the_reset_and_the_confirm_is_refused_with_22"
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_guidance_text_is_saved_with_the_continue_click"
    }
   ],
   "18": [
    {
-    "file": "tests/test_orchestrator_submit_cockpit.py",
-    "name": "test_a_pending_score_is_reported_with_23_and_a_later_call_records_the_score_without_a_second_send"
-   },
-   {
-    "file": "tests/test_cockpit_submission.py",
-    "name": "test_a_pending_score_is_followed_by_a_refresh_and_the_same_file_is_never_sent_twice"
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_one_click_saves_the_decision_and_starts_the_run_once"
    }
   ],
   "19": [
    {
-    "file": "tests/test_orchestrator_submit_cockpit.py",
-    "name": "test_marker_recovery_by_not_sent_sends_once_and_by_adopt_sends_nothing"
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_the_setting_turns_it_off_and_the_default_and_old_files_start_the_run"
    },
    {
-    "file": "tests/test_cockpit_submission.py",
-    "name": "test_a_pending_marker_shows_both_recovery_options_and_each_is_audited"
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_the_toggle_writes_one_audit_entry_and_the_api_reports_the_default"
    }
   ],
   "20": [
    {
-    "file": "tests/test_cockpit_submission.py",
-    "name": "test_the_token_is_never_read_or_shown_by_the_web"
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_a_run_that_is_already_going_is_never_started_twice"
+   },
+   {
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_a_double_click_with_the_same_request_id_saves_and_starts_once"
+   },
+   {
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_two_different_decisions_at_the_same_moment_start_at_most_one_run"
    }
   ],
   "21": [
    {
-    "file": "tests/test_cockpit_submission.py",
-    "name": "test_the_history_shows_cv_and_the_holdout_sealed_until_it_is_unsealed"
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_a_start_that_fails_is_told_plainly_and_the_decision_stays_saved"
+   },
+   {
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_a_process_that_exits_at_once_with_an_error_is_a_failed_start"
    }
   ],
   "22": [
    {
-    "file": "tests/test_cockpit_gap_history_learnings.py",
-    "name": "test_the_gap_view_compares_public_cv_and_holdout_and_explains_empty_and_pending_states"
+    "file": "tests/test_cockpit_v2_approve.py",
+    "name": "test_exactly_one_audit_entry_per_click_and_launch_adds_none"
    }
   ],
   "23": [
    {
-    "file": "tests/test_cockpit_gap_history_learnings.py",
-    "name": "test_the_history_lists_what_each_run_tried_and_learned_with_origin_protocol_and_labels"
+    "file": "tests/test_cockpit_v2_live.py",
+    "name": "test_the_live_tab_tells_the_run_in_plain_sentences_grouped_by_round"
+   },
+   {
+    "file": "tests/test_cockpit_v2_live.py",
+    "name": "test_rounds_failures_and_waits_get_their_own_groups_icons_and_states"
    }
   ],
   "24": [
    {
-    "file": "tests/test_steering_types.py",
-    "name": "test_carry_over_is_capped_typed_and_never_holds_code"
-   },
-   {
-    "file": "tests/test_orchestrator_cycles_fork.py",
-    "name": "test_the_carry_over_reaches_the_three_roles_and_the_first_task_starts_from_the_attempt"
+    "file": "tests/test_cockpit_v2_live.py",
+    "name": "test_no_internal_state_or_event_name_appears_on_a_main_screen"
    }
   ],
   "25": [
    {
-    "file": "tests/test_orchestrator_cycles_fork.py",
-    "name": "test_a_fork_with_the_same_protocol_is_the_next_cycle_with_the_same_hash_and_is_idempotent"
+    "file": "tests/test_cockpit_v2_live.py",
+    "name": "test_a_run_without_an_event_log_gets_sentences_from_the_registry"
    }
   ],
   "26": [
    {
-    "file": "tests/test_orchestrator_cycles_fork.py",
-    "name": "test_a_fork_with_a_new_threshold_k_freezes_a_new_labelled_protocol"
+    "file": "tests/test_cockpit_v2_live.py",
+    "name": "test_the_flow_state_is_right_for_every_cycle_and_run_state"
    },
    {
-    "file": "tests/test_cockpit_fork_web.py",
-    "name": "test_a_fork_with_a_new_threshold_is_labelled_and_needs_a_reason"
+    "file": "tests/test_cockpit_v2_live.py",
+    "name": "test_the_iterating_stage_picks_the_step_and_a_stopped_cycle_without_report_failed"
    }
   ],
   "27": [
    {
-    "file": "tests/test_orchestrator_cycles_fork.py",
-    "name": "test_a_fork_is_refused_for_technical_reasons_only_and_creates_nothing"
-   },
-   {
-    "file": "tests/test_cockpit_fork_web.py",
-    "name": "test_a_fork_is_refused_only_for_technical_reasons"
+    "file": "tests/test_cockpit_v2_live.py",
+    "name": "test_the_step_details_come_from_the_events_and_the_registry_and_invent_no_price"
    }
   ],
   "28": [
    {
-    "file": "tests/test_orchestrator_cycles_fork.py",
-    "name": "test_a_project_without_cycles_json_opens_and_resumes_as_the_legacy_single_cycle"
-   },
-   {
-    "file": "tests/test_cockpit_fork_web.py",
-    "name": "test_old_projects_open_everywhere_with_empty_new_sections"
+    "file": "tests/test_cockpit_v2_live.py",
+    "name": "test_the_diagram_follows_the_run_over_the_event_stream"
    }
   ],
   "29": [
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_the_search_is_case_insensitive_over_text_title_and_tags_and_an_empty_query_lists_all"
+    "file": "tests/test_cockpit_v2_overview.py",
+    "name": "test_the_kpi_cards_say_the_result_in_plain_words"
    },
    {
-    "file": "tests/test_cockpit_gap_history_learnings.py",
-    "name": "test_the_notebook_searches_notes_tags_and_suggestions_case_insensitively_and_escapes"
+    "file": "tests/test_cockpit_v2_overview.py",
+    "name": "test_a_lower_is_better_metric_and_a_best_attempt_without_describe"
    }
   ],
   "30": [
    {
-    "file": "tests/test_cockpit_gap_history_learnings.py",
-    "name": "test_competition_notes_are_guarded_and_audited_and_the_notebook_shows_the_change"
+    "file": "tests/test_cockpit_v2_overview.py",
+    "name": "test_the_line_chart_has_the_scores_the_best_so_far_and_the_baseline"
    }
   ],
   "31": [
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_the_ds_choice_wins_when_it_is_usable_and_the_program_pick_is_kept"
+    "file": "tests/test_cockpit_v2_overview.py",
+    "name": "test_the_matrix_has_the_best_score_per_family_and_round_and_a_legend"
    },
    {
-    "file": "tests/test_orchestrator_finalize.py",
-    "name": "test_a_pick_made_before_the_report_is_the_chosen_bundle_persisted_and_read_once"
+    "file": "tests/test_cockpit_v2_overview.py",
+    "name": "test_the_heat_step_is_monotone_with_quality_in_both_directions"
    },
    {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_a_pick_made_while_iterating_is_one_decision_applied_once_and_labelled"
+    "file": "tests/test_cockpit_v2_overview.py",
+    "name": "test_a_lower_is_better_matrix_darkens_the_lower_score"
    }
   ],
   "32": [
    {
-    "file": "tests/test_orchestrator_finalize.py",
-    "name": "test_a_pick_made_after_the_report_is_persisted_by_the_finalize_job_and_becomes_the_model"
-   },
-   {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_a_pick_after_the_report_asks_for_finalize_and_keeps_both_choices_visible"
+    "file": "tests/test_cockpit_v2_overview.py",
+    "name": "test_a_matrix_cell_opens_that_model_in_the_runs_tab"
    }
   ],
   "33": [
    {
-    "file": "tests/test_orchestrator_finalize.py",
-    "name": "test_a_finalize_without_a_valid_pick_says_so_and_changes_nothing"
-   },
-   {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_choose_model_is_validated_warns_and_is_audited"
+    "file": "tests/test_cockpit_v2_runs.py",
+    "name": "test_the_models_list_and_a_family_page_show_known_numbers"
    }
   ],
   "34": [
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_a_round_override_sets_is_real_and_keeps_the_raw_numbers"
+    "file": "tests/test_cockpit_v2_runs.py",
+    "name": "test_the_effect_bars_sit_right_for_help_and_left_for_hurt"
    },
    {
-    "file": "tests/test_orchestrator_bar_override.py",
-    "name": "test_a_round_override_moves_the_derived_reference_and_leaves_the_stored_row_alone"
+    "file": "tests/test_cockpit_v2_runs.py",
+    "name": "test_a_lower_is_better_metric_flips_the_sign_of_the_effect"
    },
    {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_the_bar_panel_shows_the_numbers_and_the_override_is_applied_without_changing_the_stored_row"
+    "file": "tests/test_cockpit_v2_runs.py",
+    "name": "test_a_finished_importance_job_adds_bars_with_a_negative_value_on_the_left"
    }
   ],
   "35": [
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_a_stale_override_is_split_off_and_a_pending_one_waits"
-   },
-   {
-    "file": "tests/test_orchestrator_bar_override.py",
-    "name": "test_a_hand_made_override_for_an_old_round_is_marked_stale_once_and_ignored"
-   },
-   {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_a_stale_override_is_409_and_nothing_is_saved"
+    "file": "tests/test_cockpit_v2_runs.py",
+    "name": "test_older_runs_and_bundles_without_describe_say_not_described_and_show_no_number"
    }
   ],
   "36": [
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_a_cycle_override_counts_positive_sub_bar_rounds_from_round_k_only"
-   },
-   {
-    "file": "tests/test_orchestrator_bar_override.py",
-    "name": "test_a_cycle_rule_counts_positive_sub_bar_rounds_from_round_k_and_ends_with_the_cycle"
-   },
-   {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_a_cycle_scope_override_is_a_standing_rule_from_a_round"
+    "file": "tests/test_cockpit_v2_runs.py",
+    "name": "test_attempts_and_report_sit_under_the_sub_tabs_with_export_print_and_unseal"
    }
   ],
   "37": [
    {
-    "file": "tests/test_cockpit_fork_web.py",
-    "name": "test_threshold_k_is_not_changed_in_place_and_the_fork_flow_is_the_way"
+    "file": "tests/test_cockpit_v2_runs.py",
+    "name": "test_analytics_submission_and_settings_keep_their_features"
    }
   ],
   "38": [
    {
-    "file": "tests/test_steering_types.py",
-    "name": "test_steering_round_trips_and_an_empty_one_is_empty"
+    "file": "tests/test_cockpit_v2_glossary.py",
+    "name": "test_every_registered_metric_and_every_allowed_family_has_a_plain_name_and_help"
    },
    {
-    "file": "tests/test_agents_steering.py",
-    "name": "test_an_input_without_the_new_fields_renders_exactly_as_before"
+    "file": "tests/test_cockpit_v2_glossary.py",
+    "name": "test_an_unknown_name_gets_a_prettified_fallback_and_no_made_up_help"
    },
    {
-    "file": "tests/test_agents_steering.py",
-    "name": "test_steering_and_carry_are_typed_fields_with_a_note_in_every_role_prompt"
-   },
-   {
-    "file": "tests/test_orchestrator_steering_try_this.py",
-    "name": "test_steering_reaches_the_three_roles_as_typed_input_and_a_clear_removes_it"
-   },
-   {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_steering_reaches_the_roles_and_is_labelled_and_a_clear_removes_it"
+    "file": "tests/test_cockpit_v2_glossary.py",
+    "name": "test_raw_names_stay_out_of_the_main_text_of_the_cards_captions_and_tables"
    }
   ],
   "39": [
    {
-    "file": "tests/test_steering_types.py",
-    "name": "test_steering_rejects_a_contradiction_an_unknown_focus_and_an_unknown_family"
+    "file": "tests/test_cockpit_v2_charts_guard.py",
+    "name": "test_chart_bars_are_flat_through_one_token_in_both_themes"
    },
    {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_steering_is_validated_and_never_blocked_for_a_soft_reason"
+    "file": "tests/test_cockpit_v2_charts_guard.py",
+    "name": "test_every_chart_macro_is_a_figure_with_data_chart_and_no_pill_class"
    }
   ],
   "40": [
    {
-    "file": "tests/test_steering_types.py",
-    "name": "test_try_this_needs_a_hypothesis_and_keeps_its_constraints"
-   },
-   {
-    "file": "tests/test_agents_steering.py",
-    "name": "test_the_try_this_request_is_a_typed_field_of_the_two_candidate_roles_only"
-   },
-   {
-    "file": "tests/test_orchestrator_steering_try_this.py",
-    "name": "test_try_this_binds_to_the_first_proposal_of_the_round_and_the_next_round_has_none"
-   },
-   {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_try_this_is_bound_once_to_the_next_round_and_reaches_the_two_candidate_roles"
+    "file": "tests/test_cockpit_v2_charts_guard.py",
+    "name": "test_no_colour_and_no_inline_style_in_any_stylesheet_template_macro_or_script"
    }
   ],
   "41": [
    {
-    "file": "tests/test_cockpit_gap_history_learnings.py",
-    "name": "test_a_try_this_that_never_ran_shows_not_used_and_nothing_was_applied"
+    "file": "tests/test_cockpit_v2_charts_guard.py",
+    "name": "test_every_chart_has_a_caption_and_a_text_alternative"
+   },
+   {
+    "file": "tests/test_cockpit_v2_charts_guard.py",
+    "name": "test_state_and_best_are_never_colour_only"
    }
   ],
   "42": [
    {
-    "file": "tests/test_orchestrator_rerun.py",
-    "name": "test_a_retry_marks_its_decision_once_and_a_run_lock_refuses_it"
+    "file": "tests/test_cockpit_v2_pages.py",
+    "name": "test_every_get_page_of_the_root_and_of_a_project_answers_200_or_a_documented_redirect"
    },
    {
-    "file": "tests/test_orchestrator_rerun.py",
-    "name": "test_the_rerun_writes_only_new_rows_and_never_touches_the_origin_rows"
-   },
-   {
-    "file": "tests/test_orchestrator_rerun.py",
-    "name": "test_a_failed_attempt_is_retried_as_a_new_attempt_and_the_failed_one_stays_failed"
-   },
-   {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_a_failed_attempt_is_retried_as_a_new_attempt_and_a_run_blocks_it"
+    "file": "tests/test_cockpit_v2_pages.py",
+    "name": "test_an_older_registry_with_missing_tables_opens_with_plain_empty_states"
    }
   ],
   "43": [
    {
-    "file": "tests/test_orchestrator_rerun.py",
-    "name": "test_a_seed_variant_is_a_new_attempt_on_the_same_bundle_and_a_repeat_is_refused"
+    "file": "tests/test_cockpit_v2_guards.py",
+    "name": "test_every_write_endpoint_refuses_a_missing_wrong_or_foreign_token_through_the_root"
    },
    {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_a_seed_rerun_is_labelled_and_the_repeat_names_the_existing_attempt"
+    "file": "tests/test_cockpit_v2_guards.py",
+    "name": "test_the_token_of_the_root_is_the_token_of_every_project"
    }
   ],
   "44": [
    {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_every_new_write_endpoint_needs_the_token_and_the_origin_and_is_post_only"
+    "file": "tests/test_cockpit_v2_guards.py",
+    "name": "test_the_registry_is_written_only_by_the_orchestrator_and_the_web_writes_only_where_allowed"
+   },
+   {
+    "file": "tests/test_cockpit_v2_guards.py",
+    "name": "test_every_registry_in_web_code_is_read_only_and_only_store_writes_files"
    }
   ],
   "45": [
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_the_risky_kinds_need_a_reason_and_steering_try_this_and_rerun_do_not"
-   },
-   {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_a_reason_is_required_where_risky_and_nowhere_else"
+    "file": "tests/test_cockpit_v2_guards.py",
+    "name": "test_the_frozen_packages_the_schema_and_the_dependencies_are_unchanged"
    }
   ],
   "46": [
    {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_the_audit_line_comes_first_and_when_it_cannot_be_written_nothing_is_saved"
+    "file": "tests/test_cockpit_v2_pages.py",
+    "name": "test_the_narrow_width_rules_the_light_default_and_the_dark_parity"
    }
   ],
   "47": [
    {
-    "file": "tests/test_orchestrator_bar_override.py",
-    "name": "test_a_decision_is_marked_once_and_a_resume_does_not_apply_it_again"
-   },
-   {
-    "file": "tests/test_orchestrator_steering_try_this.py",
-    "name": "test_a_crash_between_the_binding_and_the_effect_reuses_the_same_candidate_on_resume"
-   },
-   {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_a_duplicate_request_id_returns_the_first_answer_and_one_record"
+    "file": "tests/test_cockpit_v2_docs.py",
+    "name": "test_the_readme_the_api_document_and_the_design_note_cover_cockpit_v2"
    }
   ],
   "48": [
    {
-    "file": "tests/test_orchestrator_bar_override.py",
-    "name": "test_a_hand_made_override_for_an_old_round_is_marked_stale_once_and_ignored"
-   },
-   {
-    "file": "tests/test_orchestrator_steering_try_this.py",
-    "name": "test_a_request_for_a_later_round_waits_and_is_not_applied_early"
-   },
-   {
-    "file": "tests/test_orchestrator_steering_try_this.py",
-    "name": "test_a_steering_that_a_later_one_replaced_before_any_role_read_it_is_marked_stale"
-   },
-   {
-    "file": "tests/test_cockpit_overrides_web.py",
-    "name": "test_a_stale_decision_is_shown_as_stale_and_not_labelled"
+    "file": "tests/test_cockpit_v2_manual.py",
+    "name": "test_the_manual_test_is_skipped_without_the_variable_and_the_checklist_lists_the_screens_and_widths"
    }
   ],
   "49": [
    {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_the_labels_come_from_the_records_and_stale_ones_are_not_labelled"
-   },
-   {
-    "file": "tests/test_cockpit_report_export.py",
-    "name": "test_every_surface_shows_the_same_labels_reasons_and_the_program_choice"
+    "file": "tests/test_cockpit_v2_docs.py",
+    "name": "test_the_test_map_holds_exactly_the_cases_of_this_ticket_and_no_older_test_pins_the_old_count"
    }
   ],
   "50": [
    {
-    "file": "tests/test_cockpit_finish_guards.py",
-    "name": "test_the_frozen_packages_are_byte_identical_and_the_registry_schema_is_unchanged"
-   }
-  ],
-  "51": [
-   {
-    "file": "tests/test_cockpit_finish_guards.py",
-    "name": "test_the_registry_is_not_written_by_any_web_call_and_the_web_has_no_writable_registry"
-   }
-  ],
-  "52": [
-   {
-    "file": "tests/test_orchestrator_bar_override.py",
-    "name": "test_a_run_without_supervised_honours_the_override_and_writes_the_marker"
+    "file": "tests/test_projects_root.py",
+    "name": "test_every_link_form_and_data_url_of_a_project_page_stays_under_its_prefix"
    },
    {
-    "file": "tests/test_orchestrator_steering_try_this.py",
-    "name": "test_steering_applies_to_a_run_that_is_not_supervised"
-   }
-  ],
-  "53": [
-   {
-    "file": "tests/test_steering_types.py",
-    "name": "test_the_family_vocabulary_is_built_from_the_allowed_libraries"
-   },
-   {
-    "file": "tests/test_overrides_package.py",
-    "name": "test_the_package_imports_only_the_standard_library_and_the_proposals"
-   },
-   {
-    "file": "tests/test_cockpit_finish_guards.py",
-    "name": "test_no_new_dependency_and_the_new_modules_import_only_the_standard_library_and_pinned_packages"
-   }
-  ],
-  "54": [
-   {
-    "file": "tests/test_cockpit_finish_manual.py",
-    "name": "test_the_manual_test_is_skipped_without_the_variable_and_the_checklist_is_complete"
-   }
-  ],
-  "55": [
-   {
-    "file": "tests/test_cockpit_finish_docs.py",
-    "name": "test_the_readme_the_api_document_and_the_design_note_cover_the_new_cockpit"
-   },
-   {
-    "file": "tests/test_cockpit_finish_docs.py",
-    "name": "test_the_test_map_holds_exactly_the_cases_of_the_plan_and_every_name_exists"
-   }
-  ],
-  "56": [
-   {
-    "file": "tests/test_cockpit_finish_guards.py",
-    "name": "test_the_new_templates_and_stylesheets_use_tokens_only_and_the_dialogs_are_rounded"
-   }
-  ],
-  "57": [
-   {
-    "file": "tests/test_cockpit_finish_guards.py",
-    "name": "test_a_bad_id_or_hash_is_refused_before_anything_is_spawned"
-   },
-   {
-    "file": "tests/test_cockpit_finish_guards.py",
-    "name": "test_the_controller_keeps_a_closed_list_and_unknown_commands_never_spawn"
-   }
-  ],
-  "58": [
-   {
-    "file": "tests/test_cockpit_bundle_predict.py",
-    "name": "test_an_upload_is_stored_under_a_generated_name_inside_the_cap_and_removed_after_the_job"
+    "file": "tests/test_projects_root.py",
+    "name": "test_the_event_stream_of_a_project_has_its_own_slots_and_ends_on_shutdown"
    }
   ]
  }

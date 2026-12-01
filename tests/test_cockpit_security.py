@@ -30,7 +30,7 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' 
 
 # 23
 def test_the_host_header_is_checked_on_pages_api_and_static_files(cockpit_db):
-    paths = ["/", "/api/runs", "/static/css/app.css", f"/cycles/{RUN_A}", "/nothing-here"]
+    paths = ["/runs", "/api/runs", "/static/css/app.css", f"/cycles/{RUN_A}", "/nothing-here"]
     with Served(cockpit_db, cockpit_db.parent) as server:
         for good in ("localhost:8000", "127.0.0.1", f"127.0.0.1:{server.port}", "LOCALHOST"):
             for path in paths[:3]:
@@ -114,7 +114,7 @@ def test_the_csrf_guard_rejects_bad_requests_and_accepts_a_valid_pair(cockpit_cl
 # 26
 def test_the_shell_carries_the_csrf_meta_tag_and_no_route_uses_the_guard(cockpit_client):
     app = cockpit_client.application
-    html = page(cockpit_client, "/")
+    html = page(cockpit_client, "/runs")
     assert f'<meta name="csrf-token" content="{app.config["CSRF_TOKEN"]}">' in html
     assert html.count(app.config["CSRF_TOKEN"]) == 1  # only in the meta tag
     # ticket 27: exactly the routes of WRITE_ENDPOINTS allow POST, each wrapped in write_guard; the rest is GET only

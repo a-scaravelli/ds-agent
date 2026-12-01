@@ -30,7 +30,7 @@ def test_the_plan_column_has_a_minimum_width_and_normal_word_breaking_at_narrow_
     assert not re.search(r"(break-all|break-word|overflow-wrap:\s*anywhere)", css.split("/* the Plan column")[1])
     narrow = re.search(r"@media \(max-width: (\d+)px\)\s*\{[^@]*?\.plan-col", css.split("/* the Plan column")[1])
     assert narrow and int(narrow.group(1)) >= 800  # covers about 800 px
-    html = page(client_for(cockpit_db, cockpit_db.parent), "/")
+    html = page(client_for(cockpit_db, cockpit_db.parent), "/runs")
     assert 'class="plan-col"' in html and 'plan-cell"' in html
 
 
@@ -60,7 +60,7 @@ def test_best_seen_and_the_chosen_model_are_shown_apart_with_the_rule_and_the_nu
     client = client_for(cockpit_db, cockpit_db.parent)
     run = client.get(f"/api/runs/{RUN_A}").get_json()["data"]
     assert run["best_seen"]["mean"] == 0.75 and run["chosen"]["mean"] == 0.72  # best seen is above the chosen one
-    for url in ("/", f"/cycles/{RUN_A}"):
+    for url in ("/runs", f"/cycles/{RUN_A}"):
         html = page(client, url)
         assert "Best seen" in html and "Chosen by the program (strict bar)" in html, url
         assert "Best score" not in html
