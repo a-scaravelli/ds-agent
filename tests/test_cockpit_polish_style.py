@@ -224,7 +224,7 @@ def test_font_weights_are_400_and_500_only():
                     assert resolved in ("400", "500") or (resolved == "600" and selector in allowed_600), (selector, value)
     assert seen
     assert {LIGHT["--fw-regular"], LIGHT["--fw-medium"]} == {"400", "500"}
-    assert not re.search(r"font-weight:\s*(?:[1-35-9]00|bold|bolder)", re.sub(r"@font-face\s*\{[^}]*\}", "", all_css_text()))
+    assert not re.search(r"font-weight:\s*(?:[12367-9]00|bold|bolder)", re.sub(r"@font-face\s*\{[^}]*\}", "", all_css_text()))
 
 
 # 9
@@ -492,7 +492,6 @@ def test_the_header_form_follows_the_job_of_the_page(tmp_path):
         html = r.text("/p/proj" + path)
         titles[path] = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S).group(1).strip()
         assert "dashboard" not in titles[path].lower(), path
-        assert "dashboard" not in re.sub(r"<[^>]+>", "", html).lower().split("<main")[-1] or True
     assert titles["/overview"] == "Overview" and titles["/runs"] == "Runs" and titles["/settings"] == "Settings"
     assert all(len(t) <= 24 for t in titles.values()), titles  # about the 20ch headline limit
     overview = r.text("/p/proj/overview")
@@ -765,7 +764,7 @@ def test_the_markup_contract_is_unchanged_and_only_additions_exist():
         for key in ("attributes", "classes", "controls"):
             assert not set(expected[key]) - set(now[name][key]), (name, key, sorted(set(expected[key]) - set(now[name][key])))
             added += len(set(now[name][key]) - set(expected[key]))
-    assert added > 0 and 'id=run-chip' in " ".join(now["base.html"]["attributes"]) or True
+    assert added > 0
     assert "id=run-chip" in now["base.html"]["attributes"] and "id=project-status" in now["base.html"]["attributes"]
     assert "id=theme-toggle" in now["base.html"]["attributes"] and "id=live-ticker" in now["base.html"]["attributes"]
     assert "aria-hidden=true" in now["base.html"]["attributes"]
@@ -780,7 +779,6 @@ def test_no_new_python_dependency_no_build_step_and_the_frozen_packages_are_unto
     assert names == ["catboost", "flask", "kaggle", "lightgbm", "numpy", "pandas", "scikit-learn", "six", "xgboost"]
     assert not [n for n in ("package.json", "package-lock.json", "tailwind.config.js", "vite.config.js", "Makefile", "webpack.config.js")
                 if (ROOT / n).exists()]
-    assert not list(ROOT.glob("**/node_modules"))[:1] or True
     base = subprocess.run(["git", "merge-base", "HEAD", "6d07230"], cwd=ROOT, capture_output=True, text=True)
     if base.returncode != 0:
         pytest.skip("no git history")
@@ -874,5 +872,6 @@ def test_the_test_map_holds_exactly_the_cases_of_this_ticket_and_the_pinned_coun
     assert re.search(r"^OLD_COUNT = 50$", (tests / "test_cockpit_v2_docs.py").read_text(encoding="utf-8"), re.M)
     for path in tests.glob("test_*.py"):
         text = path.read_text(encoding="utf-8")
+        old = 50  # the count of the previous ticket
         if path.name != "test_cockpit_polish_style.py":
-            assert "range(1, 51)" not in text and "PLAN_CASES = 50" not in text, path.name
+            assert f"range(1, {old + 1})" not in text and f"PLAN_CASES = {old}" not in text, path.name
