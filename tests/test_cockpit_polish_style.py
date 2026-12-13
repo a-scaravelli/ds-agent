@@ -843,7 +843,12 @@ def test_the_font_situation_in_the_docs_matches_what_the_font_tests_found():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     section = readme.split("### Cockpit visual style")[1].split("\n##")[0]
     memory = (ROOT / ".asl" / "process-memory.md").read_text(encoding="utf-8")
-    entry = memory[memory.lower().index("ticket 32"):].lower() if "ticket 32" in memory.lower() else ""
+    lowered = memory.lower()
+    start = lowered.find("## ticket #32")
+    entry = ""
+    if start != -1:
+        end = lowered.find("\n## ", start + 1)
+        entry = lowered[start:end if end != -1 else len(memory)]
     if fonts_vendored():
         assert "vendored" in section.lower() and "not vendored" not in section.lower().replace("not vendored: ", "")
         assert "NOT VENDORED" not in VENDORED
