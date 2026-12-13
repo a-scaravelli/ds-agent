@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% from "macros.html" import empty %}
+{% from "macros.html" import empty, empty_state %}
 {% from "charts.html" import effect_chart %}
 {% block title %}Features{% endblock %}
 {% block body %}
-<h1>What the features added</h1>
+<h1>Features</h1>
 <p class="subtitle">Run {{ run.id }}. Score: {{ fx.metric_name }}, {{ fx.direction_text }}.</p>
 {% if not fx.described %}
-{{ empty("Not described for this run", fx.message) }}
+{{ empty_state("Not described for this run", fx.message, "Open the models", url_for('models_page', cycle_id=run.id)) }}
 {% else %}
 {% if fx.ablation_chart %}
 <section class="panel" aria-labelledby="abl-h"><h2 id="abl-h">Attempts with a feature group against attempts without it</h2>

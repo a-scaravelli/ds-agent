@@ -82,6 +82,11 @@ TEXT_PAIRS = [
     ("--text", "--accent-soft"), ("--link", "--accent-soft"), ("--nav-active-fg", "--nav-active-bg"),
     ("--text-muted", "--table-head-bg"), ("--text", "--table-head-bg"), ("--danger", "--danger-bg"),
     ("--danger", "--surface"),
+    # ticket 32: the third text colour, the hero card and the matrix labels
+    ("--text-faint", "--bg"), ("--text-faint", "--surface"), ("--text-faint", "--surface-alt"),
+    ("--text-faint", "--accent-soft"), ("--text-muted", "--accent-soft"), ("--text-muted", "--accent-wash"),
+    ("--hero-fg", "--hero-bg"), ("--hero-fg-2", "--hero-bg"), ("--accent-deep", "--surface"),
+    *[(f"--heat-{n}-fg", f"--heat-{n}") for n in range(1, 6)],
     *[(f"--st-{s}-fg", f"--st-{s}-bg") for s in
       ("succeeded", "failed", "running", "waiting", "suspended", "unknown")],
 ]
@@ -144,7 +149,11 @@ def test_no_own_file_mentions_an_external_url_or_inline_code():
     for path in own:
         text = path.read_text(encoding="utf-8")
         assert not re.search(r"https?://", text, re.I), path.name
-        assert "@import" not in text and "url(" not in text, path.name
+        assert "@import" not in text, path.name
+        # ticket 32: the only url() allowed is a self-hosted font file of tokens.css (it must exist)
+        for target in re.findall(r"url\(([^)]*)\)", re.sub(r"/\*.*?\*/", "", text, flags=re.S)):
+            assert path.name == "tokens.css" and target.strip("\"'").startswith("../vendor/fonts/"), (path.name, target)
+            assert (STATIC / "css" / target.strip("\"'")).resolve().is_file(), (path.name, target)
         if path.suffix == ".html":
             for match in re.finditer(r"<script\b([^>]*)>", text):
                 assert "src=" in match.group(1) or "application/json" in match.group(1), path.name

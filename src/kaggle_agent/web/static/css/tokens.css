@@ -1,181 +1,271 @@
-/* Design tokens of the cockpit: type scale, spacing, radii, shadows, colours, status colours.
-   The page is LIGHT (white, light blue, slate text) for every user, also when the operating system
-   or the browser is in dark mode: there is no media rule on the system colour preference. The dark variant (deep
-   slate blue, blue accent, never pure black) applies only when the user opts in with the toggle of
-   the status bar (js/theme.js sets data-theme="dark" on <html>). Colours are plain 6-digit hex
-   values so the tests can read them and check the contrast of each pair (WCAG AA: 4.5:1 for text,
-   3:1 for large text, control borders, focus rings, progress fill and chart series). Pairs checked
-   by tests/test_cockpit_assets.py: --text and --text-muted on --bg, --surface, --surface-alt;
-   --link on --surface and --accent-soft; --accent-fg/--accent; --nav-active-fg/--nav-active-bg;
-   --text-muted/--table-head-bg; --danger/--danger-bg; --st-*-fg/--st-*-bg; and 3:1 for
-   --border-strong, --focus, --progress-fill and the chart series. Shadows are the only values that
-   may use rgba. Every other file takes its colours from here. */
+/* Design tokens of the cockpit: fonts, type scale, spacing, radii, shadows, motion, colours, status colours.
+   Look: white page, serif titles, one light-blue accent, one muted warning colour, soft depth on light cards only.
+   The page is LIGHT for every user, also when the operating system or the browser is in dark mode: there is no
+   media rule on the system colour preference. The dark variant (deep slate blue, same accent hue, never pure
+   black, no outer shadows) applies only when the user opts in with the toggle of the status bar (js/theme.js sets
+   data-theme="dark" on <html>). Colours are plain 6-digit hex values so the tests can read them and check the
+   contrast of each pair (WCAG AA: 4.5:1 for text, 3:1 for large text, control borders, focus rings, progress fill
+   and chart series). Pairs checked by tests/test_cockpit_assets.py: --text and --text-muted and --text-faint on
+   --bg, --surface, --surface-alt; --link on --surface and --accent-soft; --accent-fg/--accent;
+   --nav-active-fg/--nav-active-bg; --text-muted/--table-head-bg; --danger/--danger-bg; --st-*-fg/--st-*-bg;
+   --heat-*-fg/--heat-*; --hero-fg and --hero-fg-2 on --hero-bg; and 3:1 for --border-strong, --focus, --progress-fill and the chart series.
+   Shadows are the only values that may use rgba. Every other file takes its colours from here.
+   Hues: neutrals, ONE accent (light blue) and ONE muted warning (amber). Nothing else. */
+
+/* Fonts, self-hosted (static/vendor/fonts, licence texts and hashes in static/VENDORED.md). The system stacks
+   below are used only until the files load (font-display: swap) and when a file cannot be read. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../vendor/fonts/Inter-Variable.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Newsreader Variable";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../vendor/fonts/Newsreader-Variable.woff2") format("woff2");
+}
 
 :root {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: ui-sans-serif, -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-serif: ui-serif, "New York", "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-body: "Inter Variable", var(--font-sans);
+  --font-title: "Newsreader Variable", var(--font-serif);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.8125rem;
-  --fs-base: 0.875rem;
-  --fs-md: 1rem;
-  --fs-lg: 1.25rem;
-  --fs-xl: 1.625rem;
-  --lh-tight: 1.25;
-  --lh-base: 1.5;
+  /* type scale: page title, section title and card title are serif; everything else is sans */
+  --fs-page: 2.25rem;
+  --fs-section: 1.5rem;
+  --fs-card: 1.25rem;
+  --fs-kpi: 1.75rem;
+  --fs-body: 0.9375rem;
+  --fs-label: 0.8125rem;
+  --fs-overline: 0.75rem;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --lh-title: 1.15;
+  --lh-body: 1.55;
+  --tracking-title: -0.02em;
+  --tracking-overline: 0.08em;
+  --headline-max: 20ch;
+  --headline-section-max: 32ch;
+  --measure: 62ch;
 
-  --sp-1: 0.25rem;
-  --sp-2: 0.5rem;
-  --sp-3: 0.75rem;
-  --sp-4: 1rem;
-  --sp-5: 1.5rem;
-  --sp-6: 2rem;
+  /* one spacing scale */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-72: 72px;
+  --space-80: 80px;
+  --gutter: var(--space-24);
+  --section-gap: var(--space-72);
+  --card-pad: var(--space-24);
+  --row-height: 56px;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  /* radius family: cards 20, controls 12, pills fully round; chart bars stay flat */
+  --radius-card: 20px;
+  --radius-control: 12px;
   --radius-pill: 999px;
-  --radius: var(--radius-sm);
-  --nav-width: 14rem;
+  --radius: var(--radius-control);
+  --chart-bar-radius: 2px;
+  --nav-width: 15rem;
   --content-max: 96rem;
+
+  /* calm motion */
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --draw-ms: 800ms;
+  --ease: ease-out;
+  --lift: 3px;
 
   --bg: #ffffff;
   --surface: #ffffff;
-  --surface-alt: #f5f9ff;
-  --table-head-bg: #eaf3fe;
-  --text: #14233b;
-  --text-muted: #4a5b73;
-  --link: #0b57d0;
-  --accent: #1a6fd0;
+  --surface-alt: #f4f8ff;
+  --table-head-bg: #f4f8ff;
+  --ink: #0b1730;
+  --ink-2: #46546b;
+  --ink-3: #5b677c;
+  --text: #0b1730;
+  --text-muted: #46546b;
+  --text-faint: #5b677c;
+  --accent-deep: #0f2a5f;
+  --accent: #2563eb;
   --accent-fg: #ffffff;
-  --accent-soft: #e3f0ff;
-  --border: #dbe5f1;
-  --border-strong: #7b8aa0;
-  --focus: #2a7de1;
-  --nav-active-bg: #e3f0ff;
-  --nav-active-fg: #0b3f91;
-  --danger: #b42318;
-  --danger-bg: #fee4e2;
-  --progress-track: #dbe8f8;
-  --progress-fill: #2f80ed;
-  --overlay: rgba(20, 35, 59, 0.45);
+  --accent-soft: #e8f0fe;
+  --accent-wash: #f4f8ff;
+  --link: #1d4ed8;
+  --hairline: #eceef1;
+  --border-strong: #7a8699;
+  --focus: #2563eb;
+  --nav-active-bg: #e8f0fe;
+  --nav-active-fg: #0f2a5f;
+  --warning: #9a5a0a;
+  --warning-soft: #fdf1dc;
+  --danger: #8a4b08;
+  --danger-bg: #fdf1dc;
+  --progress-track: #e3ebf8;
+  --progress-fill: #2563eb;
+  --skeleton: #e9eff9;
+  --hero-bg: #0f2a5f;
+  --hero-fg: #ffffff;
+  --hero-fg-2: #c9d8f5;
+  --overlay: rgba(11, 23, 48, 0.45);
 
-  --shadow-sm: 0 1px 2px rgba(20, 35, 59, 0.06), 0 1px 3px rgba(20, 35, 59, 0.08);
-  --shadow-md: 0 4px 14px rgba(20, 35, 59, 0.10);
-  --shadow-focus: 0 0 0 3px rgba(42, 125, 225, 0.35);
+  /* depth: soft layered shadows on LIGHT cards only; never on dark or solid-accent surfaces */
+  --shadow-1: 0 1px 2px rgba(15, 42, 95, 0.05), 0 4px 14px rgba(15, 42, 95, 0.06);
+  --shadow-2: 0 2px 4px rgba(15, 42, 95, 0.06), 0 14px 32px rgba(15, 42, 95, 0.12);
+  --shadow-focus: 0 0 0 3px rgba(37, 99, 235, 0.30);
 
-  --st-succeeded-fg: #14532d;
-  --st-succeeded-bg: #dcfce7;
-  --st-failed-fg: #7f1d1d;
-  --st-failed-bg: #fee2e2;
-  --st-running-fg: #1e3a8a;
-  --st-running-bg: #dbeafe;
-  --st-waiting-fg: #713f12;
-  --st-waiting-bg: #fef3c7;
-  --st-suspended-fg: #4c1d95;
-  --st-suspended-bg: #ede9fe;
-  --st-unknown-fg: #374151;
-  --st-unknown-bg: #e5e7eb;
+  /* status: a 6px dot (colour per state) plus a neutral label; the filled pill is only for "waiting" */
+  --st-succeeded-fg: #46546b;
+  --st-succeeded-bg: #ffffff;
+  --st-succeeded-dot: #2563eb;
+  --st-failed-fg: #46546b;
+  --st-failed-bg: #ffffff;
+  --st-failed-dot: #9a5a0a;
+  --st-running-fg: #46546b;
+  --st-running-bg: #ffffff;
+  --st-running-dot: #2563eb;
+  --st-waiting-fg: #7a4306;
+  --st-waiting-bg: #fdf1dc;
+  --st-waiting-dot: #9a5a0a;
+  --st-suspended-fg: #46546b;
+  --st-suspended-bg: #ffffff;
+  --st-suspended-dot: #5b677c;
+  --st-unknown-fg: #46546b;
+  --st-unknown-bg: #ffffff;
+  --st-unknown-dot: #5b677c;
 
   --chart-bg: #ffffff;
-  --chart-line: #2f80ed;
-  --chart-error: #4a5b73;
-  --chart-baseline: #6b7280;
-  --chart-bar: #b45309;
-  --chart-chosen: #15803d;
-  --chart-grid: #e1e9f4;
-  --chart-failed: #b91c1c;
-  --chart-axis: #4a5b73;
-  --chart-cursor: #2f80ed;
-  --chart-select: #cfe3fb;
-  --chart-bar-radius: 2px;
+  --chart-line: #2563eb;
+  --chart-error: #5b677c;
+  --chart-baseline: #66738a;
+  --chart-bar: #9a5a0a;
+  --chart-chosen: #0f2a5f;
+  --chart-grid: #e6ecf5;
+  --chart-failed: #9a5a0a;
+  --chart-axis: #5b677c;
+  --chart-cursor: #2563eb;
+  --chart-select: #dce8fd;
 
-  --heat-1: #e8f1fd;
-  --heat-2: #c4dcfa;
-  --heat-3: #8fbbf3;
-  --heat-4: #2f74d0;
-  --heat-5: #1a4fa3;
-  --heat-1-fg: #14233b;
-  --heat-2-fg: #14233b;
-  --heat-3-fg: #14233b;
+  /* matrix: one light-blue hue, five steps, lightness falls as the score rises */
+  --heat-1: #eef4ff;
+  --heat-2: #cadcfc;
+  --heat-3: #8fb3f6;
+  --heat-4: #2f64d6;
+  --heat-5: #0f2a5f;
+  --heat-1-fg: #0b1730;
+  --heat-2-fg: #0b1730;
+  --heat-3-fg: #0b1730;
   --heat-4-fg: #ffffff;
   --heat-5-fg: #ffffff;
 
-  --flow-done: #15803d;
-  --flow-running: #1d5fd0;
-  --flow-waiting: #b45309;
-  --flow-todo: #6b7280;
-  --flow-failed: #b91c1c;
-  --flow-paused: #4c1d95;
+  --flow-done: #0f2a5f;
+  --flow-running: #2563eb;
+  --flow-waiting: #9a5a0a;
+  --flow-todo: #5b677c;
+  --flow-failed: #9a5a0a;
+  --flow-paused: #5b677c;
 }
 
-/* Optional dark variant, only on explicit opt-in. Radius, spacing and type tokens are not redefined. */
+/* Optional dark variant, only on explicit opt-in. Type, spacing, radius and motion tokens are not redefined;
+   the shadow tokens resolve to none (no outer shadow in the dark theme). */
 :root[data-theme="dark"] {
-  --bg: #0f1b2e;
-  --surface: #162540;
-  --surface-alt: #1b2d4c;
-  --table-head-bg: #1e3254;
-  --text: #e6edf7;
-  --text-muted: #a9b7cc;
-  --link: #8cbcff;
-  --accent: #5ea1ff;
-  --accent-fg: #0a1a33;
-  --accent-soft: #1f3a66;
-  --border: #2c4266;
-  --border-strong: #8093b2;
-  --focus: #8cbcff;
-  --nav-active-bg: #1f3a66;
-  --nav-active-fg: #d6e7ff;
-  --danger: #ff9a92;
-  --danger-bg: #4a1f2a;
-  --progress-track: #25395c;
-  --progress-fill: #5ea1ff;
+  --bg: #0b1426;
+  --surface: #111d35;
+  --surface-alt: #162543;
+  --table-head-bg: #162543;
+  --ink: #e8eef9;
+  --ink-2: #a9b6cc;
+  --ink-3: #94a1b8;
+  --text: #e8eef9;
+  --text-muted: #a9b6cc;
+  --text-faint: #94a1b8;
+  --accent-deep: #d6e5ff;
+  --accent: #5b8def;
+  --accent-fg: #07132b;
+  --accent-soft: #1b2f57;
+  --accent-wash: #14233f;
+  --link: #8cb4ff;
+  --hairline: #1e2b45;
+  --border-strong: #8294b2;
+  --focus: #8cb4ff;
+  --nav-active-bg: #1b2f57;
+  --nav-active-fg: #d6e5ff;
+  --warning: #e5a24a;
+  --warning-soft: #3a2a12;
+  --danger: #f2c27b;
+  --danger-bg: #3a2a12;
+  --progress-track: #24344f;
+  --progress-fill: #5b8def;
+  --skeleton: #1c2e50;
+  --hero-bg: #1b2f57;
+  --hero-fg: #e8eef9;
+  --hero-fg-2: #b6c6e4;
   --overlay: rgba(5, 12, 25, 0.65);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
-  --shadow-focus: 0 0 0 3px rgba(140, 188, 255, 0.45);
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-focus: 0 0 0 3px rgba(140, 180, 255, 0.45);
 
-  --st-succeeded-fg: #86efac;
-  --st-succeeded-bg: #14391f;
-  --st-failed-fg: #fca5a5;
-  --st-failed-bg: #4a1515;
-  --st-running-fg: #93c5fd;
-  --st-running-bg: #1d3a6e;
-  --st-waiting-fg: #fcd34d;
-  --st-waiting-bg: #4a3410;
-  --st-suspended-fg: #c4b5fd;
-  --st-suspended-bg: #2e2158;
-  --st-unknown-fg: #d1d5db;
-  --st-unknown-bg: #2f3d55;
+  --st-succeeded-fg: #a9b6cc;
+  --st-succeeded-bg: #111d35;
+  --st-succeeded-dot: #5b8def;
+  --st-failed-fg: #a9b6cc;
+  --st-failed-bg: #111d35;
+  --st-failed-dot: #e5a24a;
+  --st-running-fg: #a9b6cc;
+  --st-running-bg: #111d35;
+  --st-running-dot: #5b8def;
+  --st-waiting-fg: #f2c27b;
+  --st-waiting-bg: #3a2a12;
+  --st-waiting-dot: #e5a24a;
+  --st-suspended-fg: #a9b6cc;
+  --st-suspended-bg: #111d35;
+  --st-suspended-dot: #94a1b8;
+  --st-unknown-fg: #a9b6cc;
+  --st-unknown-bg: #111d35;
+  --st-unknown-dot: #94a1b8;
 
-  --chart-bg: #162540;
-  --chart-line: #7aa7ff;
-  --chart-error: #a9b7cc;
-  --chart-baseline: #9aa9c0;
-  --chart-bar: #f59e0b;
-  --chart-chosen: #4ade80;
-  --chart-grid: #2c4266;
-  --chart-failed: #f87171;
-  --chart-axis: #a9b7cc;
-  --chart-cursor: #8cbcff;
-  --chart-select: #25395c;
+  --chart-bg: #111d35;
+  --chart-line: #7fa8ff;
+  --chart-error: #a9b6cc;
+  --chart-baseline: #94a1b8;
+  --chart-bar: #e5a24a;
+  --chart-chosen: #d6e5ff;
+  --chart-grid: #243352;
+  --chart-failed: #e5a24a;
+  --chart-axis: #a9b6cc;
+  --chart-cursor: #8cb4ff;
+  --chart-select: #22385f;
 
-  --heat-1: #1f3358;
-  --heat-2: #27467a;
-  --heat-3: #2a56a0;
-  --heat-4: #3a7be0;
-  --heat-5: #8cbcff;
-  --heat-1-fg: #e6edf7;
-  --heat-2-fg: #e6edf7;
+  --heat-1: #1b2c4d;
+  --heat-2: #24407a;
+  --heat-3: #3158a8;
+  --heat-4: #6b98f0;
+  --heat-5: #b5ceff;
+  --heat-1-fg: #e8eef9;
+  --heat-2-fg: #e8eef9;
   --heat-3-fg: #ffffff;
-  --heat-4-fg: #0a1a33;
-  --heat-5-fg: #0a1a33;
+  --heat-4-fg: #07132b;
+  --heat-5-fg: #07132b;
 
-  --flow-done: #4ade80;
-  --flow-running: #7aa7ff;
-  --flow-waiting: #fcd34d;
-  --flow-todo: #9aa9c0;
-  --flow-failed: #f87171;
-  --flow-paused: #c4b5fd;
+  --flow-done: #d6e5ff;
+  --flow-running: #7fa8ff;
+  --flow-waiting: #e5a24a;
+  --flow-todo: #94a1b8;
+  --flow-failed: #e5a24a;
+  --flow-paused: #94a1b8;
 }

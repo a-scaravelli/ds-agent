@@ -26,3 +26,5 @@ Open the page with `python -m kaggle_agent.web --projects-root <projects root>` 
 8. The tabs scroll sideways and the matrix scrolls inside its card at 800 px; nothing is cut off.
 9. Features: a run without `describe.json` says "not described for this run" and shows no number.
 10. No page or console line ever shows the Kaggle token. Browser rendering of SVG corners (older Safari) and macOS behaviour are checked here, not in the automatic tests.
+
+Ticket 32 restyled these pages (typography, depth, icons, motion); its own pass is in `tests/MANUAL_COCKPIT_POLISH.md`.

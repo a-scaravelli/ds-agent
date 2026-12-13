@@ -29,7 +29,7 @@
 <section class="panel" aria-labelledby="chart-h">
 <h2 id="chart-h">Score by attempt</h2>
 <p class="note">Mean with error bars (dispersion), the baseline (dashed), the improvement bar (dotted) and the chosen attempt (ring). Failed attempts have no score.</p>
-<div class="chart" id="score-chart" data-chart-url="{{ url_for('api.chart', run_id=summary.id, best=request.args.get('best')) }}"></div>
+<div class="chart" id="score-chart" data-chart-url="{{ url_for('api.chart', run_id=summary.id, best=request.args.get('best')) }}">{% from "macros.html" import skeleton %}{{ skeleton(4) }}</div>
 {% if chart.points %}
 <details>
 <summary>Table of the same numbers</summary>

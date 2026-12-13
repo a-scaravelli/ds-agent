@@ -41,7 +41,7 @@ def test_the_line_chart_has_the_scores_the_best_so_far_and_the_baseline(tmp_path
     assert [p["best_so_far"] for p in series] == [0.60, 0.80, 0.84, 0.84, 0.84]
     assert [p["failed"] for p in series] == [False, False, False, False, True]
     html = r.text("/p/proj/overview")
-    assert 'data-chart="line"' in html and 'class="chart-best-path"' in html and 'class="chart-baseline-line"' in html
+    assert 'data-chart="line"' in html and 'class="chart-best-path chart-draw"' in html and 'class="chart-baseline-line"' in html  # ticket 32: + draw-in class
     assert 'class="chart-failed-mark"' in html and "Table of the same numbers" in html and "<figcaption>" in html
     assert "baseline Accuracy 60%" in html or "baseline 60%" in html
     assert charts.best_so_far([1, None, 0.5, 3], "max") == [1, 1, 1, 3]

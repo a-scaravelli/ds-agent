@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% from "macros.html" import empty %}
+{% from "macros.html" import empty, empty_state %}
 {% from "charts.html" import compare_bar %}
 {% block title %}Models{% endblock %}
 {% block body %}
-<h1>Models tried</h1>
-<p class="subtitle">Every model family the agent tried in run {{ run.id }}. Score: {{ models.metric_name }}, {{ models.direction_text }}.{% if models.baseline_text %} The simple baseline scores {{ models.baseline_text }}.{% endif %}</p>
-{% if not models.families %}{{ empty("No attempt yet", "The models appear here when the first attempt is registered.") }}{% else %}
+<h1>Models</h1>
+<p class="subtitle">Every model family tried in run {{ run.id }}. Score: {{ models.metric_name }}, {{ models.direction_text }}.{% if models.baseline_text %} The simple baseline scores {{ models.baseline_text }}.{% endif %}</p>
+{% if not models.families %}{{ empty_state("No attempt yet", "The models appear here when the first attempt is registered.", "Watch the run", url_for('live_page')) }}{% else %}
 <div class="table-wrap"><table id="models-table">
 <thead><tr><th>Model family</th><th class="num">Attempts</th><th class="num">Best score</th><th>Against the baseline</th><th>Rounds</th></tr></thead>
 <tbody>

@@ -18,7 +18,10 @@ TAB_PATHS = ["/overview", "/live", "/decisions", "/runs", "/analytics", "/submis
 
 def _sidebar(html):
     nav = re.search(r'<nav class="side-nav".*?</nav>', html, re.S).group(0)
-    return [re.sub(r"\s+", " ", re.sub(r"<kbd>.*?</kbd>", "", t)).strip() for t in re.findall(r"<a [^>]*>(.*?)</a>", nav, re.S)], \
+    # ticket 32: each link starts with an aria-hidden svg icon and keeps its text label in a span
+    def label(t):
+        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", re.sub(r"<kbd>.*?</kbd>|<svg.*?</svg>", "", t, flags=re.S))).strip()
+    return [label(t) for t in re.findall(r"<a [^>]*>(.*?)</a>", nav, re.S)], \
         re.findall(r'href="([^"]*)"', nav)
 
 

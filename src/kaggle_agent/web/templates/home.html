@@ -2,7 +2,7 @@
 {% block title %}Projects{% endblock %}
 {% block body %}
 <h1>Projects</h1>
-<p class="subtitle">One card per competition. Open a card to see how it went, what waits for you and what the run is doing.</p>
+<p class="subtitle">One card per competition.</p>
 <div class="cards" id="project-cards">
 {% for c in cards %}
 <article class="card project-card" data-project="{{ c.slug }}">
@@ -19,7 +19,7 @@
 <p class="muted">Start a new competition: give it a name, then set it up in its Settings.</p>
 <form id="new-project-form" class="stack" data-url="{{ url_for('create_project') }}">
 <label>Name<input name="name" required maxlength="64" autocomplete="off"></label>
-<button type="submit" class="primary">Create project</button>
+<button type="submit" class="primary">{{ icon_svg('plus', 16) }}Create project</button>
 <p id="new-project-message" class="note" role="status"></p>
 </form>
 {% else %}

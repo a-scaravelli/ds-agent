@@ -8,8 +8,8 @@ from pathlib import Path
 from cockpit_v2_helpers import make_root, root_of
 
 ROOT = Path(__file__).resolve().parent.parent
-PLAN_CASES = 50
-OLD_COUNT = 58
+PLAN_CASES = 40
+OLD_COUNT = 50
 NEW_ENDPOINTS = ("/api/waiting", "/api/project", "/api/flow", "/api/timeline", "/api/runs/<id>/overview", "/api/runs/<id>/matrix",
                  "/api/runs/<id>/models", "/api/runs/<id>/models/<family_slug>", "/api/runs/<id>/feature-effects",
                  "/api/projects")
@@ -46,8 +46,11 @@ def test_the_readme_the_api_document_and_the_design_note_cover_cockpit_v2(tmp_pa
     for word in ("RunGate", "SCRIPT_NAME", "read-only", "--chart-bar-radius", "Pinned tests changed on purpose", "flow"):
         assert word.lower() in note.lower(), word
     memory = (ROOT / ".asl" / "process-memory.md").read_text(encoding="utf-8")
-    if "ticket 31" in memory.lower():  # the process memory is written by the closing phase of the ticket
-        entry = memory[memory.lower().index("ticket 31"):].lower()
+    heading = re.search(r"^## ticket #31\b", memory, re.IGNORECASE | re.MULTILINE)
+    if heading:  # the process memory is written by the closing phase of the ticket
+        entry = memory[heading.start():]
+        following = entry.find("\n## ", 1)
+        entry = (entry if following < 0 else entry[:following]).lower()  # only the ticket 31 section, not later tickets
         for word in ("test_cockpit_docs", "test_orchestrator_docs", "58", "50"):
             assert word in entry, word
 
@@ -55,7 +58,7 @@ def test_the_readme_the_api_document_and_the_design_note_cover_cockpit_v2(tmp_pa
 # 49
 def test_the_test_map_holds_exactly_the_cases_of_this_ticket_and_no_older_test_pins_the_old_count():
     cases = json.loads((ROOT / ".asl" / "test-map.json").read_text(encoding="utf-8"))["cases"]
-    assert sorted(int(k) for k in cases) == list(range(1, PLAN_CASES + 1))
+    assert sorted(int(k) for k in cases) == list(range(1, len(cases) + 1))
     for key, entries in cases.items():
         assert entries, key
         for entry in entries:

@@ -71,7 +71,7 @@ def test_third_party_imports_only_in_evaluation_and_kaggle_adapter():
         if path == REAL_ADAPTER:
             allowed |= KAGGLE_LIBRARY
         if WEB in path.parents:
-            allowed |= {"flask", "werkzeug"}  # werkzeug comes with Flask: web/__main__.py serves with it
+            allowed |= {"flask", "werkzeug", "markupsafe"}  # werkzeug and markupsafe come with Flask (ticket 32: icons.py returns Markup)
         for top, _ in _imports(path):
             assert top in allowed, f"{path}: {top}"
 
@@ -234,6 +234,7 @@ def test_only_llm_real_imports_subprocess_and_llm_uses_no_network_or_third_party
                     "test_cockpit_design.py",  # ticket 28: runs theme.js with node when it is installed
                     "test_cockpit_finish_guards.py",  # ticket 30: git diff against origin/main for the frozen packages
                     "test_cockpit_v2_guards.py",  # ticket 31: git diff against origin/main for the frozen packages and pyproject
+                    "test_cockpit_polish_style.py",  # ticket 32: git diff against the base commit for the frozen packages
             } or "sandbox" in path.name, path
 
 
@@ -281,7 +282,7 @@ def test_no_test_builds_a_real_client_without_a_runner():
 
 
 def test_evaluation_imports_neither_tests_nor_llm_and_no_unpinned_library_anywhere():
-    pinned = {"kaggle", "pandas", "numpy", "sklearn", "flask", "werkzeug"}  # werkzeug: part of Flask
+    pinned = {"kaggle", "pandas", "numpy", "sklearn", "flask", "werkzeug", "markupsafe"}  # werkzeug, markupsafe: part of Flask
     stdlib = set(sys.stdlib_module_names)
     for path in _modules():
         for top, full in _imports(path):
@@ -326,7 +327,7 @@ def test_web_imports_only_stdlib_flask_proposals_registry_and_itself():
     assert _web_modules()
     for path in _web_modules():
         for top, full in _imports(path):
-            assert top in stdlib | {"flask", "werkzeug", "kaggle_agent", "<relative>"}, f"{path}: {full}"
+            assert top in stdlib | {"flask", "werkzeug", "markupsafe", "kaggle_agent", "<relative>"}, f"{path}: {full}"
             assert top not in NETWORK_MODULES, f"{path}: {full}"
             if top == "kaggle_agent":
                 parts = full.split(".")
@@ -407,7 +408,9 @@ def test_web_opens_files_only_in_store_and_read_project_file():
             if isinstance(node, ast.Call) and _call_name(node) in FILE_CALLS:
                 found.append((path.name, owner.get(node)))
     assert found, "the guard must see the file operations of the web package"
-    assert {name for name, _ in found} == {"data.py", "store.py"}, found
+    # ticket 32: icons.py reads its own icon files (a fixed allowlist of names, read-only, cached) in ``_inner``
+    assert {name for name, _ in found} == {"data.py", "icons.py", "store.py"}, found
+    assert {fn for name, fn in found if name == "icons.py"} == {"_inner"}, found
     assert {fn for name, fn in found if name == "data.py"} == {"read_project_file"}, found
 
 

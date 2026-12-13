@@ -149,7 +149,7 @@ def effect_bars(items: list[dict], fmt=str, width: int = 640, label_width: int =
             "row": row, "bar_height": row - 12, "rows": rows}
 
 
-def compare_bar(value, baseline, view: int = 100) -> dict:
+def compare_bar(value, baseline, view: int = 224) -> dict:
     """A flat bar of ``value`` against a baseline mark, both on a scale from zero to the larger one."""
     top = max(value or 0, baseline or 0, 0) or 1.0
     return {"view": view, "width": _r((value or 0) / top * view * 0.96) if value is not None and value > 0 else 0.0,

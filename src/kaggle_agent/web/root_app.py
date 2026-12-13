@@ -22,7 +22,7 @@ from werkzeug.urls import iri_to_uri
 
 from kaggle_agent.proposals import ValidationError
 
-from . import audit, data, history_data, projects, security, store
+from . import audit, data, history_data, icons, projects, security, store
 from .app import API_VERSION, create_app
 from .controller import RunController
 from .environment import Environment
@@ -135,6 +135,7 @@ def create_root_app(root: ProjectsRoot, registry_factory, journal_mode_of=None, 
     once per request and the registry is closed at the end of it.
     """
     app = Flask(__name__)
+    icons.install(app)
     app.jinja_env.trim_blocks = True
     app.jinja_env.lstrip_blocks = True
     from . import glossary, plain

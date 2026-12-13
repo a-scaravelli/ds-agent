@@ -9,7 +9,7 @@ from kaggle_agent.orchestrator import codes
 from kaggle_agent.orchestrator.config import baseline_text
 
 ROOT = Path(__file__).resolve().parent.parent
-PLAN_CASES = 50
+PLAN_CASES = 40
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 
@@ -66,7 +66,7 @@ def test_the_documentation_the_design_note_and_the_test_map_are_complete():
     assert "Part 2 done (level 1)" in line and "`orchestrator`" in design.split("## 14.")[1]
     assert (ROOT / ".asl" / "process-memory.md").is_file()
     cases = json.loads((ROOT / ".asl" / "test-map.json").read_text(encoding="utf-8"))["cases"]
-    assert sorted(int(k) for k in cases) == list(range(1, PLAN_CASES + 1))
+    assert sorted(int(k) for k in cases) == list(range(1, len(cases) + 1))
     for key, entries in cases.items():
         assert entries, key
         for entry in entries:

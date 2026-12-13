@@ -45,7 +45,7 @@ def test_chart_bars_are_flat_through_one_token_in_both_themes():
             assert "radius-pill" not in body and "50%" not in body, sel
     # the rest of the interface keeps its rounded corners
     assert any(sel == ".panel" and "var(--radius" in body for sel, body in RULES)
-    assert any(sel == ".badge" and "radius" in body for sel, body in RULES)
+    assert any(sel == ".badge::before" and "radius" in body for sel, body in RULES)  # ticket 32: the dot is the round part
     # a synthetic violation makes the guard fail
     for bad in (".chart-col { border-radius: var(--radius-pill); }", ".effect-bar { border-radius: 999px; }",
                 ".chart-bar { rx: 4px; border-radius: 4px; }"):

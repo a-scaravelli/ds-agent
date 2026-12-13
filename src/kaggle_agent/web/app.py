@@ -23,7 +23,7 @@ from werkzeug.exceptions import HTTPException
 from kaggle_agent.proposals import ValidationError
 from kaggle_agent.registry import NotFoundError, Registry, RegistryError
 
-from . import api, data, glossary, live, navigation, pages, plain, security, status_api, writes
+from . import api, data, glossary, icons, live, navigation, pages, plain, security, status_api, writes
 from .audit import AuditError
 from .controller import Conflict, RunController
 from .environment import Environment
@@ -77,6 +77,7 @@ def create_app(source, project_dir=None, journal_mode=None, controller=None, sse
     app.jinja_env.filters["family_name"] = glossary.family_name
     app.jinja_env.filters["plain_state"] = plain.plain_state
     app.jinja_env.filters["audit_text"] = plain.audit_text
+    icons.install(app)
     app.jinja_env.trim_blocks = True
     app.jinja_env.lstrip_blocks = True
     app.config["PROJECT_DIR"] = None if project_dir is None else Path(project_dir)

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import empty, md %}
+{% from "macros.html" import empty, empty_state, md %}
 {% block title %}Suggestions{% endblock %}
 {% block body %}
 <h1>Suggestions</h1>
@@ -12,6 +12,6 @@
 Runs started from it: {% for c in s.spawned %}<a href="{{ c.url }}">{{ c.id }}</a> {% else %}none{% endfor %}</p>
 </section>
 {% else %}
-{{ empty("No suggestions", "No suggestion has been recorded yet.") }}
+{{ empty_state("No suggestions", "No suggestion has been recorded yet.", "Back to the projects", nav.projects) }}
 {% endfor %}
 {% endblock %}

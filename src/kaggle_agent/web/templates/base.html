@@ -23,31 +23,31 @@
 <body>
 <a class="skip-link" href="#main">Skip to the content</a>
 {% set ep = request.endpoint or '' %}
-{% set ep = request.endpoint or '' %}
+{% set is_live = current_tab == 'live' %}
 <nav class="side-nav" aria-label="Main">
 <p class="brand">kaggle_agent</p>
 <ul>
-<li><a href="{{ nav.projects }}" data-key="p"{% if side_current == 'projects' or in_project %} aria-current="page"{% endif %}>Projects <kbd>g p</kbd></a></li>
-<li><a href="{{ nav.suggestions }}" data-key="s"{% if side_current == 'suggestions' %} aria-current="page"{% endif %}>Suggestions <kbd>g s</kbd></a></li>
-<li><a href="{{ nav.learnings }}" data-key="k"{% if side_current == 'learnings' %} aria-current="page"{% endif %}>Learnings <kbd>g k</kbd></a></li>
-<li><a href="{{ nav.environment }}" data-key="v"{% if side_current == 'environment' %} aria-current="page"{% endif %}>Environment <kbd>g v</kbd></a></li>
-<li><a href="{{ nav.audit }}" data-key="i"{% if side_current == 'audit' %} aria-current="page"{% endif %}>Audit log <kbd>g i</kbd></a></li>
+<li><a href="{{ nav.projects }}" data-key="p"{% if side_current == 'projects' or in_project %} aria-current="page"{% endif %}>{{ icon_svg('folder', 20) }}<span class="nav-label">Projects</span> <kbd>g p</kbd></a></li>
+<li><a href="{{ nav.suggestions }}" data-key="s"{% if side_current == 'suggestions' %} aria-current="page"{% endif %}>{{ icon_svg('lightbulb', 20) }}<span class="nav-label">Suggestions</span> <kbd>g s</kbd></a></li>
+<li><a href="{{ nav.learnings }}" data-key="k"{% if side_current == 'learnings' %} aria-current="page"{% endif %}>{{ icon_svg('book', 20) }}<span class="nav-label">Learnings</span> <kbd>g k</kbd></a></li>
+<li><a href="{{ nav.environment }}" data-key="v"{% if side_current == 'environment' %} aria-current="page"{% endif %}>{{ icon_svg('server', 20) }}<span class="nav-label">Environment</span> <kbd>g v</kbd></a></li>
+<li><a href="{{ nav.audit }}" data-key="i"{% if side_current == 'audit' %} aria-current="page"{% endif %}>{{ icon_svg('list', 20) }}<span class="nav-label">Audit log</span> <kbd>g i</kbd></a></li>
 </ul>
 </nav>
 <header class="status-bar" role="banner">
 {% if in_project %}
 <span class="field">Project <b>{{ project_header.name or '-' }}</b>{% if project_header.status %} <span class="badge status-{{ project_header.status.badge }}" id="project-status">{{ project_header.status.label }}</span>{% endif %}</span>
-{% if run %}<span class="field">Run <b>{{ run.id }}</b> <span class="badge status-{{ run.status }}">{{ run.state | plain_state }}</span></span>{% endif %}
-<span class="field">Now <span id="run-chip" class="badge status-unknown">...</span></span>
+{% if run %}<span class="field">Run <b>{{ run.id }}</b></span>{% endif %}
+<span class="field now-field"{% if not is_live %} hidden aria-hidden="true"{% endif %}>Now <span id="run-chip" class="badge status-unknown"{% if not is_live %} hidden aria-hidden="true"{% endif %}>...</span></span>
 {% else %}
 <span class="field">Projects root <b>{{ root_name or '-' }}</b></span>
 {% endif %}
 {% if in_project %}
-<span class="field notify"><button type="button" id="enable-notifications">Turn on browser notifications</button>
+<span class="field notify"><button type="button" id="enable-notifications">{{ icon_svg('bell', 16) }}Turn on browser notifications</button>
 <label><input type="checkbox" id="notify-sound"> sound</label>
 <span id="notify-state" class="muted">Off. Asked for only when you press the button.</span></span>
 {% endif %}
-<button type="button" id="theme-toggle" aria-pressed="false">Dark theme</button>
+<button type="button" id="theme-toggle" aria-pressed="false">{{ icon_svg('moon', 16) }}Dark theme</button>
 {% if in_project %}
 <div id="live-ticker" aria-live="polite" data-stream-url="{{ url_for('api.event_stream') }}" data-events-url="{{ url_for('api.events') }}" data-run-url="{{ url_for('api.run_state') }}" data-console-url="{{ url_for('api.console') }}" data-flow-url="{{ url_for('api.flow') }}">no live data yet</div>
 {% endif %}

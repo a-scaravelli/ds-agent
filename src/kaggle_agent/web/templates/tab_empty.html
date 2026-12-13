@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% from "macros.html" import empty %}
+{% from "macros.html" import empty, empty_state %}
 {% block title %}{{ title }}{% endblock %}
 {% block body %}
 <h1>{{ title }}</h1>
-{{ empty("Nothing here yet", message) }}
+{{ empty_state("Nothing here yet", message, "Open the overview", url_for('overview')) }}
 {% endblock %}
