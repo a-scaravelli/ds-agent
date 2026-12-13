@@ -2,7 +2,7 @@
 {% block title %}Report {{ run.id }}{% endblock %}
 {% block body %}
 <h1>Report and submissions of {{ run.id }}</h1>
-<p class="subtitle"><span class="badge status-{{ run.status }}">{{ run.state }}</span> What the registry stored; nothing on this page computes or fetches a score.</p>
+<p class="subtitle"><span class="badge status-{{ run.status }}">{{ run.state | plain_state }}</span> What the registry stored; nothing on this page computes or fetches a score.</p>
 <p class="toolbar">
 <a class="button" href="{{ url_for('api.report_markdown', run_id=run.id) }}" download>Export to Markdown</a>
 <a class="button" href="{{ url_for('report_print', cycle_id=run.id) }}">Print view (PDF)</a>

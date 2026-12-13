@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block body %}
+<h1>Projects</h1>
+<p class="subtitle">One card per competition. Open a card to see how it went, what waits for you and what the run is doing.</p>
+<div class="cards" id="project-cards">
+{% for c in cards %}
+<article class="card project-card" data-project="{{ c.slug }}">
+<h2><a href="{{ c.url }}">{{ c.name }}</a></h2>
+<p><span class="badge status-{{ c.status.badge }}">{{ c.status.label }}</span></p>
+<p class="muted">{{ c.status.text }}</p>
+<dl class="facts"><dt>Runs</dt><dd>{{ c.runs }}</dd><dt>Best result</dt><dd>{{ c.best }}</dd><dt>Last activity</dt><dd>{{ c.activity }}</dd></dl>
+{% if c.status.warning %}<p class="warnings">{{ c.status.warning }}</p>{% endif %}
+</article>
+{% endfor %}
+<article class="card new-card" id="new-project">
+<h2>New project</h2>
+{% if can_create %}
+<p class="muted">Start a new competition: give it a name, then set it up in its Settings.</p>
+<form id="new-project-form" class="stack" data-url="{{ url_for('create_project') }}">
+<label>Name<input name="name" required maxlength="64" autocomplete="off"></label>
+<button type="submit" class="primary">Create project</button>
+<p id="new-project-message" class="note" role="status"></p>
+</form>
+{% else %}
+<p class="muted">This cockpit shows one project folder. To manage several, start it with <code>--projects-root</code> on a folder that holds your projects.</p>
+{% endif %}
+</article>
+</div>
+{% endblock %}

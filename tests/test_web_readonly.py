@@ -59,6 +59,12 @@ def test_other_methods_answer_405_on_every_rule_and_leave_the_file_unchanged(coc
                     f"/api/runs/{RUN_A}/submissions/preview", "/api/jobs/" + "a" * 16 + "/predictions.csv",
                     f"/cycles/{RUN_A}/bundle", f"/cycles/{RUN_A}/predict", f"/cycles/{RUN_A}/submission",
                     f"/cycles/{RUN_A}/gap", f"/cycles/{RUN_A}/report/print"]
+    # ticket 31: the tabs, the root redirect and the new read endpoints
+    cockpit_urls += ["/", "/overview", "/runs", "/settings", "/analytics", "/submission", "/api/waiting", "/api/project",
+                     "/api/flow", "/api/timeline", f"/api/runs/{RUN_A}/overview", f"/api/runs/{RUN_A}/matrix",
+                     f"/api/runs/{RUN_A}/models", f"/api/runs/{RUN_A}/models/not-described",
+                     f"/api/runs/{RUN_A}/feature-effects", f"/cycles/{RUN_A}/models", f"/cycles/{RUN_A}/features",
+                     f"/cycles/{RUN_A}/models/not-described"]
     cockpit_urls.remove("/api/events/stream")  # a held stream is covered by test_cockpit_sse
     urls = all_page_urls() + all_api_urls() + cockpit_urls
     covered = {"api.event_stream", "api.notes"}
@@ -145,7 +151,7 @@ def test_the_read_only_instance_refuses_writes(cockpit_db):
 
     before = sha256_of(cockpit_db)
     with SqliteRegistry(cockpit_db, read_only=True) as reg:
-        page(create_app(reg).test_client(), "/")
+        page(create_app(reg).test_client(), "/runs")
         with pytest.raises(RegistryError):
             reg.add_cycle(make_cycle("new"))
     assert sha256_of(cockpit_db) == before
@@ -161,7 +167,7 @@ def test_code_inspection_finds_no_write_call_and_no_request_body_use():
         for node in ast.walk(tree):
             if isinstance(node, ast.Attribute) and node.attr != "add_argument":  # argparse
                 assert not node.attr.startswith(WRITE_PREFIXES), f"{path.name}: {node.attr}"
-                if path.name not in ("security.py", "writes.py", "override_writes.py"):  # the CSRF guard and the write endpoints read the body
+                if path.name not in ("security.py", "writes.py", "override_writes.py", "root_app.py"):  # the CSRF guard, the write endpoints and the root's guarded POST /api/projects read the body
                     assert node.attr not in {"form", "json", "files", "get_json"}, path.name
             if isinstance(node, ast.ImportFrom) and node.module:
                 imports_sqlite = node.module.endswith("registry.sqlite")

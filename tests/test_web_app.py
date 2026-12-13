@@ -32,16 +32,17 @@ def _after(text, marker):
 
 
 def test_runs_list_shows_every_cycle_with_its_data(web_client):
-    html = page(web_client, "/")
+    html = page(web_client, "/runs")
     for cycle_id in (EMPTY, MAIN, CHILD):
         assert f'href="/cycles/{cycle_id}"' in html
-    assert "proj-1" in html and "ITERATING" in html and "PLANNING" in html
+    # ticket 31: the state is shown in plain words (the raw names are in the Live details)
+    assert "proj-1" in html and "Trying ideas, round by round" in html and "The agent is writing the plan" in html
     assert "3 of 12" in html and "0 of 10" in html
 
 
 def test_empty_registry_shows_a_message():
     with SqliteRegistry() as reg:
-        html = page(create_app(reg).test_client(), "/")
+        html = page(create_app(reg).test_client(), "/runs")
     assert "No project yet" in html and "Open Setup" in html  # ticket 27: setup mode
 
 
@@ -176,7 +177,10 @@ def test_every_page_route_responds_and_none_is_left_out(web_client):
                   "analytics_attempt", "analytics_compare", "analytics_paired",
                   # ticket 30: covered by the cockpit finish tests (they need a project folder)
                   "report_print", "bundle_page", "predict_page", "submission_page", "gap_page", "history_page",
-                  "learnings_page", "fork_page"}
+                  "learnings_page", "fork_page",
+                  # ticket 31: the tabs, the root redirect and the new run sub-pages are covered by tests/test_cockpit_v2_*.py
+                  "project_root", "overview", "settings_page", "analytics_tab", "submission_tab", "models_page",
+                  "model_family_page", "features_page"}
     urls = all_urls()
     assert endpoints == set(urls)
     for name, url in urls.items():
@@ -200,7 +204,7 @@ def test_ids_with_a_slash_work_in_links_and_routes():
         reg.add_execution(make_execution("org/a1"))
         reg.close_attempt("org/a1", "done")
         client = create_app(reg).test_client()
-        assert 'href="/cycles/org/c1"' in page(client, "/")
+        assert 'href="/cycles/org/c1"' in page(client, "/runs")
         assert 'href="/attempts/org/a1"' in page(client, "/cycles/org/c1")
         assert "org/a1" in page(client, "/attempts/org/a1")
         page(client, "/cycles/org/c1/attempts")

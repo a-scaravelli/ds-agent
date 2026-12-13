@@ -447,6 +447,20 @@ index line is appended (flock, one `os.write`). A reader opens only files named 
 ids), compares the sha256, retries once, and treats a torn last line as skipped. Heavy computation of the pages (segments,
 hardest rows, flags) is cached by file hash; only permutation importance is a true background job.
 
+### Cockpit v2: projects, tabs and plain words (ticket 31)
+
+The cockpit is organised around projects and shows results as infographics. The engine, `evaluation/`, the registry schema and the orchestrator do not change.
+
+- **Projects root and mounting.** `web/projects.py` finds the project folders of a root (`config.toml`, `registry.db`, `project.json` or `cockpit/`) and gives each a slug (lower case, runs of other characters become one `-`, collisions get `-2`, `-3`). `web/root_app.py` is a small WSGI dispatcher: `/p/<slug>/<rest>` is served by that project's own, unchanged `create_app` with `SCRIPT_NAME=/p/<slug>`, so every `url_for` is prefixed for free. The slug is only looked up in a map; it never builds a file path. `--project`, `--db` and `--config` keep their meaning and always mount one project, whatever its folder is called; `--projects-root` cannot be combined with them. With one project the old unprefixed URLs keep working (pages redirect, `/api/...` is served directly); with several, an unprefixed page asks to choose and an unprefixed API path is a 404 that names the right prefix.
+- **Registry and writer.** Every request opens its own read-only `SqliteRegistry` and closes it at teardown. The web never writes the registry; the only writers of files are `web/store.py` (the `cockpit/` folder of a project, the folder of a new project and `<root>/.cockpit-gate.lock`) and the orchestrator.
+- **One run at a time.** `RunController` takes an optional `RunGate`: after its own per-project lock it takes a root-wide thread lock and a file lock, checks that no other project has an active run, spawns, and releases only after `run.json` is written. Two starts in two projects at the same moment cannot both pass.
+- **Approve starts the run.** The decision is saved with one audit entry, then the run is started or resumed under the existing lock (`auto_resume`, on unless the file says false). A start failure is told in plain words and never undoes the decision.
+- **Plain words.** `web/plain.py` maps states, events, roles and decision kinds to sentences; `web/glossary.py` gives plain names, help texts and formats for metrics and model families (an unknown name is prettified, never described). Raw names live only in the Technical details view.
+- **Charts.** `web/charts.py` builds geometry from numbers; `templates/charts.html` emits SVG with positions as attributes (the CSP forbids inline style) and colour only from classes that read tokens. Bars and columns are flat through `--chart-bar-radius` (2px); heat steps are five discrete tokens. Every chart is a `figure` with a caption and a text alternative, and no mark relies on colour alone.
+- **Flow diagram.** `web/flow_data.py` has the eight steps and one pure function from the cycle state, the controller state and the current stage to the state of each step; paused, stopped, suspended and failed runs mark the current step and leave the later ones grey.
+- **Known limits.** The registry has no dollar cost, so step details show model calls and tokens only. The family of an attempt exists only in `describe.json`; others are a 'Not described' group.
+- **Pinned tests changed on purpose.** The case-count pins (58 to 50) in the docs and design tests, the `/` redirect and `/runs` list tests, the `auto_resume` default tests, the markup contract and the allowed-writes list. No frozen hash and no schema pin was edited.
+
 ## 14. Architecture and repository structure
 
 ```mermaid

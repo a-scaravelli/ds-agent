@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty %}
+{% block title %}Settings{% endblock %}
+{% block body %}
+<h1>Settings</h1>
+<p class="subtitle">Set the project up, start, pause or stop the run, and read what you did here.</p>
+<section aria-labelledby="runctl-h"><h2 id="runctl-h">Run control</h2>
+{% include "_run_control_body.html" %}</section>
+<section aria-labelledby="setup-h"><h2 id="setup-h">Project setup</h2>
+{% include "_setup_body.html" %}</section>
+<section class="panel" aria-labelledby="audit-h"><h2 id="audit-h">What you did in this project</h2>
+{% if not entries %}{{ empty("Nothing recorded yet", "Your actions from the page appear here.") }}
+{% else %}<div class="table-wrap"><table id="audit-table"><thead><tr><th>When (UTC)</th><th>Who</th><th>What</th><th>Why</th></tr></thead><tbody>
+{% for e in entries %}<tr data-source="{{ e.source }}"><td>{{ e.at }}</td><td>{{ e.who }}</td><td title="{{ e.what }}">{{ e.what | audit_text }}</td><td class="wrap">{{ e.why or '-' }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}</section>
+{% endblock %}

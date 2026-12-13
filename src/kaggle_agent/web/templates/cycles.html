@@ -32,7 +32,7 @@
 {% for r in runs %}
 <tr data-status="{{ r.status }}" data-text="{{ (r.id ~ ' ' ~ (r.project_id or '') ~ ' ' ~ r.plan.metric ~ ' ' ~ r.plan.validation ~ ' ' ~ r.plan.models | join(' ') ~ ' ' ~ r.state ~ ' ' ~ (r.notes | map(attribute='text') | join(' ')) ~ ' ' ~ (r.tags | join(' '))) | lower }}">
 <td><a href="{{ url_for('cycle', cycle_id=r.id) }}">{{ r.id }}</a><br><span class="muted">{{ r.project_id or '-' }}</span>{% for t in r.tags %} <span class="tag">{{ t }}</span>{% endfor %}</td>
-<td>{{ badge(r.status, r.status) }}<br><span class="muted">{{ r.state }}</span></td>
+<td>{{ badge(r.status, r.status) }}<br><span class="muted">{{ r.state | plain_state }}</span></td>
 <td class="wrap plan-cell"><b>{{ r.plan.metric }}</b>, {{ r.plan.validation }}<br><span class="muted">{{ r.plan.models | join(', ') }}</span></td>
 <td data-value="{{ r.rounds_done }}"><progress max="{{ r.rounds_planned }}" value="{{ r.rounds_done }}" aria-label="rounds done"></progress> {{ r.rounds_done }} of {{ r.rounds_planned }}</td>
 <td class="num" data-value="{{ r.best.mean if r.best else '' }}">{{ score(r.best.mean, r.best.dispersion) if r.best else '-' }}</td>

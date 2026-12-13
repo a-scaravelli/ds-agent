@@ -1,4 +1,196 @@
 {
+ "_project_tabs.html": {
+  "attributes": [
+   "aria-current=page",
+   "aria-label=Project",
+   "aria-label={{ waiting.count if waiting else 0 }} decision(s) waiting",
+   "data-key={{ shortcut }}",
+   "href={{ url_for(endpoint) }}",
+   "id=decisions-badge"
+  ],
+  "classes": [
+   "has-waiting",
+   "tab-badge",
+   "tabs"
+  ],
+  "controls": []
+ },
+ "_run_control_body.html": {
+  "attributes": [
+   "aria-labelledby=buttons-h",
+   "aria-labelledby=history-h",
+   "aria-labelledby=state-h",
+   "aria-labelledby=stop-h",
+   "data-after=reload",
+   "data-confirm=stop-confirm",
+   "data-dialog=stop-dialog",
+   "data-post={{ url_for('writes.run_pause') }}",
+   "data-post={{ url_for('writes.run_resume') }}",
+   "data-post={{ url_for('writes.run_start') }}",
+   "data-post={{ url_for('writes.run_stop') }}",
+   "data-post={{ url_for('writes.settings') }}",
+   "data-reason=stop-reason",
+   "data-state={{ state.state }}",
+   "id=auto-resume",
+   "id=buttons-h",
+   "id=history-h",
+   "id=run-buttons",
+   "id=run-message",
+   "id=state-badge",
+   "id=state-h",
+   "id=state-text",
+   "id=stop-confirm",
+   "id=stop-dialog",
+   "id=stop-go",
+   "id=stop-h",
+   "id=stop-reason",
+   "method=dialog",
+   "type=button",
+   "type=checkbox"
+  ],
+  "classes": [
+   "badge",
+   "danger",
+   "muted",
+   "note",
+   "panel",
+   "status-",
+   "table-wrap",
+   "toolbar",
+   "warnings"
+  ],
+  "controls": [
+   "button",
+   "dialog",
+   "form",
+   "input",
+   "table",
+   "textarea"
+  ]
+ },
+ "_run_tabs.html": {
+  "attributes": [
+   "aria-current=page",
+   "aria-label=More about this run",
+   "aria-label=Run {{ run.id }}",
+   "href={{ url_for(endpoint, **({'run_id': run.id} if endpoint == 'analytics_compare' else {'cycle_id': run.id})) }}",
+   "href={{ url_for(endpoint, cycle_id=run.id) }}"
+  ],
+  "classes": [
+   "run-more",
+   "run-tabs",
+   "run-tabs-name",
+   "tabs"
+  ],
+  "controls": []
+ },
+ "_setup_body.html": {
+  "attributes": [
+   "aria-labelledby=preview-h",
+   "aria-labelledby=profile-h",
+   "aria-live=polite",
+   "data-error-for=competition.direction",
+   "data-error-for=competition.metric",
+   "data-error-for=competition.slug",
+   "data-error-for=competition.target",
+   "data-error-for=limits.candidates",
+   "data-error-for=limits.fix_retries",
+   "data-error-for=limits.pause_every",
+   "data-error-for=limits.rounds",
+   "data-error-for=limits.stagnation",
+   "data-error-for=protocol.holdout_share",
+   "data-error-for=protocol.repetitions",
+   "data-error-for=protocol.seed",
+   "data-error-for=protocol.threshold_k",
+   "data-error-for=protocol.validation_scheme",
+   "data-job-url={{ url_for('api.job', job_id='JOB') }}",
+   "data-post={{ url_for('writes.job_preview') }}",
+   "data-post={{ url_for('writes.job_profile') }}",
+   "data-save={{ url_for('writes.config_save') }}",
+   "data-started={{ 'yes' if started else 'no' }}",
+   "data-target=preview-result",
+   "data-target=profile-result",
+   "data-validate={{ url_for('writes.config_validate') }}",
+   "id=bar-value",
+   "id=baseline-text",
+   "id=config-form",
+   "id=config-message",
+   "id=config-save",
+   "id=config-validate",
+   "id=k-value",
+   "id=preview-h",
+   "id=preview-result",
+   "id=profile-h",
+   "id=profile-result",
+   "id=run-preview",
+   "id=run-profile",
+   "id=threshold-k",
+   "id=threshold-words",
+   "name=competition.direction",
+   "name=competition.metric",
+   "name=competition.slug",
+   "name=competition.target",
+   "name=limits.candidates",
+   "name=limits.fix_retries",
+   "name=limits.pause_every",
+   "name=limits.rounds",
+   "name=limits.stagnation",
+   "name=models.{{ role }}",
+   "name=protocol.holdout_share",
+   "name=protocol.repetitions",
+   "name=protocol.seed",
+   "name=protocol.threshold_k",
+   "name=protocol.validation_params.n_folds",
+   "name=protocol.validation_scheme",
+   "type=button",
+   "type=number",
+   "type=submit"
+  ],
+  "classes": [
+   "error",
+   "hint",
+   "job-result",
+   "note",
+   "panel",
+   "stack",
+   "subtitle",
+   "toolbar",
+   "warnings"
+  ],
+  "controls": [
+   "button",
+   "form",
+   "input",
+   "select"
+  ]
+ },
+ "_waiting_banner.html": {
+  "attributes": [
+   "aria-hidden=true",
+   "data-after=reload",
+   "data-banner=saved",
+   "data-banner=waiting",
+   "data-kind={{ waiting.kind }}",
+   "data-post={{ url_for('writes.run_resume') }}",
+   "href={{ url_for('decisions_page') }}",
+   "id=banner-message",
+   "type=button"
+  ],
+  "classes": [
+   "banner",
+   "banner-icon",
+   "banner-saved",
+   "banner-text",
+   "banner-waiting",
+   "button",
+   "muted",
+   "note",
+   "primary"
+  ],
+  "controls": [
+   "button"
+  ]
+ },
  "analytics_attempt.html": {
   "attributes": [
    "aria-labelledby=feat-h",
@@ -265,84 +457,95 @@
    "wrap"
   ],
   "controls": [
+   "details",
    "table"
   ]
  },
  "base.html": {
   "attributes": [
    "aria-current=page",
+   "aria-hidden=true",
    "aria-label=Main",
+   "aria-label=More about this run",
+   "aria-label=Project",
+   "aria-label=Run {{ run.id }}",
+   "aria-label={{ waiting.count if waiting else 0 }} decision(s) waiting",
    "aria-live=polite",
    "aria-pressed=false",
+   "data-after=reload",
+   "data-banner=saved",
+   "data-banner=waiting",
    "data-console-url={{ url_for('api.console') }}",
    "data-events-url={{ url_for('api.events') }}",
-   "data-key=a",
-   "data-key=b",
-   "data-key=c",
-   "data-key=d",
-   "data-key=e",
-   "data-key=f",
+   "data-flow-url={{ url_for('api.flow') }}",
    "data-key=i",
    "data-key=k",
-   "data-key=l",
-   "data-key=m",
-   "data-key=n",
-   "data-key=o",
    "data-key=p",
-   "data-key=r",
    "data-key=s",
-   "data-key=t",
-   "data-key=u",
    "data-key=v",
-   "data-key=x",
-   "data-key=y",
+   "data-key={{ shortcut }}",
+   "data-kind={{ waiting.kind }}",
+   "data-post={{ url_for('writes.run_resume') }}",
    "data-run-url={{ url_for('api.run_state') }}",
    "data-stream-url={{ url_for('api.event_stream') }}",
    "href=#main",
-   "href={{ url_for('analytics_compare', run_id=run.id) }}",
-   "href={{ url_for('attempts', cycle_id=run.id) }}",
-   "href={{ url_for('audit_page') }}",
-   "href={{ url_for('bundle_page', cycle_id=run.id) }}",
-   "href={{ url_for('cycle', cycle_id=run.id) }}",
-   "href={{ url_for('cycles') }}",
+   "href={{ nav.audit }}",
+   "href={{ nav.environment }}",
+   "href={{ nav.learnings }}",
+   "href={{ nav.projects }}",
+   "href={{ nav.suggestions }}",
    "href={{ url_for('decisions_page') }}",
-   "href={{ url_for('environment_page') }}",
-   "href={{ url_for('fork_page') }}",
-   "href={{ url_for('guidance', cycle_id=run.id) }}",
-   "href={{ url_for('history_page') }}",
-   "href={{ url_for('learnings_page') }}",
-   "href={{ url_for('live_page') }}",
-   "href={{ url_for('report', cycle_id=run.id) }}",
-   "href={{ url_for('rounds', cycle_id=run.id) }}",
-   "href={{ url_for('run_control') }}",
-   "href={{ url_for('setup') }}",
    "href={{ url_for('static', filename='css/app.css') }}",
    "href={{ url_for('static', filename='css/tokens.css') }}",
-   "href={{ url_for('submission_page', cycle_id=run.id) }}",
-   "href={{ url_for('suggestions') }}",
-   "href={{ url_for('traces', cycle_id=run.id) }}",
+   "href={{ url_for(endpoint) }}",
+   "href={{ url_for(endpoint, **({'run_id': run.id} if endpoint == 'analytics_compare' else {'cycle_id': run.id})) }}",
+   "href={{ url_for(endpoint, cycle_id=run.id) }}",
+   "id=banner-message",
+   "id=decisions-badge",
+   "id=enable-notifications",
    "id=live-ticker",
    "id=main",
+   "id=notify-sound",
+   "id=notify-state",
+   "id=project-status",
    "id=run-chip",
    "id=theme-toggle",
    "name=color-scheme",
    "name=csrf-token",
    "name=htmx-config",
    "name=viewport",
-   "type=button"
+   "type=button",
+   "type=checkbox"
   ],
   "classes": [
    "badge",
+   "banner",
+   "banner-icon",
+   "banner-saved",
+   "banner-text",
+   "banner-waiting",
    "brand",
+   "button",
    "field",
+   "has-waiting",
+   "muted",
+   "note",
+   "notify",
+   "primary",
+   "run-more",
+   "run-tabs",
+   "run-tabs-name",
    "side-nav",
    "skip-link",
    "status-",
    "status-bar",
-   "status-unknown"
+   "status-unknown",
+   "tab-badge",
+   "tabs"
   ],
   "controls": [
-   "button"
+   "button",
+   "input"
   ]
  },
  "bundle.html": {
@@ -373,6 +576,76 @@
    "button",
    "table"
   ]
+ },
+ "charts.html": {
+  "attributes": [
+   "aria-label=Colour scale",
+   "aria-label=no attempt",
+   "aria-label={{ caption }}",
+   "aria-label={{ text }}, baseline {{ baseline_text or 'not known' }}",
+   "data-chart=columns",
+   "data-chart=compare",
+   "data-chart=effect",
+   "data-chart=kind",
+   "data-chart=line",
+   "data-chart=matrix",
+   "href={{ url_for('model_family_page', cycle_id=run_id, family_slug=r.slug) }}"
+  ],
+  "classes": [
+   "best-mark",
+   "chart-alt",
+   "chart-axis",
+   "chart-baseline-line",
+   "chart-best-path",
+   "chart-col",
+   "chart-dot",
+   "chart-failed-mark",
+   "chart-fig",
+   "chart-grid",
+   "chart-key",
+   "chart-line-path",
+   "chart-svg",
+   "chart-tick",
+   "compare-bar",
+   "compare-base",
+   "compare-fig",
+   "compare-svg",
+   "compare-track",
+   "effect-bar",
+   "empty",
+   "heat-",
+   "heat-chip",
+   "heat-empty",
+   "heat-legend",
+   "heat-matrix",
+   "is-best",
+   "key",
+   "key-base",
+   "key-best",
+   "key-fail",
+   "key-line",
+   "matrix-wrap",
+   "muted",
+   "note",
+   "num",
+   "table-wrap",
+   "visually-hidden"
+  ],
+  "controls": [
+   "details",
+   "table"
+  ]
+ },
+ "choose_project.html": {
+  "attributes": [
+   "href={{ c.url }}"
+  ],
+  "classes": [
+   "badge",
+   "status-",
+   "subtitle"
+  ],
+  "controls": []
  },
  "cycle.html": {
   "attributes": [
@@ -550,8 +823,8 @@
   "attributes": [
    "aria-labelledby=card-{{ key }}-h",
    "data-state=checking",
-   "data-url={{ url_for('api.environment_cards') }}",
-   "data-url={{ url_for('api.environment_cards', refresh=1) }}",
+   "data-url={{ (env_cards_url ~ '?refresh=1') if env_cards_url else url_for('api.environment_cards', refresh=1) }}",
+   "data-url={{ env_cards_url or url_for('api.environment_cards') }}",
    "id=card-{{ key }}",
    "id=card-{{ key }}-h",
    "id=env-cards",
@@ -574,10 +847,25 @@
  },
  "error.html": {
   "attributes": [
-   "href={{ url_for('cycles') }}"
+   "href={{ back_url or nav.projects }}",
+   "href={{ url_for("
   ],
   "classes": [
    "error-state"
+  ],
+  "controls": []
+ },
+ "features.html": {
+  "attributes": [
+   "aria-labelledby=abl-h",
+   "aria-labelledby=imp-h",
+   "id=abl-h",
+   "id=imp-h"
+  ],
+  "classes": [
+   "note",
+   "panel",
+   "subtitle"
   ],
   "controls": []
  },
@@ -709,23 +997,58 @@
    "textarea"
   ]
  },
+ "home.html": {
+  "attributes": [
+   "data-project={{ c.slug }}",
+   "data-url={{ url_for('create_project') }}",
+   "href={{ c.url }}",
+   "id=new-project",
+   "id=new-project-form",
+   "id=new-project-message",
+   "id=project-cards",
+   "name=name",
+   "type=submit"
+  ],
+  "classes": [
+   "badge",
+   "card",
+   "cards",
+   "facts",
+   "muted",
+   "new-card",
+   "note",
+   "primary",
+   "project-card",
+   "stack",
+   "status-",
+   "subtitle",
+   "warnings"
+  ],
+  "controls": [
+   "button",
+   "form",
+   "input"
+  ]
+ },
  "learnings.html": {
   "attributes": [
    "aria-labelledby=cnote-h",
    "data-id={{ competition }}",
-   "data-notes-url={{ url_for('writes.notes') }}",
-   "data-tags-url={{ url_for('writes.tags') }}",
+   "data-notes-url={{ notes_url }}",
+   "data-tags-url={{ tags_url }}",
    "id=cnote-h",
    "id=competition-note",
    "id=decision-message",
    "id=learnings-list",
    "method=get",
+   "name=project",
    "name=q",
    "name=save-note",
    "name=save-tags",
    "name=tags",
    "name=text",
    "type=button",
+   "type=hidden",
    "type=search",
    "type=submit"
   ],
@@ -750,43 +1073,68 @@
  },
  "live.html": {
   "attributes": [
-   "aria-labelledby=calls-h",
-   "aria-labelledby=console-h",
+   "aria-controls=step-{{ s.key }}",
+   "aria-current=step",
+   "aria-expanded=false",
+   "aria-hidden=true",
+   "aria-label=Steps of the run",
+   "aria-labelledby=flow-h",
    "aria-labelledby=now-h",
-   "aria-labelledby=progress-h",
    "aria-labelledby=timeline-h",
+   "data-d=calls",
+   "data-d=result",
+   "data-d=time",
+   "data-flow-url={{ url_for('api.flow') }}",
    "data-limit=80",
+   "data-source={{ tl.source }}",
+   "data-step={{ s.key }}",
    "id=call-log",
-   "id=calls-h",
    "id=console",
-   "id=console-h",
-   "id=enable-notifications",
+   "id=flow-diagram",
+   "id=flow-h",
+   "id=live-next-text",
    "id=live-now",
-   "id=notify-sound",
-   "id=notify-state",
+   "id=live-now-text",
    "id=now-h",
-   "id=progress-h",
+   "id=plain-timeline",
    "id=progress-list",
+   "id=raw-events",
+   "id=step-{{ s.key }}",
+   "id=technical-details",
    "id=timeline",
    "id=timeline-h",
-   "type=button",
-   "type=checkbox"
+   "type=button"
   ],
   "classes": [
    "big",
    "console",
+   "facts",
+   "flow",
+   "flow-",
+   "flow-btn",
+   "flow-detail",
+   "flow-icon",
+   "flow-label",
+   "flow-step",
+   "flow-words",
    "muted",
    "note",
+   "now-next",
    "num",
    "panel",
+   "plain-timeline",
    "subtitle",
    "table-wrap",
    "timeline",
-   "toolbar"
+   "tl-",
+   "tl-icon",
+   "tl-text",
+   "visually-hidden",
+   "wrap"
   ],
   "controls": [
    "button",
-   "input",
+   "details",
    "table"
   ]
  },
@@ -838,10 +1186,51 @@
    "textarea"
   ]
  },
+ "model_family.html": {
+  "attributes": [
+   "aria-labelledby=att-h",
+   "aria-labelledby=cols-h",
+   "href={{ url_for('attempt', attempt_id=a.attempt) }}",
+   "href={{ url_for('models_page', cycle_id=run.id) }}",
+   "id=att-h",
+   "id=cols-h",
+   "id=family-attempts"
+  ],
+  "classes": [
+   "badge",
+   "badges",
+   "muted",
+   "num",
+   "panel",
+   "status-succeeded",
+   "subtitle",
+   "table-wrap",
+   "wrap"
+  ],
+  "controls": [
+   "table"
+  ]
+ },
+ "models.html": {
+  "attributes": [
+   "href={{ url_for('model_family_page', cycle_id=run.id, family_slug=f.slug) }}",
+   "id=models-table"
+  ],
+  "classes": [
+   "muted",
+   "num",
+   "subtitle",
+   "table-wrap"
+  ],
+  "controls": [
+   "table"
+  ]
+ },
  "override_panels.html": {
   "attributes": [
    "aria-labelledby=bar-h",
    "aria-labelledby=ds-h",
+   "aria-labelledby=ovl-h",
    "aria-labelledby=steer-h",
    "aria-labelledby=try-h",
    "aria-live=polite",
@@ -863,6 +1252,8 @@
    "id=choose-form",
    "id=choose-message",
    "id=ds-h",
+   "id=override-list",
+   "id=ovl-h",
    "id=rerun-form",
    "id=rerun-message",
    "id=rerun-result",
@@ -892,12 +1283,15 @@
    "type=submit"
   ],
   "classes": [
+   "badge",
    "check",
    "facts",
    "label-chip",
+   "muted",
    "note",
    "panel",
    "stack",
+   "status-",
    "toolbar"
   ],
   "controls": [
@@ -906,6 +1300,46 @@
    "input",
    "select",
    "textarea"
+  ]
+ },
+ "overview.html": {
+  "attributes": [
+   "aria-label=What is this?",
+   "aria-labelledby=line-h",
+   "aria-labelledby=matrix-h",
+   "data-help=help-metric",
+   "data-kpi=attempts",
+   "data-kpi=baseline",
+   "data-kpi=best",
+   "data-kpi=holdout",
+   "data-kpi=model",
+   "href={{ url_for('cycle', cycle_id=run.id) }}",
+   "href={{ url_for('features_page', cycle_id=run.id) }}",
+   "href={{ url_for('models_page', cycle_id=run.id) }}",
+   "href={{ url_for('settings_page') }}",
+   "id=help-metric",
+   "id=kpi-cards",
+   "id=line-h",
+   "id=matrix-h",
+   "type=button"
+  ],
+  "classes": [
+   "button",
+   "help",
+   "help-btn",
+   "help-text",
+   "kpi",
+   "kpis",
+   "label",
+   "muted",
+   "note",
+   "panel",
+   "primary",
+   "subtitle",
+   "value"
+  ],
+  "controls": [
+   "button"
   ]
  },
  "predict.html": {
@@ -1253,6 +1687,132 @@
    "textarea"
   ]
  },
+ "settings.html": {
+  "attributes": [
+   "aria-labelledby=audit-h",
+   "aria-labelledby=buttons-h",
+   "aria-labelledby=history-h",
+   "aria-labelledby=preview-h",
+   "aria-labelledby=profile-h",
+   "aria-labelledby=runctl-h",
+   "aria-labelledby=setup-h",
+   "aria-labelledby=state-h",
+   "aria-labelledby=stop-h",
+   "aria-live=polite",
+   "data-after=reload",
+   "data-confirm=stop-confirm",
+   "data-dialog=stop-dialog",
+   "data-error-for=competition.direction",
+   "data-error-for=competition.metric",
+   "data-error-for=competition.slug",
+   "data-error-for=competition.target",
+   "data-error-for=limits.candidates",
+   "data-error-for=limits.fix_retries",
+   "data-error-for=limits.pause_every",
+   "data-error-for=limits.rounds",
+   "data-error-for=limits.stagnation",
+   "data-error-for=protocol.holdout_share",
+   "data-error-for=protocol.repetitions",
+   "data-error-for=protocol.seed",
+   "data-error-for=protocol.threshold_k",
+   "data-error-for=protocol.validation_scheme",
+   "data-job-url={{ url_for('api.job', job_id='JOB') }}",
+   "data-post={{ url_for('writes.job_preview') }}",
+   "data-post={{ url_for('writes.job_profile') }}",
+   "data-post={{ url_for('writes.run_pause') }}",
+   "data-post={{ url_for('writes.run_resume') }}",
+   "data-post={{ url_for('writes.run_start') }}",
+   "data-post={{ url_for('writes.run_stop') }}",
+   "data-post={{ url_for('writes.settings') }}",
+   "data-reason=stop-reason",
+   "data-save={{ url_for('writes.config_save') }}",
+   "data-source={{ e.source }}",
+   "data-started={{ 'yes' if started else 'no' }}",
+   "data-state={{ state.state }}",
+   "data-target=preview-result",
+   "data-target=profile-result",
+   "data-validate={{ url_for('writes.config_validate') }}",
+   "id=audit-h",
+   "id=audit-table",
+   "id=auto-resume",
+   "id=bar-value",
+   "id=baseline-text",
+   "id=buttons-h",
+   "id=config-form",
+   "id=config-message",
+   "id=config-save",
+   "id=config-validate",
+   "id=history-h",
+   "id=k-value",
+   "id=preview-h",
+   "id=preview-result",
+   "id=profile-h",
+   "id=profile-result",
+   "id=run-buttons",
+   "id=run-message",
+   "id=run-preview",
+   "id=run-profile",
+   "id=runctl-h",
+   "id=setup-h",
+   "id=state-badge",
+   "id=state-h",
+   "id=state-text",
+   "id=stop-confirm",
+   "id=stop-dialog",
+   "id=stop-go",
+   "id=stop-h",
+   "id=stop-reason",
+   "id=threshold-k",
+   "id=threshold-words",
+   "method=dialog",
+   "name=competition.direction",
+   "name=competition.metric",
+   "name=competition.slug",
+   "name=competition.target",
+   "name=limits.candidates",
+   "name=limits.fix_retries",
+   "name=limits.pause_every",
+   "name=limits.rounds",
+   "name=limits.stagnation",
+   "name=models.{{ role }}",
+   "name=protocol.holdout_share",
+   "name=protocol.repetitions",
+   "name=protocol.seed",
+   "name=protocol.threshold_k",
+   "name=protocol.validation_params.n_folds",
+   "name=protocol.validation_scheme",
+   "type=button",
+   "type=checkbox",
+   "type=number",
+   "type=submit"
+  ],
+  "classes": [
+   "badge",
+   "danger",
+   "error",
+   "hint",
+   "job-result",
+   "muted",
+   "note",
+   "panel",
+   "stack",
+   "status-",
+   "subtitle",
+   "table-wrap",
+   "toolbar",
+   "warnings",
+   "wrap"
+  ],
+  "controls": [
+   "button",
+   "dialog",
+   "form",
+   "input",
+   "select",
+   "table",
+   "textarea"
+  ]
+ },
  "setup.html": {
   "attributes": [
    "aria-labelledby=preview-h",
@@ -1402,14 +1962,20 @@
  },
  "suggestions.html": {
   "attributes": [
-   "href={{ url_for('cycle', cycle_id=c) }}",
-   "href={{ url_for('cycle', cycle_id=s.origin_cycle) }}"
+   "href={{ c.url }}",
+   "href={{ s.url }}"
   ],
   "classes": [
+   "muted",
    "note",
    "panel",
    "subtitle"
   ],
+  "controls": []
+ },
+ "tab_empty.html": {
+  "attributes": [],
+  "classes": [],
   "controls": []
  },
  "trace_detail.html": {

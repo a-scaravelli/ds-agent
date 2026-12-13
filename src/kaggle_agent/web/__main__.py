@@ -29,8 +29,8 @@ from kaggle_agent.registry.sqlite import SqliteRegistry
 
 from kaggle_agent.registry import NotFoundError
 
-from .app import create_app
-from .controller import RunController
+from .projects import ProjectsRoot
+from .root_app import create_root_app
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
@@ -48,6 +48,11 @@ def _parser() -> argparse.ArgumentParser:
         help="project folder, only to read project.json (default: the folder of the registry)",
     )
     parser.add_argument("--config", help="the configuration file (default: <project>/config.toml)")
+    parser.add_argument(
+        "--projects-root",
+        help="a folder that holds several project folders (each with its own config.toml, registry.db and cockpit/); "
+             "cannot be combined with --project, --db or --config",
+    )
     parser.add_argument("--host", default=DEFAULT_HOST, help="address to bind (default 127.0.0.1)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="port (default 8000)")
     return parser
@@ -117,18 +122,41 @@ def journal_mode_of(db_path) -> str | None:
         return None
 
 
-def main(argv: list[str] | None = None, run=None) -> int:
-    """Parse ``argv``, check the registry opens read-only and start the app.
+def registry_factory(db_path):
+    """A read-only registry of ``db_path`` (opened for ONE request), or the stand-in of a project not started yet."""
+    db_path = Path(db_path)
+    return SqliteRegistry(db_path, read_only=True) if db_path.exists() else NoRegistry()
 
-    ``run(app, host, port, debug)`` replaces the real server in tests.
-    Returns 2 with a message on stderr when the registry cannot be opened.
+
+def main(argv: list[str] | None = None, run=None, controller_factory=None) -> int:
+    """Parse ``argv``, check the registries open read-only and start the app.
+
+    ``--projects-root DIR`` serves every project folder of DIR; otherwise ``--project``, ``--db`` and ``--config``
+    keep their meaning for ONE project (the current folder when none is given), always mounted whatever its name.
+    ``run(app, host, port, debug)`` replaces the real server in tests. Returns 2 with a message on stderr when the
+    options conflict or a registry cannot be opened.
     """
     args = _parser().parse_args(argv)
-    project = Path(args.project) if args.project else (
-        Path(args.db).resolve().parent if args.db else Path.cwd())
-    db_path = Path(args.db) if args.db else project / "registry.db"
-    setup_mode = not db_path.exists()  # no project yet: the pages show the setup; the run creates the registry
-    if not setup_mode:
+    if args.projects_root:
+        for option, value in (("--project", args.project), ("--db", args.db), ("--config", args.config)):
+            if value:
+                print(f"error: --projects-root cannot be combined with {option}: in a projects root every project "
+                      "has its own registry.db and config.toml (use --project for one project).", file=sys.stderr)
+                return 2
+        root = ProjectsRoot(root=Path(args.projects_root))
+        if not root.root.is_dir():
+            print(f"error: {args.projects_root} is not a folder", file=sys.stderr)
+            return 2
+        checks = [p.db_path for p in root.projects()]
+    else:
+        project = Path(args.project) if args.project else (
+            Path(args.db).resolve().parent if args.db else Path.cwd())
+        db_path = Path(args.db) if args.db else project / "registry.db"
+        root = ProjectsRoot(single=project, db=db_path if args.db else None, config=args.config)
+        checks = [db_path]
+    for db_path in checks:
+        if not db_path.exists():
+            continue  # no project yet: the pages show the setup; the run creates the registry
         try:
             SqliteRegistry(db_path, read_only=True).close()  # the same check a request makes
         except RegistryError as exc:
@@ -144,16 +172,8 @@ def main(argv: list[str] | None = None, run=None) -> int:
             "Only localhost and 127.0.0.1 Host headers are accepted anyway.",
             file=sys.stderr,
         )
-
-    def open_registry():
-        return SqliteRegistry(db_path, read_only=True) if db_path.exists() else NoRegistry()
-
-    app = create_app(
-        open_registry,
-        project_dir=project,
-        journal_mode=lambda: journal_mode_of(db_path),
-        controller=RunController(project, config_path=args.config),
-    )
+    app = create_root_app(root, registry_factory, journal_mode_of=journal_mode_of,
+                          controller_factory=controller_factory)
     if run is None:
         def run(app, host, port, debug):
             server = make_web_server(app, host, port, threaded=True)

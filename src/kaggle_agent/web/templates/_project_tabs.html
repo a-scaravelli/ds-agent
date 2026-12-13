@@ -1,0 +1,7 @@
+<nav class="tabs" aria-label="Project">
+<ul>
+{% for key, label, endpoint, shortcut in tabs %}
+<li><a href="{{ url_for(endpoint) }}" data-key="{{ shortcut }}"{% if current_tab == key %} aria-current="page"{% endif %}>{{ label }}{% if key == 'decisions' %} <span class="tab-badge{% if waiting and waiting.count %} has-waiting{% endif %}" id="decisions-badge" aria-label="{{ waiting.count if waiting else 0 }} decision(s) waiting">{{ waiting.count if waiting else 0 }}</span>{% endif %}</a></li>
+{% endfor %}
+</ul>
+</nav>

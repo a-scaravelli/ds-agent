@@ -144,7 +144,8 @@ def test_the_new_templates_and_stylesheets_use_tokens_only_and_the_dialogs_are_r
     app_css = (web_static / "css" / "app.css").read_text(encoding="utf-8")
     assert re.search(r"dialog[^{]*\{[^}]*border-radius: var\(--radius", app_css)
     for body in re.findall(r"border-radius:\s*([^;}]+)", app_css):
-        assert re.fullmatch(r"var\(--radius[\w-]*\)|0|50%", body.strip()), body
+        # ticket 31: one to four corners, each a radius token, the chart token or 0 (a tab has rounded top corners only)
+        assert all(re.fullmatch(r"var\(--(?:radius[\w-]*|chart-bar-radius)\)|0|50%", part) for part in body.split()), body
 
 
 # 57

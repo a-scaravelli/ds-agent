@@ -32,7 +32,7 @@
 
   function seconds(v) { return typeof v === "number" ? v.toFixed(1) + " s" : ""; }
 
-  function describe(e) {
+  function rawDescribe(e) {
     var d = e.data || {};
     switch (e.type) {
       case "run_start": return "Run started";
@@ -59,6 +59,37 @@
     }
   }
 
+  var ROLE = { coordinator: "the plan", data: "the data", feature_engineering: "the features", modeling: "the models",
+    reviewer: "the review", writer: "the model code" };
+  // plain words for the status bar and the Now line: no raw event or state names
+  function describe(e) {
+    var d = e.data || {};
+    var what = ROLE[d.role || d.stage];
+    switch (e.type) {
+      case "run_start": return "The run started";
+      case "cycle_state": return "The run moved to its next step";
+      case "stage_start": return what ? "Working on " + what : "A step started";
+      case "stage_end": return what ? "Finished " + what : "A step ended";
+      case "round_start": return "A new round started";
+      case "candidate_start": return "Trying attempt " + d.attempt;
+      case "candidate_end": return "Attempt " + d.attempt + " " + (d.outcome === "succeeded" ? "worked" : d.outcome === "failed" ? "failed" : "ended");
+      case "fold_start": return "Checking an attempt on part " + d.fold + " of " + d.folds;
+      case "fold_end": return "Checked part " + d.fold + " of " + d.folds;
+      case "llm_call": return "The agent asked the model for help";
+      case "guidance_recorded": return "Your guidance was recorded";
+      case "waiting": return "The run is waiting for you";
+      case "suspended": return "The run was suspended";
+      case "error": return "The run hit an error";
+      case "finished": return "The run finished";
+      case "paused": return "The run paused at a safe point";
+      case "stopped": return "The run was stopped";
+      case "decision_applied": return "Your decision was applied";
+      case "decision_stale": return "A saved decision was out of date";
+      case "limits_applied": return "New limits were applied";
+      default: return "Something happened";
+    }
+  }
+
   function handle(e) {
     if (seen[e.id]) { return; }
     seen[e.id] = true;
@@ -69,7 +100,7 @@
     if (e.type === "stage_start") { open[(e.data.role || e.data.stage)] = e; }
     if (e.type === "stage_end") { delete open[(e.data.role || e.data.stage)]; }
     if (timeline) {
-      var item = el("li", { "class": "ev-" + e.type }, [el("time", {}, [clock(e.at)]), " " + text]);
+      var item = el("li", { "class": "ev-" + e.type }, [el("time", {}, [clock(e.at)]), " " + rawDescribe(e)]);
       timeline.insertBefore(item, timeline.firstChild);
       var limit = parseInt(timeline.getAttribute("data-limit") || "80", 10);
       while (timeline.children.length > limit) { timeline.removeChild(timeline.lastChild); }

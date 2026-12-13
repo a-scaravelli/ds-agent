@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% from "charts.html" import column_chart %}
+{% block title %}{{ fam.name }}{% endblock %}
+{% block body %}
+<h1>{{ fam.name }}</h1>
+<p class="subtitle">{{ fam.help or ('The bundles of these attempts did not say which model family they used.' if not fam.described else '') }}</p>
+<p class="badges"><span class="badge status-succeeded">Best {{ fam.best_text }}</span> <span class="badge {{ 'status-succeeded' if fam.gain and fam.gain > 0 else 'status-unknown' }}">{{ fam.gain_text }}</span> <span class="muted">{{ fam.metric_name }}, {{ fam.direction_text }}</span></p>
+<section class="panel" aria-labelledby="cols-h">
+<h2 id="cols-h">One column per attempt</h2>
+{{ column_chart(fam.chart, "Each column is one attempt of " ~ fam.name ~ "; the line across is the simple baseline.") }}
+</section>
+<section class="panel" aria-labelledby="att-h">
+<h2 id="att-h">Attempts</h2>
+<div class="table-wrap"><table id="family-attempts"><thead><tr><th>Attempt</th><th>Result</th><th class="num">Score</th><th>Idea</th></tr></thead><tbody>
+{% for a in fam.attempts %}<tr><td><a href="{{ url_for('attempt', attempt_id=a.attempt) }}">{{ a.attempt }}</a></td><td>{{ badge(a.status, {'succeeded': 'worked', 'failed': 'failed'}.get(a.status, 'open')) }}</td><td class="num">{{ a.text }}{% if a.best %} &#9733;{% endif %}</td><td class="wrap">{{ a.hypothesis }}</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+<p><a href="{{ url_for('models_page', cycle_id=run.id) }}">Back to all models</a></p>
+{% endblock %}

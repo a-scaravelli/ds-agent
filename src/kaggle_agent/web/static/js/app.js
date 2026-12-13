@@ -105,3 +105,14 @@
     });
   });
 })();
+
+// -- 'What is this?' help buttons: show or hide the help text they point at ----------------
+(function () {
+  "use strict";
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-help]");
+    if (!button) { return; }
+    var box = document.getElementById(button.getAttribute("data-help"));
+    if (box) { box.hidden = !box.hidden; }
+  });
+})();

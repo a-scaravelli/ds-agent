@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<h1>{{ title }}</h1>
+{{ empty("Nothing here yet", message) }}
+{% endblock %}

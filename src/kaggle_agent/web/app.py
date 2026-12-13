@@ -17,13 +17,13 @@ import sqlite3
 import threading
 from pathlib import Path
 
-from flask import Flask, g, jsonify, render_template, request
+from flask import Flask, g, jsonify, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 
 from kaggle_agent.proposals import ValidationError
 from kaggle_agent.registry import NotFoundError, Registry, RegistryError
 
-from . import api, data, live, pages, security, writes
+from . import api, data, glossary, live, navigation, pages, plain, security, status_api, writes
 from .audit import AuditError
 from .controller import Conflict, RunController
 from .environment import Environment
@@ -54,7 +54,7 @@ def _num(value, digits: int = 6) -> str:
 
 
 def create_app(source, project_dir=None, journal_mode=None, controller=None, sse=None,
-               environment=None) -> Flask:
+               environment=None, csrf_token=None, shutdown=None, root_links=None) -> Flask:
     """Build the app over a registry or a registry factory.
 
     ``project_dir`` is the project folder (``project.json`` and the ``cockpit/`` files).
@@ -62,11 +62,21 @@ def create_app(source, project_dir=None, journal_mode=None, controller=None, sse
     registry file (shown by ``/api/meta``). ``controller`` is the ``RunController`` (default: one built
     for ``project_dir`` with the default commands); ``sse`` overrides the stream intervals (tests);
     ``environment`` replaces the environment-card builder (tests).
+
+    Ticket 31: a projects root mounts this app unchanged under ``/p/<slug>`` (the WSGI dispatcher sets
+    ``SCRIPT_NAME``, so every ``url_for`` is prefixed). ``csrf_token`` and ``shutdown`` are shared with the root
+    and the other projects; ``root_links`` (``{projects, suggestions, learnings, environment, audit}`` -> URL) are
+    the global pages served by the root. Without them the app is standalone and serves those pages itself.
     """
     app = Flask(__name__)
     app.jinja_env.filters["pretty"] = _pretty
     app.jinja_env.filters["num"] = _num
     app.jinja_env.filters["short"] = _short
+    app.jinja_env.filters["metric_name"] = glossary.metric_name
+    app.jinja_env.filters["score_text"] = glossary.score_text
+    app.jinja_env.filters["family_name"] = glossary.family_name
+    app.jinja_env.filters["plain_state"] = plain.plain_state
+    app.jinja_env.filters["audit_text"] = plain.audit_text
     app.jinja_env.trim_blocks = True
     app.jinja_env.lstrip_blocks = True
     app.config["PROJECT_DIR"] = None if project_dir is None else Path(project_dir)
@@ -77,7 +87,10 @@ def create_app(source, project_dir=None, journal_mode=None, controller=None, sse
     app.config["CONTROLLER"] = controller
     app.config["ENVIRONMENT"] = environment or (
         Environment(controller, project_dir) if controller is not None else None)
-    app.config["SHUTDOWN"] = threading.Event()
+    app.config["SHUTDOWN"] = shutdown if shutdown is not None else threading.Event()
+    app.config["ROOT_LINKS"] = root_links
+    if csrf_token is not None:
+        app.config["CSRF_TOKEN"] = csrf_token
     app.config.update({"SSE_HEARTBEAT": 15.0, "SSE_MAX_SECONDS": 60.0, "SSE_POLL": 0.25, "SSE_MAX_STREAMS": 8})
     app.config.update(sse or {})
     app.extensions["sse_slots"] = live.StreamSlots()
@@ -105,7 +118,17 @@ def create_app(source, project_dir=None, journal_mode=None, controller=None, sse
     @app.context_processor
     def _shell():
         folder = app.config["PROJECT_DIR"]
-        return {"project_name": folder.name if folder else None}
+        links = app.config["ROOT_LINKS"]
+        if links is None:  # standalone: the project app serves the global pages itself
+            links = {"projects": url_for("overview"), "suggestions": url_for("suggestions"),
+                     "learnings": url_for("learnings_page"), "environment": url_for("environment_page"),
+                     "audit": url_for("audit_page")}
+        ep = request.endpoint or ""
+        return {"project_name": folder.name if folder else None, "nav": links, "in_project": True,
+                "tabs": navigation.TABS, "run_tabs": navigation.RUN_TABS, "run_more": navigation.RUN_MORE,
+                "current_tab": navigation.TAB_OF.get(ep), "run_subtab": navigation.RUN_TAB_OF.get(ep),
+                "show_run_tabs": ep in navigation.RUN_PAGES, "side_current": "projects",
+                **status_api.context()}
 
     app.register_blueprint(api.blueprint)
     app.register_blueprint(writes.blueprint)

@@ -23,52 +23,42 @@
 <body>
 <a class="skip-link" href="#main">Skip to the content</a>
 {% set ep = request.endpoint or '' %}
+{% set ep = request.endpoint or '' %}
 <nav class="side-nav" aria-label="Main">
 <p class="brand">kaggle_agent</p>
-<h2>Project</h2>
 <ul>
-<li><a href="{{ url_for('cycles') }}" data-key="r"{% if ep == 'cycles' %} aria-current="page"{% endif %}>Runs <kbd>g r</kbd></a></li>
-<li><a href="{{ url_for('suggestions') }}" data-key="s"{% if ep == 'suggestions' %} aria-current="page"{% endif %}>Suggestions <kbd>g s</kbd></a></li>
-<li><a href="{{ url_for('history_page') }}" data-key="y"{% if ep == 'history_page' %} aria-current="page"{% endif %}>Run history <kbd>g y</kbd></a></li>
-<li><a href="{{ url_for('learnings_page') }}" data-key="k"{% if ep == 'learnings_page' %} aria-current="page"{% endif %}>Learnings <kbd>g k</kbd></a></li>
-<li><a href="{{ url_for('fork_page') }}" data-key="f"{% if ep == 'fork_page' %} aria-current="page"{% endif %}>Start from a run <kbd>g f</kbd></a></li>
+<li><a href="{{ nav.projects }}" data-key="p"{% if side_current == 'projects' or in_project %} aria-current="page"{% endif %}>Projects <kbd>g p</kbd></a></li>
+<li><a href="{{ nav.suggestions }}" data-key="s"{% if side_current == 'suggestions' %} aria-current="page"{% endif %}>Suggestions <kbd>g s</kbd></a></li>
+<li><a href="{{ nav.learnings }}" data-key="k"{% if side_current == 'learnings' %} aria-current="page"{% endif %}>Learnings <kbd>g k</kbd></a></li>
+<li><a href="{{ nav.environment }}" data-key="v"{% if side_current == 'environment' %} aria-current="page"{% endif %}>Environment <kbd>g v</kbd></a></li>
+<li><a href="{{ nav.audit }}" data-key="i"{% if side_current == 'audit' %} aria-current="page"{% endif %}>Audit log <kbd>g i</kbd></a></li>
 </ul>
-<h2>Cockpit</h2>
-<ul>
-<li><a href="{{ url_for('live_page') }}" data-key="l"{% if ep == 'live_page' %} aria-current="page"{% endif %}>Live <kbd>g l</kbd></a></li>
-<li><a href="{{ url_for('run_control') }}" data-key="c"{% if ep == 'run_control' %} aria-current="page"{% endif %}>Run control <kbd>g c</kbd></a></li>
-<li><a href="{{ url_for('decisions_page') }}" data-key="d"{% if ep == 'decisions_page' %} aria-current="page"{% endif %}>Decisions <kbd>g d</kbd></a></li>
-<li><a href="{{ url_for('setup') }}" data-key="e"{% if ep == 'setup' %} aria-current="page"{% endif %}>Setup <kbd>g e</kbd></a></li>
-<li><a href="{{ url_for('environment_page') }}" data-key="v"{% if ep == 'environment_page' %} aria-current="page"{% endif %}>Environment <kbd>g v</kbd></a></li>
-<li><a href="{{ url_for('audit_page') }}" data-key="i"{% if ep == 'audit_page' %} aria-current="page"{% endif %}>Audit log <kbd>g i</kbd></a></li>
-</ul>
-{% if run %}
-<h2>Run {{ run.id }}</h2>
-<ul>
-<li><a href="{{ url_for('cycle', cycle_id=run.id) }}" data-key="o"{% if ep == 'cycle' %} aria-current="page"{% endif %}>Overview <kbd>g o</kbd></a></li>
-<li><a href="{{ url_for('rounds', cycle_id=run.id) }}" data-key="n"{% if ep in ('rounds', 'round_view') %} aria-current="page"{% endif %}>Rounds <kbd>g n</kbd></a></li>
-<li><a href="{{ url_for('analytics_compare', run_id=run.id) }}" data-key="m"{% if ep in ('analytics_compare', 'analytics_paired', 'analytics_attempt') %} aria-current="page"{% endif %}>Compare and history <kbd>g m</kbd></a></li>
-<li><a href="{{ url_for('attempts', cycle_id=run.id) }}" data-key="a"{% if ep in ('attempts', 'attempt') %} aria-current="page"{% endif %}>Attempts <kbd>g a</kbd></a></li>
-<li><a href="{{ url_for('traces', cycle_id=run.id) }}" data-key="t"{% if ep in ('traces', 'trace_view') %} aria-current="page"{% endif %}>LLM trace <kbd>g t</kbd></a></li>
-<li><a href="{{ url_for('report', cycle_id=run.id) }}" data-key="p"{% if ep == 'report' %} aria-current="page"{% endif %}>Report and submissions <kbd>g p</kbd></a></li>
-<li><a href="{{ url_for('bundle_page', cycle_id=run.id) }}" data-key="b"{% if ep in ('bundle_page', 'predict_page') %} aria-current="page"{% endif %}>Bundle and predict <kbd>g b</kbd></a></li>
-<li><a href="{{ url_for('submission_page', cycle_id=run.id) }}" data-key="x"{% if ep in ('submission_page', 'gap_page') %} aria-current="page"{% endif %}>Submission and gap <kbd>g x</kbd></a></li>
-<li><a href="{{ url_for('guidance', cycle_id=run.id) }}" data-key="u"{% if ep == 'guidance' %} aria-current="page"{% endif %}>Guidance <kbd>g u</kbd></a></li>
-</ul>
-{% endif %}
 </nav>
 <header class="status-bar" role="banner">
-<span class="field">Project <b>{{ (run.project_id if run else None) or project_name or '-' }}</b></span>
-{% if run %}
-<span class="field">Cycle <b>{{ run.id }}</b></span>
-<span class="field">State <span class="badge status-{{ run.status }}">{{ run.state }}</span></span>
+{% if in_project %}
+<span class="field">Project <b>{{ project_header.name or '-' }}</b>{% if project_header.status %} <span class="badge status-{{ project_header.status.badge }}" id="project-status">{{ project_header.status.label }}</span>{% endif %}</span>
+{% if run %}<span class="field">Run <b>{{ run.id }}</b> <span class="badge status-{{ run.status }}">{{ run.state | plain_state }}</span></span>{% endif %}
+<span class="field">Now <span id="run-chip" class="badge status-unknown">...</span></span>
+{% else %}
+<span class="field">Projects root <b>{{ root_name or '-' }}</b></span>
 {% endif %}
-<span class="field">Run <span id="run-chip" class="badge status-unknown">...</span></span>
+{% if in_project %}
+<span class="field notify"><button type="button" id="enable-notifications">Turn on browser notifications</button>
+<label><input type="checkbox" id="notify-sound"> sound</label>
+<span id="notify-state" class="muted">Off. Asked for only when you press the button.</span></span>
+{% endif %}
 <button type="button" id="theme-toggle" aria-pressed="false">Dark theme</button>
-<div id="live-ticker" aria-live="polite" data-stream-url="{{ url_for('api.event_stream') }}" data-events-url="{{ url_for('api.events') }}" data-run-url="{{ url_for('api.run_state') }}" data-console-url="{{ url_for('api.console') }}">no live data yet</div>
+{% if in_project %}
+<div id="live-ticker" aria-live="polite" data-stream-url="{{ url_for('api.event_stream') }}" data-events-url="{{ url_for('api.events') }}" data-run-url="{{ url_for('api.run_state') }}" data-console-url="{{ url_for('api.console') }}" data-flow-url="{{ url_for('api.flow') }}">no live data yet</div>
+{% endif %}
 </header>
 <main id="main" tabindex="-1">
 {% from "macros.html" import warnings_box %}
+{% if in_project %}
+{% include "_waiting_banner.html" %}
+{% include "_project_tabs.html" %}
+{% if run and show_run_tabs %}{% include "_run_tabs.html" %}{% endif %}
+{% endif %}
 {{ warnings_box(warnings) }}
 {% block body %}{% endblock %}
 </main>

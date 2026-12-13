@@ -1,0 +1,105 @@
+{# chart macros of ticket 31: SVG with positions as attributes (the CSP forbids inline style), colour only from CSS classes.
+   Every chart is a <figure data-chart="kind"> with a plain-words caption and a text alternative (a table). #}
+
+{% macro line_chart(ch, caption, label="attempt") %}
+<figure class="chart-fig" data-chart="line">
+{% if ch.empty %}<p class="empty">No scored attempt yet: the line appears when an attempt has a score.</p>{% else %}
+<svg class="chart-svg" viewBox="0 0 {{ ch.width }} {{ ch.height }}" role="img" aria-label="{{ caption }}">
+{% for t in ch.ticks %}<line class="chart-grid" x1="{{ ch.left }}" x2="{{ ch.right }}" y1="{{ t.y }}" y2="{{ t.y }}"/><text class="chart-tick" x="{{ ch.left - 6 }}" y="{{ t.y + 4 }}" text-anchor="end">{{ t.text }}</text>{% endfor %}
+<line class="chart-axis" x1="{{ ch.left }}" x2="{{ ch.right }}" y1="{{ ch.bottom }}" y2="{{ ch.bottom }}"/>
+{% for x in ch.xlabels %}<text class="chart-tick" x="{{ x.x }}" y="{{ ch.bottom + 16 }}" text-anchor="middle">{{ x.text }}</text>{% endfor %}
+<text class="chart-tick" x="{{ (ch.left + ch.right) / 2 }}" y="{{ ch.height - 4 }}" text-anchor="middle">{{ label }} number</text>
+{% if ch.baseline_y is not none %}<line class="chart-baseline-line" x1="{{ ch.left }}" x2="{{ ch.right }}" y1="{{ ch.baseline_y }}" y2="{{ ch.baseline_y }}"/><text class="chart-tick" x="{{ ch.right }}" y="{{ ch.baseline_y - 4 }}" text-anchor="end">baseline {{ ch.baseline_label }}</text>{% endif %}
+{% if ch.line_path %}<path class="chart-line-path" d="{{ ch.line_path }}"/>{% endif %}
+{% if ch.best_path %}<path class="chart-best-path" d="{{ ch.best_path }}"/>{% endif %}
+{% for p in ch.points %}
+{% if p.failed %}<g class="chart-failed-mark"><title>{{ p.label }}</title><path d="M{{ p.x - 4 }} {{ p.y - 4 }} L{{ p.x + 4 }} {{ p.y + 4 }} M{{ p.x + 4 }} {{ p.y - 4 }} L{{ p.x - 4 }} {{ p.y + 4 }}"/></g>
+{% elif p.score is not none %}<circle class="chart-dot{% if p.best %} is-best{% endif %}" cx="{{ p.x }}" cy="{{ p.y }}" r="{{ 5 if p.best else 3.5 }}"><title>{{ p.label }}</title></circle>{% endif %}
+{% endfor %}
+</svg>
+<p class="chart-key"><span class="key key-line">&#9679; score of each attempt</span> <span class="key key-best">&#9473; best so far</span> <span class="key key-base">&#9476; simple baseline</span> <span class="key key-fail">&#10005; attempt that failed</span></p>
+<details class="chart-alt"><summary>Table of the same numbers</summary>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Attempt</th><th class="num">Score</th></tr></thead><tbody>
+{% for p in ch.points %}<tr><td>{{ loop.index }}</td><td>{{ p.attempt }}</td><td class="num">{{ p.text }}{% if p.best %} (new best){% endif %}</td></tr>{% endfor %}
+</tbody></table></div></details>
+{% endif %}
+<figcaption>{{ caption }}</figcaption>
+</figure>
+{% endmacro %}
+
+{% macro column_chart(ch, caption) %}
+<figure class="chart-fig" data-chart="columns">
+{% if ch.empty %}<p class="empty">No scored attempt of this family yet.</p>{% else %}
+<svg class="chart-svg" viewBox="0 0 {{ ch.width }} {{ ch.height }}" role="img" aria-label="{{ caption }}">
+{% for t in ch.ticks %}<line class="chart-grid" x1="{{ ch.left }}" x2="{{ ch.right }}" y1="{{ t.y }}" y2="{{ t.y }}"/><text class="chart-tick" x="{{ ch.left - 6 }}" y="{{ t.y + 4 }}" text-anchor="end">{{ t.text }}</text>{% endfor %}
+<line class="chart-axis" x1="{{ ch.left }}" x2="{{ ch.right }}" y1="{{ ch.bottom }}" y2="{{ ch.bottom }}"/>
+{% for c in ch.columns %}
+{% if c.failed %}<g class="chart-failed-mark"><title>{{ c.label }}: failed</title><path d="M{{ c.cx - 4 }} {{ ch.bottom - 12 }} L{{ c.cx + 4 }} {{ ch.bottom - 4 }} M{{ c.cx + 4 }} {{ ch.bottom - 12 }} L{{ c.cx - 4 }} {{ ch.bottom - 4 }}"/></g>
+{% else %}<rect class="chart-col{% if c.best %} is-best{% endif %}" x="{{ c.x }}" y="{{ c.y }}" width="{{ c.width }}" height="{{ c.height }}"><title>{{ c.label }}: {{ c.text }}</title></rect>
+{% if c.best %}<text class="chart-tick best-mark" x="{{ c.cx }}" y="{{ c.y - 4 }}" text-anchor="middle">&#9733; {{ c.text }}</text>{% endif %}{% endif %}
+<text class="chart-tick" x="{{ c.cx }}" y="{{ ch.bottom + 16 }}" text-anchor="middle">{{ c.label | short(8) }}</text>
+{% endfor %}
+{% if ch.baseline_y is not none %}<line class="chart-baseline-line" x1="{{ ch.left }}" x2="{{ ch.right }}" y1="{{ ch.baseline_y }}" y2="{{ ch.baseline_y }}"/><text class="chart-tick" x="{{ ch.right }}" y="{{ ch.baseline_y - 4 }}" text-anchor="end">baseline {{ ch.baseline_label }}</text>{% endif %}
+</svg>
+{% if ch.truncated %}<p class="note">The scale does not start at zero, so small differences are easier to see.</p>{% endif %}
+<details class="chart-alt"><summary>Table of the same numbers</summary>
+<div class="table-wrap"><table><thead><tr><th>Attempt</th><th class="num">Score</th></tr></thead><tbody>
+{% for c in ch.columns %}<tr><td>{{ c.label }}</td><td class="num">{{ c.text }}{% if c.best %} (best){% endif %}</td></tr>{% endfor %}
+</tbody></table></div></details>
+{% endif %}
+<figcaption>{{ caption }}</figcaption>
+</figure>
+{% endmacro %}
+
+{% macro effect_chart(ch, caption, items) %}
+<figure class="chart-fig" data-chart="effect">
+<svg class="chart-svg" viewBox="0 0 {{ ch.width }} {{ ch.height }}" role="img" aria-label="{{ caption }}">
+<line class="chart-axis" x1="{{ ch.zero }}" x2="{{ ch.zero }}" y1="0" y2="{{ ch.height }}"/>
+{% for r in ch.rows %}
+<text class="chart-tick" x="{{ ch.label_x }}" y="{{ r.y + ch.bar_height / 2 + 4 }}" text-anchor="end">{{ r.label | short(24) }}</text>
+<rect class="effect-bar {{ 'is-help' if r.helps else 'is-hurt' }}" x="{{ r.x }}" y="{{ r.y }}" width="{{ r.width }}" height="{{ ch.bar_height }}"><title>{{ r.label }}: {{ r.words }} ({{ r.text }})</title></rect>
+<text class="chart-tick" x="{{ r.text_x }}" y="{{ r.y + ch.bar_height / 2 + 4 }}" text-anchor="{{ 'start' if r.helps else 'end' }}">{{ '▲' if r.helps else '▼' }} {{ r.text }}</text>
+{% endfor %}
+</svg>
+<p class="chart-key"><span class="key">&#9650; right of the line: helps</span> <span class="key">&#9660; left of the line: hurts</span></p>
+<details class="chart-alt"><summary>Table of the same numbers</summary>
+<div class="table-wrap"><table><thead><tr><th>Feature group</th><th>Effect</th><th>In plain words</th></tr></thead><tbody>
+{% for r in ch.rows %}<tr><td>{{ r.label }}</td><td class="num">{{ r.text }}</td><td>{{ r.words }}</td></tr>{% endfor %}
+</tbody></table></div></details>
+<figcaption>{{ caption }}</figcaption>
+</figure>
+{% endmacro %}
+
+{% macro compare_bar(bar, text, baseline_text) %}
+<figure class="chart-fig compare-fig" data-chart="compare">
+<svg class="compare-svg" viewBox="0 0 {{ bar.view }} 12" preserveAspectRatio="none" role="img" aria-label="{{ text }}, baseline {{ baseline_text or 'not known' }}">
+<rect class="compare-track" x="0" y="2" width="{{ bar.view }}" height="8"/>
+<rect class="compare-bar" x="0" y="2" width="{{ bar.width }}" height="8"/>
+{% if bar.base_x is not none %}<line class="compare-base" x1="{{ bar.base_x }}" x2="{{ bar.base_x }}" y1="0" y2="12"/>{% endif %}
+</svg>
+<figcaption class="muted">{{ text }}{% if baseline_text %}; baseline {{ baseline_text }} (the line){% endif %}</figcaption>
+</figure>
+{% endmacro %}
+
+{% macro heat_matrix(m, run_id, caption) %}
+<figure class="chart-fig" data-chart="matrix">
+{% if m.empty %}<p class="empty">No scored attempt yet: the matrix fills in as the rounds go.</p>{% else %}
+<div class="matrix-wrap"><table class="heat-matrix">
+<caption class="visually-hidden">{{ caption }}</caption>
+<thead><tr><th scope="col">Model family</th>{% for c in m.columns %}<th scope="col">{{ c.label }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for r in m.rows %}<tr><th scope="row">{{ r.name }}</th>
+{% for c in r.cells %}{% if c is none %}<td class="heat-empty" aria-label="no attempt">-</td>
+{% else %}<td class="heat-{{ c.step }}{% if c.best %} is-best{% endif %}"><a href="{{ url_for('model_family_page', cycle_id=run_id, family_slug=r.slug) }}" title="{{ r.name }}, best attempt {{ c.attempt }}">{% if c.best %}<span class="best-mark">&#9733; </span>{% endif %}{{ c.text }}</a></td>{% endif %}{% endfor %}
+</tr>{% endfor %}
+</tbody></table></div>
+<div class="heat-legend" aria-label="Colour scale">
+<span>Worse</span>
+{% for l in m.legend %}<span class="heat-chip heat-{{ l.step }}">{{ l.from }} to {{ l.to }}</span>{% endfor %}
+<span>Better</span>
+</div>
+<p class="note">Darker blue (stronger blue in the dark theme) = a better score ({{ m.min }} is the weakest cell, {{ m.max }} the strongest). A star marks the best cell ({{ m.best_text }}). A dash means that family had no scored attempt in that round.</p>
+{% endif %}
+<figcaption>{{ caption }}</figcaption>
+</figure>
+{% endmacro %}

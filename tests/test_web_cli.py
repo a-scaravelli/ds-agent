@@ -5,10 +5,30 @@ import hashlib
 from pathlib import Path
 
 import pytest
+from flask.wrappers import Response
+from werkzeug.test import Client
 from web_helpers import MAIN, db_path, no_network, page  # noqa: F401  (fixtures)
 
 import kaggle_agent.web.__main__ as web_main
 from kaggle_agent.web.__main__ import main
+
+
+class _Client:
+    """A test client of the root WSGI app; old unprefixed pages redirect to /p/<slug>/..., so it follows them."""
+
+    def __init__(self, app):
+        self.inner = Client(app, Response)
+
+    def get(self, url, **kwargs):
+        return self.inner.get(url, follow_redirects=True, **kwargs)
+
+    def post(self, url, **kwargs):
+        return self.inner.post(url, **kwargs)
+
+
+def project_folder(app):
+    [project] = app.registry.root.projects()
+    return project.folder
 
 
 class RunSpy:
@@ -17,7 +37,7 @@ class RunSpy:
 
     def __call__(self, app, host, port, debug):
         self.calls.append((app, host, port, debug))
-        self.client = app.test_client()
+        self.client = _Client(app)
 
 
 def test_main_builds_the_app_and_starts_it_with_the_defaults(db_path):
@@ -25,8 +45,8 @@ def test_main_builds_the_app_and_starts_it_with_the_defaults(db_path):
     assert main(["--db", str(db_path)], run=spy) == 0
     [(app, host, port, debug)] = spy.calls
     assert (host, port, debug) == ("127.0.0.1", 8000, False)
-    assert app.url_map.iter_rules()
-    assert app.config["PROJECT_DIR"] == db_path.resolve().parent  # --project defaults to the db folder
+    assert app.root_app.url_map.iter_rules()
+    assert project_folder(app) == db_path.resolve().parent  # --project defaults to the db folder
 
 
 def test_main_passes_the_changed_values_and_the_project_folder(db_path, tmp_path):
@@ -34,7 +54,7 @@ def test_main_passes_the_changed_values_and_the_project_folder(db_path, tmp_path
     main(["--db", str(db_path), "--port", "9000", "--host", "127.0.0.1", "--project", str(tmp_path)],
          run=spy)
     assert spy.calls[0][1:] == ("127.0.0.1", 9000, False)
-    assert spy.calls[0][0].config["PROJECT_DIR"] == tmp_path
+    assert project_folder(spy.calls[0][0]) == tmp_path
 
 
 def test_main_opens_the_registry_read_only_for_every_request(db_path):
@@ -43,8 +63,9 @@ def test_main_opens_the_registry_read_only_for_every_request(db_path):
     class Probe(RunSpy):
         def __call__(self, app, host, port, debug):
             super().__call__(app, host, port, debug)
-            assert MAIN in page(self.client, "/")
-            assert self.client.post("/").status_code == 405
+            assert MAIN in page(self.client, "/runs")
+            slug = app.registry.root.projects()[0].slug
+            assert self.client.post(f"/p/{slug}/runs").status_code == 405
             assert self.client.get("/api/meta").get_json()["data"]["registry"]["mode"] == "read-only"
 
     main(["--db", str(db_path)], run=Probe())

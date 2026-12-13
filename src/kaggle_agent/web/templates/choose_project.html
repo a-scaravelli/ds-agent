@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Choose a project{% endblock %}
+{% block body %}
+<h1>Choose a project</h1>
+<p class="subtitle">There are several projects here, so this address needs one. Pick the project; its pages live under <code>/p/&lt;project&gt;/</code>.</p>
+<ul>{% for c in cards %}<li><a href="{{ c.url }}">{{ c.name }}</a> <span class="badge status-{{ c.status.badge }}">{{ c.status.label }}</span></li>{% endfor %}</ul>
+{% endblock %}

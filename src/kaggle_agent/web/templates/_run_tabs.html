@@ -1,0 +1,13 @@
+<nav class="tabs run-tabs" aria-label="Run {{ run.id }}">
+<span class="run-tabs-name">Run <b>{{ run.id }}</b></span>
+<ul>
+{% for key, label, endpoint in run_tabs %}
+<li><a href="{{ url_for(endpoint, cycle_id=run.id) }}"{% if run_subtab == key %} aria-current="page"{% endif %}>{{ label }}</a></li>
+{% endfor %}
+</ul>
+<ul class="run-more" aria-label="More about this run">
+{% for label, endpoint in run_more %}
+<li><a href="{{ url_for(endpoint, **({'run_id': run.id} if endpoint == 'analytics_compare' else {'cycle_id': run.id})) }}">{{ label }}</a></li>
+{% endfor %}
+</ul>
+</nav>

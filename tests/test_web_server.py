@@ -15,10 +15,10 @@ from kaggle_agent.web.__main__ import main
 def test_the_real_server_answers_with_200_and_is_read_only(db_path):
     before = hashlib.sha256(db_path.read_bytes()).hexdigest()
     with Served(db_path) as server:
-        status, headers, body = server.get("/")
+        status, headers, body = server.get("/runs")
         assert status == 200 and MAIN in body
         assert server.get(f"/cycles/{MAIN}")[0] == 200
-        assert server.get("/", method="POST")[0] == 405
+        assert server.get("/runs", method="POST")[0] == 405
         assert server.get(f"/api/runs/{MAIN}", method="POST")[0] == 405
     assert hashlib.sha256(db_path.read_bytes()).hexdigest() == before
 
@@ -27,13 +27,13 @@ def test_a_threaded_server_works_with_the_per_request_registry(db_path):
     # in ticket 24 a threaded server failed with 500 because one connection was shared;
     # now every request opens its own read-only connection, so it works
     with Served(db_path) as server:
-        results = [server.get(p)[0] for p in ("/", f"/cycles/{MAIN}", "/api/runs", "/suggestions")]
+        results = [server.get(p)[0] for p in ("/runs", f"/cycles/{MAIN}", "/api/runs", "/suggestions")]
     assert results == [200] * 4
 
 
 def test_the_server_can_also_be_given_one_registry_instance_for_single_requests(db_path):
     with Served(db_path, factory=False) as server:
-        assert server.get("/")[0] == 200
+        assert server.get("/runs")[0] == 200
 
 
 def test_a_busy_port_gives_a_clear_message_naming_port_option(db_path, capsys):

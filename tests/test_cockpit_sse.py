@@ -67,7 +67,7 @@ def test_many_sse_clients_do_not_exhaust_workers_and_hold_no_registry_connection
         assert all(s.headers.get("Retry-After") for s in streams if s.status == 429)
         assert getattr(project, "registry_opens", 0) == opened_before  # a stream never opens a registry
         started = time.monotonic()
-        status, body = project.get("/")
+        status, body = project.get("/runs")
         assert status == 200 and "<h1>Runs</h1>" in body
         assert project.get("/api/runs")[0] == 200 and project.get("/api/events?after=0")[0] == 200
         assert time.monotonic() - started < 10
@@ -140,7 +140,7 @@ def test_the_live_ui_has_ticker_timeline_progress_calls_console_and_opt_in_notif
                    'id="notify-sound"'):
         assert needle in page, needle
     assert "waiting for you (your approval of the plan)" in live.get("/run")[1]
-    chip = live.get("/")[1]
+    chip = live.get("/live")[1]
     assert 'id="run-chip"' in chip
     notify = (STATIC / "notify.js").read_text(encoding="utf-8")
     assert notify.count("Notification.requestPermission") == 1

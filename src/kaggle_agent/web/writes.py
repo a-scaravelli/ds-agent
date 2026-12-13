@@ -86,8 +86,9 @@ def _request_id(body: dict) -> str:
 
 
 def _auto_resume(project) -> bool:
+    """True only when the DS turned it on explicitly (the old default; used by the override decisions)."""
     settings = store.read_json(store.cockpit_path(project, "settings.json"), {}) or {}
-    return bool(settings.get("auto_resume"))
+    return settings.get("auto_resume") is True
 
 
 def _started(project) -> bool:
@@ -261,28 +262,60 @@ def job_importance():
 # -- decisions ----------------------------------------------------------------------------------------
 
 
+DONE_TEXT = {"plan_approve": "Plan approved", "plan_revise": "Your change was saved", "plan_own": "Your plan was saved",
+             "guidance": "Guidance saved", "review_accept": "Review accepted"}
+STARTS_KINDS = tuple(DONE_TEXT)  # the decisions that follow the 'approve also starts the run' setting
+
+
+def _run_outcome(kind: str, result: dict) -> dict:
+    """The plain answer of a click: what was saved and whether the run started (no raw state names)."""
+    done = DONE_TEXT.get(kind, "Saved")
+    state, message = result["state"], result["message"]
+    if state == "started":
+        text = f"{done} and the run started."
+    elif state == "already_running":
+        text = f"{done}. The run is already going and will use it."
+    elif state == "failed":
+        text = f"{done}, but the run could not start: {message[:1].lower()}{message[1:]}"
+    else:
+        text = f"{done}. Press Resume when you want to continue."
+    return {"state": state, "message": text}
+
+
 def _save_decision(project, body: dict, kind: str, address, extra: dict, why: str | None, request_id: str,
                    resume: bool = True):
     """Audit first, then the decision record; the same ``request_id`` returns the first answer.
 
     The record names the ``cycle`` it is for (the active one), so a fork never inherits the answers of the cycle
     before it; a record without ``cycle`` (an older file) belongs to the first cycle.
+
+    One audit entry per click (its payload says whether the click also starts the run). Then, when the setting
+    is on, the run is resumed once by ``resume_after_decision``: a start that fails never undoes the saved
+    decision and adds no second audit entry. Plan, guidance and review follow ``store.approve_starts_run``
+    (on by default); the other decisions start a run only when the DS turned the setting on explicitly.
     """
     existing = decisions.find_by_request(project, request_id)
     if existing is not None:
-        return {"decision": existing["id"], "duplicate": True, "resumed": False}
+        return {"decision": existing["id"], "duplicate": True, "resumed": False,
+                "run": {"state": "off", "message": "Already saved."}}
     record = {"id": store.new_id(), "request_id": request_id, "kind": kind, "address": address,
               "who": store.os_user(), "at": store.utc_text(), **extra}
     cycle = cycles_data.active_cycle_id(project)
     if cycle is not None:
         record["cycle"] = cycle
-    audit.record(project, f"decision.{kind}", why, {"decision": record["id"], "address": address})
+    starts = resume and (store.approve_starts_run(project) if kind in STARTS_KINDS else _auto_resume(project))
+    audit.record(project, f"decision.{kind}", why, {"decision": record["id"], "address": address,
+                                                     "starts_run": starts})
     store.append_jsonl(store.cockpit_path(project, "decisions.jsonl"), record, sync=True)
-    resumed = False
-    if resume and _auto_resume(project):
-        controller = current_app.config.get("CONTROLLER")
-        resumed = bool(controller and controller.resume_if_idle())
-    return {"decision": record["id"], "duplicate": False, "resumed": resumed}
+    result = {"state": "off", "message": ""}
+    controller = current_app.config.get("CONTROLLER")
+    if starts and controller is not None:
+        try:
+            result = controller.resume_after_decision()
+        except Exception as exc:  # the decision is saved: whatever went wrong is told, never a 500
+            result = {"state": "failed", "message": f"the run could not start ({type(exc).__name__})"}
+    return {"decision": record["id"], "duplicate": False, "resumed": result["state"] == "started",
+            "run": _run_outcome(kind, result)}
 
 
 @post("/decisions/plan")
@@ -290,7 +323,8 @@ def decide_plan():
     project, body = _project(), _body()
     request_id = _request_id(body)
     if (existing := decisions.find_by_request(project, request_id)) is not None:
-        return _ok({"decision": existing["id"], "duplicate": True, "resumed": False})
+        return _ok({"decision": existing["id"], "duplicate": True, "resumed": False,
+                    "run": {"state": "off", "message": "Already saved."}})
     action = body.get("action")
     if action not in decisions.KINDS["plan"]:
         raise ValidationError("action", "must be approve, revise or own")
@@ -313,7 +347,8 @@ def decide_guidance():
     project, body = _project(), _body()
     request_id = _request_id(body)
     if (existing := decisions.find_by_request(project, request_id)) is not None:
-        return _ok({"decision": existing["id"], "duplicate": True, "resumed": False})
+        return _ok({"decision": existing["id"], "duplicate": True, "resumed": False,
+                    "run": {"state": "off", "message": "Already saved."}})
     action = body.get("action")
     if action not in decisions.KINDS["guidance"]:
         raise ValidationError("action", "must be guidance or continue")
@@ -330,7 +365,8 @@ def decide_review():
     project, body = _project(), _body()
     request_id = _request_id(body)
     if (existing := decisions.find_by_request(project, request_id)) is not None:
-        return _ok({"decision": existing["id"], "duplicate": True, "resumed": False})
+        return _ok({"decision": existing["id"], "duplicate": True, "resumed": False,
+                    "run": {"state": "off", "message": "Already saved."}})
     _confirm(body)
     decisions.check_address(decisions.current_question(_source()), "review", None)
     return _ok(_save_decision(project, body, "review_accept", None, {}, None, request_id))

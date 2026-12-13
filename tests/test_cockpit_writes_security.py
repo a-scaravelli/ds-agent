@@ -3,7 +3,7 @@
 import hashlib
 import re
 
-from cockpit_live_helpers import live, live_factory, wait_for_stage  # noqa: F401  (fixtures)
+from cockpit_live_helpers import live, live_clean, live_factory, wait_for_stage  # noqa: F401  (fixtures)
 
 from kaggle_agent.web.writes import WRITE_ENDPOINTS
 
@@ -22,10 +22,10 @@ def cockpit_snapshot(project):
 
 
 # 36
-def test_every_write_endpoint_refuses_missing_wrong_foreign_and_bad_host_requests(live):
-    assert len(WRITE_ENDPOINTS) >= 15 and set(WRITE_ENDPOINTS) <= {r.rule for r in live.app.url_map.iter_rules()}
-    before = cockpit_snapshot(live)
-    port = live.port
+def test_every_write_endpoint_refuses_missing_wrong_foreign_and_bad_host_requests(live_clean):
+    assert len(WRITE_ENDPOINTS) >= 15 and set(WRITE_ENDPOINTS) <= {r.rule for r in live_clean.app.url_map.iter_rules()}
+    before = cockpit_snapshot(live_clean)
+    port = live_clean.port
     attempts = {
         "no token": dict(token=False),
         "wrong token": dict(token="wrong-token"),
@@ -37,20 +37,20 @@ def test_every_write_endpoint_refuses_missing_wrong_foreign_and_bad_host_request
     }
     for path in WRITE_ENDPOINTS:
         for name, options in attempts.items():
-            status, _headers, body = live.request("POST", path, dict(GOOD_BODY), **options)
+            status, _headers, body = live_clean.request("POST", path, dict(GOOD_BODY), **options)
             assert status == 403, (path, name, status, body)
-    assert cockpit_snapshot(live) == before  # nothing was created or changed
-    assert not (live.dir / "cockpit").exists()
+    assert cockpit_snapshot(live_clean) == before  # nothing was created or changed
+    assert not (live_clean.dir / "cockpit").exists()
 
 
 # 36
-def test_a_form_token_is_accepted_like_the_header_and_a_get_never_writes(live):
-    before = cockpit_snapshot(live)
-    for path in ("/", "/live", "/run", "/decisions", "/setup", "/environment", "/audit", "/api/run",
+def test_a_form_token_is_accepted_like_the_header_and_a_get_never_writes(live_clean):
+    before = cockpit_snapshot(live_clean)
+    for path in ("/overview", "/live", "/run", "/decisions", "/setup", "/environment", "/audit", "/api/run",
                  "/api/events", "/api/console", "/api/audit", "/api/notes", "/api/decisions/pending",
                  "/api/config"):
-        assert live.get(path)[0] == 200, path
-    assert cockpit_snapshot(live) == before  # no GET creates a file (the cockpit folder stays absent)
+        assert live_clean.get(path)[0] == 200, path
+    assert cockpit_snapshot(live_clean) == before  # no GET creates a file (the cockpit folder stays absent)
 
 
 # 37

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty %}
+{% from "charts.html" import effect_chart %}
+{% block title %}Features{% endblock %}
+{% block body %}
+<h1>What the features added</h1>
+<p class="subtitle">Run {{ run.id }}. Score: {{ fx.metric_name }}, {{ fx.direction_text }}.</p>
+{% if not fx.described %}
+{{ empty("Not described for this run", fx.message) }}
+{% else %}
+{% if fx.ablation_chart %}
+<section class="panel" aria-labelledby="abl-h"><h2 id="abl-h">Attempts with a feature group against attempts without it</h2>
+{{ effect_chart(fx.ablation_chart, "Right of the line, attempts that used the group scored better; left of it, worse.", fx.ablation) }}
+<p class="note">{{ fx.caveat }}</p></section>
+{% elif fx.message %}{{ empty("Not enough to compare", fx.message) }}{% endif %}
+{% if fx.importance_chart %}
+<section class="panel" aria-labelledby="imp-h"><h2 id="imp-h">What the best model relies on</h2>
+{{ effect_chart(fx.importance_chart, "How much the score drops when a feature is scrambled: right of the line, the model needs it; left, it is better off without.", fx.importance) }}</section>
+{% else %}<p class="note">How much the best model relies on each feature appears here once the importance check has run (open the attempt's analytics and start it).</p>{% endif %}
+{% endif %}
+{% endblock %}
