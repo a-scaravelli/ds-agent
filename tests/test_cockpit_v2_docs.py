@@ -46,8 +46,11 @@ def test_the_readme_the_api_document_and_the_design_note_cover_cockpit_v2(tmp_pa
     for word in ("RunGate", "SCRIPT_NAME", "read-only", "--chart-bar-radius", "Pinned tests changed on purpose", "flow"):
         assert word.lower() in note.lower(), word
     memory = (ROOT / ".asl" / "process-memory.md").read_text(encoding="utf-8")
-    if "ticket 31" in memory.lower():  # the process memory is written by the closing phase of the ticket
-        entry = memory[memory.lower().index("ticket 31"):].lower()
+    heading = re.search(r"^## ticket #31\b", memory, re.IGNORECASE | re.MULTILINE)
+    if heading:  # the process memory is written by the closing phase of the ticket
+        entry = memory[heading.start():]
+        following = entry.find("\n## ", 1)
+        entry = (entry if following < 0 else entry[:following]).lower()  # only the ticket 31 section, not later tickets
         for word in ("test_cockpit_docs", "test_orchestrator_docs", "58", "50"):
             assert word in entry, word
 
