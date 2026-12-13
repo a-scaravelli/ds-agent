@@ -61,7 +61,7 @@ def test_the_design_and_the_memory_state_the_reversal_of_ticket_24():
 # 55
 def test_the_test_map_has_exactly_the_cases_of_the_plan_and_each_test_exists():
     cases = json.loads((ROOT / ".asl" / "test-map.json").read_text(encoding="utf-8"))["cases"]
-    assert sorted(int(k) for k in cases) == list(range(1, PLAN_CASES + 1))
+    assert sorted(int(k) for k in cases) == list(range(1, len(cases) + 1))
     for key, entries in cases.items():
         assert entries, key
         for entry in entries:

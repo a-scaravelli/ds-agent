@@ -2,242 +2,36 @@
  "cases": {
   "1": [
    {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_fonts_are_vendored_as_woff2_with_licence_texts_or_explicitly_not_vendored"
+    "file": "tests/test_cockpit_v2_docs.py",
+    "name": "test_the_readme_the_api_document_and_the_design_note_cover_cockpit_v2"
    }
   ],
   "2": [
    {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_font_rows_in_vendored_md_have_source_version_and_sha256_or_say_not_vendored_with_url_and_name"
+    "file": "tests/test_docs_memory_slice.py",
+    "name": "test_the_ticket_31_section_is_intact_and_the_docs_test_keeps_all_four_checks"
    }
   ],
   "3": [
    {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_font_face_has_swap_and_local_urls_and_the_stacks_are_the_ones_the_lead_specified"
+    "file": "tests/test_docs_memory_slice.py",
+    "name": "test_the_slice_is_bounded_so_later_text_cannot_satisfy_the_checks"
    }
   ],
   "4": [
    {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_no_url_points_to_a_missing_file_no_external_request_and_the_csp_is_unchanged"
+    "file": "tests/test_cockpit_v2_docs.py",
+    "name": "test_the_readme_the_api_document_and_the_design_note_cover_cockpit_v2"
+   },
+   {
+    "file": "tests/test_cockpit_v2_docs.py",
+    "name": "test_the_test_map_holds_exactly_the_cases_of_this_ticket_and_no_older_test_pins_the_old_count"
    }
   ],
   "5": [
    {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_fonts_and_icons_are_served_with_the_right_type_and_covered_by_the_package_data"
-   }
-  ],
-  "6": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_page_section_and_card_titles_are_serif_weight_400_tracked_balanced_and_large"
-   }
-  ],
-  "7": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_type_scale_three_text_colours_headline_and_paragraph_measure"
-   }
-  ],
-  "8": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_font_weights_are_400_and_500_only"
-   }
-  ],
-  "9": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_number_classes_set_tabular_nums_directly_or_from_the_body"
-   }
-  ],
-  "10": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_spacing_tokens_are_one_scale_and_app_css_spacing_uses_only_them"
-   }
-  ],
-  "11": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_spacing_rules_card_padding_gutter_section_gap_and_row_height"
-   }
-  ],
-  "12": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_radius_family_cards_20_controls_12_pills_round_and_no_raw_radius"
-   }
-  ],
-  "13": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_chart_bars_and_columns_are_flat_through_the_chart_token_and_the_compare_bar_is_not_a_pill"
-   }
-  ],
-  "14": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_shadows_only_on_light_cards_never_on_dark_or_solid_accent_surfaces"
-   }
-  ],
-  "15": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_hairlines_only_for_list_rows_and_splits_never_around_a_card"
-   }
-  ],
-  "16": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_one_accent_hue_one_muted_warning_hue_and_no_rainbow"
-   }
-  ],
-  "17": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_contrast_is_aa_for_every_text_pair_in_light_and_dark"
-   }
-  ],
-  "18": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_status_is_a_six_px_dot_and_a_neutral_label_and_only_waiting_is_a_filled_pill"
-   }
-  ],
-  "19": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_counts_are_shown_only_on_the_decisions_tab"
-   }
-  ],
-  "20": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_waiting_is_said_once_by_the_banner_and_one_compact_chip_and_now_only_on_live"
-   }
-  ],
-  "21": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_the_header_form_follows_the_job_of_the_page"
-   }
-  ],
-  "22": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_icons_are_own_inline_svg_with_stroke_1_5_from_a_fixed_allowlist_read_once"
-   }
-  ],
-  "23": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_the_icon_licence_is_recorded_in_vendored_md_and_a_licence_file_is_present"
-   }
-  ],
-  "24": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_an_icon_never_replaces_the_text_of_the_control"
-   }
-  ],
-  "25": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_motion_is_calm_the_lift_is_2_to_4px_on_light_cards_and_the_charts_draw_once"
-   }
-  ],
-  "26": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_reduced_motion_disables_lifts_draw_ins_and_transitions_in_css_and_js"
-   }
-  ],
-  "27": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_empty_states_have_a_title_a_line_and_one_action_and_the_skeleton_respects_reduced_motion"
-   }
-  ],
-  "28": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_the_matrix_is_one_light_blue_hue_in_five_steps_with_the_star_and_the_dash"
-   }
-  ],
-  "29": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_charts_keep_thin_gridlines_tabular_labels_rounded_overlays_and_their_data"
-   }
-  ],
-  "30": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_the_colour_guard_of_the_design_tests_is_green_on_every_own_file"
-   }
-  ],
-  "31": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_forbidden_effects_are_absent"
-   }
-  ],
-  "32": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_dark_stays_opt_in_and_is_restyled_with_the_same_type_spacing_radius_and_no_shadow"
-   }
-  ],
-  "33": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_every_page_answers_200_with_the_new_base_template"
-   }
-  ],
-  "34": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_the_markup_contract_is_unchanged_and_only_additions_exist"
-   }
-  ],
-  "35": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_no_new_python_dependency_no_build_step_and_the_frozen_packages_are_untouched"
-   }
-  ],
-  "36": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_narrow_and_wide_layouts_keep_working_at_1280_and_about_800px"
-   }
-  ],
-  "37": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_the_manual_checklist_lists_six_pages_three_widths_two_themes_and_the_quality_bar"
-   }
-  ],
-  "38": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_the_readme_design_note_credits_the_guide_explains_token_icon_font_and_no_copy_is_stored"
-   }
-  ],
-  "39": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_the_font_situation_in_the_docs_matches_what_the_font_tests_found"
-   }
-  ],
-  "40": [
-   {
-    "file": "tests/test_cockpit_polish_style.py",
-    "name": "test_the_test_map_holds_exactly_the_cases_of_this_ticket_and_the_pinned_counts_follow"
+    "file": "tests/test_docs_memory_slice.py",
+    "name": "test_the_test_map_names_existing_tests_for_the_five_cases_of_this_round"
    }
   ]
  }
