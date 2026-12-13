@@ -77,7 +77,7 @@
       case "fold_end": return "Checked part " + d.fold + " of " + d.folds;
       case "llm_call": return "The agent asked the model for help";
       case "guidance_recorded": return "Your guidance was recorded";
-      case "waiting": return "The run is waiting for you";
+      case "waiting": return "The run reached a decision point";
       case "suspended": return "The run was suspended";
       case "error": return "The run hit an error";
       case "finished": return "The run finished";
@@ -122,6 +122,7 @@
     var d = e.data, key = d.bundle || "attempt";
     var bar = bars[key];
     if (!bar) {
+      if (!Object.keys(bars).length) { progress.textContent = ""; }  // the placeholder goes with the first bar
       var meter = el("progress", { max: String(d.folds || 1), value: "0", "aria-label": "folds of " + key });
       var label = el("span", {}, []);
       var scores = el("span", { "class": "muted" }, []);
@@ -141,7 +142,12 @@
   function refreshRun() {
     fetch(runUrl, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
       var run = j.data.run;
-      if (chip) { chip.textContent = run.label || run.state; chip.className = "badge status-" + run.state; }
+      // the banner is the one strong "waiting" signal: the chip says it in neutral words and without the pill
+      if (chip) {
+        var waits = run.state === "waiting";
+        chip.textContent = waits ? "At a decision point" : (run.label || run.state);
+        chip.className = "badge status-" + (waits ? "unknown" : run.state);
+      }
       document.dispatchEvent(new CustomEvent("cockpit:run", { detail: run }));
     }).catch(function () {});
   }

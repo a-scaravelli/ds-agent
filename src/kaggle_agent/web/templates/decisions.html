@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% from "macros.html" import candidate_table, empty, md %}
+{% from "macros.html" import candidate_table, empty, empty_state, md %}
 {% block title %}Decisions{% endblock %}
 {% block body %}
 <h1>Decisions</h1>
-<p class="subtitle">What the run waits for, and what you decided. Nothing is approved or accepted for you.</p>
+<p class="subtitle">What the run waits for, then what you decided. Nothing is approved for you.</p>
 
 {% if conflicts %}<div class="warnings" id="conflict-banner" role="alert">{% for c in conflicts %}<p>{{ c }}</p>{% endfor %}</div>{% endif %}
 {% if lead and lead.invalid %}<div class="warnings" role="alert">{{ lead.invalid }}. The program will report it as an invalid lead file when it needs it.</div>{% endif %}
@@ -12,7 +12,7 @@
 <button type="button" data-post="{{ url_for('writes.run_resume') }}" data-after="reload">Resume the run</button></section>{% endif %}
 
 {% if not question %}
-{{ empty("Nothing is waiting for you", "When the run needs the plan approved, guidance after a round or the review of the report, it appears here.") }}
+{{ empty_state("Nothing is waiting for you", "A plan, guidance after a round or a report review appears here when the run needs it.", "Open the overview", url_for('overview')) }}
 {% elif question.kind == 'plan' %}
 <section class="panel" id="plan-question" aria-labelledby="plan-h">
 <h2 id="plan-h">Approve the plan (plan {{ question.address }})</h2>

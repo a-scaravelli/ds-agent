@@ -8,8 +8,8 @@ from pathlib import Path
 from cockpit_v2_helpers import make_root, root_of
 
 ROOT = Path(__file__).resolve().parent.parent
-PLAN_CASES = 50
-OLD_COUNT = 58
+PLAN_CASES = 40
+OLD_COUNT = 50
 NEW_ENDPOINTS = ("/api/waiting", "/api/project", "/api/flow", "/api/timeline", "/api/runs/<id>/overview", "/api/runs/<id>/matrix",
                  "/api/runs/<id>/models", "/api/runs/<id>/models/<family_slug>", "/api/runs/<id>/feature-effects",
                  "/api/projects")

@@ -62,7 +62,7 @@ def test_light_tokens_are_white_and_the_dark_variant_is_an_optional_blue_block()
     assert dark_only["--bg"] != "#000000" and dark_only["--bg"] != "#ffffff"
     assert _hue(dark_only["--accent"]) > 0 and _hue(light["--accent"]) > 0  # blue accent in both
     assert _hue(dark_only["--bg"]) > 0  # slate blue, not grey or black
-    assert not [name for name in dark_only if name.startswith(("--radius", "--sp-", "--fs-"))]
+    assert not [name for name in dark_only if name.startswith(("--radius", "--space-", "--fs-", "--font-", "--dur-"))]
 
 
 # 2
@@ -136,14 +136,15 @@ def test_theme_js_sets_dark_only_for_the_exact_stored_value_when_run_by_node(tmp
 # 3
 def test_every_border_radius_uses_a_token_and_the_main_components_are_rounded():
     tokens = _tokens(TOKENS)
-    assert (tokens["--radius-sm"], tokens["--radius-md"], tokens["--radius-lg"]) == ("6px", "10px", "14px")
-    assert "--radius-pill" in tokens and tokens["--radius"] == "var(--radius-sm)"
+    # ticket 32: the radius family is cards 20, controls 12, pills fully round (it was 6, 10 and 14)
+    assert (tokens["--radius-card"], tokens["--radius-control"], tokens["--radius-pill"]) == ("20px", "12px", "999px")
+    assert tokens["--radius"] == "var(--radius-control)"
     for text in (TOKENS, APP_CSS):
         for value in re.findall(r"border-radius:\s*([^;}]+)", text):
             # ticket 31: one to four corners, each a radius token, the chart token or 0 (a tab has rounded top corners only)
             assert all(re.fullmatch(r"var\(--(?:radius[\w-]*|chart-bar-radius)\)|0|50%", part) for part in value.split()), value
     assert "999px" not in APP_CSS
-    for selector in (".side-nav a", ".table-wrap", "dialog", "input, select, button", ".panel", ".kpi", ".badge",
+    for selector in (".side-nav a", ".table-wrap", "dialog", "input, select, button", ".panel", ".kpi", ".badge::before",
                      ".tag", ".empty"):
         match = [body for sel, body in APP_RULE_LIST if sel == selector]
         assert any("border-radius: var(--radius" in body for body in match), selector
@@ -164,17 +165,17 @@ def test_text_and_accent_pairs_meet_wcag_aa_in_light_and_dark():
 
 
 # 5
-def test_status_colours_are_readable_and_every_status_has_a_glyph_and_a_label(cockpit_client):
+def test_status_colours_are_readable_and_every_status_has_a_dot_and_a_label(cockpit_client):
+    # ticket 32: the glyph per status (check, cross, play...) became a 6px dot plus a neutral label
     light, dark = _colours()
     for colours in (light, dark):
         for status in STATUSES:
             assert contrast(colours[f"--st-{status}-fg"], colours[f"--st-{status}-bg"]) >= 4.5, status
-    glyphs = {}
+            assert contrast(colours[f"--st-{status}-dot"], colours["--surface"]) >= 3.0, status
+    dot = [body for sel, body in APP_RULE_LIST if sel == ".badge::before"]
+    assert dot and "width: 6px" in dot[0] and "height: 6px" in dot[0]
     for status in STATUSES:
-        match = re.search(rf"\.badge\.status-{status}(?:::before|,[^{{]*)*[^{{]*::before\s*\{{\s*content:\s*\"([^\"]+)\"", APP_CSS)
-        assert match, status
-        glyphs[status] = match.group(1)
-    assert len(set(glyphs.values())) == len(glyphs)  # each status has its own glyph
+        assert f".status-{status}" in APP_CSS, status
     html = cockpit_client.get("/runs").get_data(as_text=True)
     assert re.search(r'<span class="badge status-\w+">\s*[A-Za-z]', html)  # the text label stays
 
@@ -295,10 +296,14 @@ def test_csp_dependencies_and_vendored_files_are_unchanged(cockpit_client):
     assert "/static/js/theme.js" in html
     for path in (STATIC / "css" / "app.css", STATIC / "css" / "tokens.css", *OWN_JS):
         text = path.read_text(encoding="utf-8")
+        # ticket 32: tokens.css may name the self-hosted font files (checked in test_cockpit_polish_style.py)
+        if path.name == "tokens.css":
+            text = re.sub(r"url\(\"\.\./vendor/fonts/[\w.-]+\.woff2\"\)", "", text)
         assert "url(" not in text and "@import" not in text and not re.search(r"https?://", text), path.name
     record = (STATIC / "VENDORED.md").read_text(encoding="utf-8")
-    for path in (STATIC / "vendor").iterdir():
-        assert hashlib.sha256(path.read_bytes()).hexdigest() in record, path.name
+    for path in (STATIC / "vendor").rglob("*"):
+        if path.is_file() and path.suffix in (".js", ".css", ".woff2"):
+            assert hashlib.sha256(path.read_bytes()).hexdigest() in record, path.name
     deps = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
     assert not [d for d in deps if re.match(r"(?i)(node|npm|sass|tailwind|bootstrap)", d)]
 
@@ -344,11 +349,11 @@ def test_the_theme_toggle_is_one_accessible_native_button_on_every_page(cockpit_
 # 15
 def test_the_test_map_holds_exactly_the_cases_of_this_ticket():
     cases = json.loads((ROOT / ".asl" / "test-map.json").read_text(encoding="utf-8"))["cases"]
-    assert sorted(int(k) for k in cases) == list(range(1, 51))
+    assert sorted(int(k) for k in cases) == list(range(1, 41))
     for key, entries in cases.items():
         assert entries, key
         for entry in entries:
             tree = ast.parse((ROOT / entry["file"]).read_text(encoding="utf-8"))
             assert entry["name"] in {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}, (key, entry)
     for name in ("test_cockpit_docs.py", "test_orchestrator_docs.py"):
-        assert "PLAN_CASES = 50" in (ROOT / "tests" / name).read_text(encoding="utf-8")
+        assert "PLAN_CASES = 40" in (ROOT / "tests" / name).read_text(encoding="utf-8")

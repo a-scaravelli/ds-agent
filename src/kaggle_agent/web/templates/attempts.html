@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% from "macros.html" import badge, score, empty, expandable %}
+{% from "macros.html" import badge, score, empty, empty_state, expandable %}
 {% block title %}Attempts {{ run.id }}{% endblock %}
 {% block body %}
-<h1>Attempts of {{ run.id }}</h1>
-<p class="subtitle">Press <kbd>/</kbd> to search. Filters apply in the browser.</p>
+<h1>Attempts</h1>
+<p class="subtitle">Run {{ run.id }}. Press <kbd>/</kbd> to search; filters apply in the browser.</p>
 {% if not attempts and not filters.values() | select | list %}
-{{ empty("No attempts yet", "Attempts appear when a round starts.") }}
+{{ empty_state("No attempts yet", "Attempts appear when a round starts.", "Watch the run", url_for('live_page')) }}
 {% else %}
 <form class="toolbar" method="get" action="{{ url_for('attempts', cycle_id=run.id) }}" role="search">
 <label>Text<input type="search" name="q" value="{{ filters.q or '' }}" data-filter-input data-filter-for="attempts-table" data-filter="text" placeholder="id, hypothesis, reason"></label>

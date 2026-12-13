@@ -7,6 +7,15 @@
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   }
 
+  // calm motion: the line draws in once on the first render; never when the user asks for less motion
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function drawIn(el) {
+    if (reduceMotion) { return; }
+    el.classList.add("draw-in");
+    el.addEventListener("animationend", function () { el.classList.remove("draw-in"); }, { once: true });
+  }
+
   function build(el, payload) {
     var points = payload.points;
     if (!points.length || typeof uPlot === "undefined") {
@@ -18,7 +27,7 @@
       bar: css("--chart-bar"), chosen: css("--chart-chosen"), grid: css("--chart-grid"),
       text: css("--chart-axis"), background: css("--chart-bg"), failed: css("--chart-failed")
     };
-    var font = "12px " + css("--font-sans");
+    var font = "12px " + css("--font-body");
     var xs = points.map(function (p) { return p.iteration; });
     var means = points.map(function (p) { return p.mean; });
     var baseline = payload.baseline ? xs.map(function () { return payload.baseline.mean; }) : null;
@@ -121,6 +130,7 @@
       entry.handle.plot.destroy();
     }
     entry.handle = build(entry.el, entry.payload);
+    if (entry.handle && !entry.drawn) { entry.drawn = true; drawIn(entry.el); }
   }
 
   function init() {
@@ -128,7 +138,7 @@
       fetch(el.getAttribute("data-chart-url"), { headers: { Accept: "application/json" } })
         .then(function (response) { return response.json(); })
         .then(function (body) {
-          var entry = { el: el, payload: body.data, handle: null };
+          var entry = { el: el, payload: body.data, handle: null, drawn: false };
           charts.push(entry);
           render(entry);
         })
@@ -171,7 +181,7 @@
     var el = entry.el;
     if (entry.plot) { entry.plot.destroy(); entry.plot = null; }
     if (typeof uPlot === "undefined") { el.textContent = "The chart library is not available; see the table."; return; }
-    var font = "12px " + css("--font-sans");
+    var font = "12px " + css("--font-body");
     var axis = css("--chart-axis");
     var grid = css("--chart-grid");
     var series = [{}];

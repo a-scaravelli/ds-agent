@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% from "macros.html" import empty %}
+{% from "macros.html" import empty, empty_state %}
 {% from "charts.html" import line_chart, heat_matrix %}
 {% block title %}Overview{% endblock %}
 {% block body %}
-<h1>Overview: how it went</h1>
+<h1>Overview</h1>
 {% if not ov %}
-{{ empty("Nothing has run yet", "Open Settings to set the project up and start the first run. The results appear here as infographics.") }}
-<p><a class="button primary" href="{{ url_for('settings_page') }}">Open Settings</a></p>
+<div class="empty empty-state" role="status"><strong>Nothing has run yet</strong><span class="empty-line">Set the project up and start the first run; the results appear here.</span>
+<a class="button primary" href="{{ url_for('settings_page') }}">Open Settings</a></div>
 {% else %}
 {% set k = ov.kpis %}
-<p class="subtitle">Run <b>{{ run.id }}</b>. Score: <b>{{ k.metric_name if k.metric else 'not known yet' }}</b>{% if k.metric_help %} <span class="help"><button type="button" class="help-btn" aria-label="What is this?" data-help="help-metric">?</button></span>{% endif %}, {{ k.direction_text }}.</p>
+<p class="subtitle">Run <b>{{ run.id }}</b>, how it went. Score: <b>{{ k.metric_name if k.metric else 'not known yet' }}</b>{% if k.metric_help %} <span class="help"><button type="button" class="help-btn" aria-label="What is this?" data-help="help-metric">?</button></span>{% endif %}, {{ k.direction_text }}.</p>
 {% if k.metric_help %}<p id="help-metric" class="help-text" hidden>{{ k.metric_help }}</p>{% endif %}
 <div class="kpis" id="kpi-cards">
 <div class="kpi" data-kpi="best"><div class="label">Best result</div><div class="value">{{ k.best.text }}</div><div class="muted">{{ k.direction_text }}</div></div>

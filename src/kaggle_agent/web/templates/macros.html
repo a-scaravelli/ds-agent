@@ -5,8 +5,22 @@
 
 {% macro hash(value) %}{% if value %}<code title="{{ value }}">{{ value[:12] }}</code>{% else %}-{% endif %}{% endmacro %}
 
+{# an inline SVG line icon from the fixed allowlist of icons.py; aria-hidden, the text next to it is the name #}
+{% macro icon(name, size=16) %}{{ icon_svg(name, size) }}{% endmacro %}
+
 {% macro empty(title, message) %}
 <div class="empty" role="status"><strong>{{ title }}</strong>{{ message }}</div>
+{% endmacro %}
+
+{# a meaningful empty state: a title, one line and one action (a link) #}
+{% macro empty_state(title, message, action_label, action_url) %}
+<div class="empty empty-state" role="status"><strong>{{ title }}</strong><span class="empty-line">{{ message }}</span>
+<a class="button primary" href="{{ action_url }}">{{ action_label }}</a></div>
+{% endmacro %}
+
+{# calm placeholder of a block that is still loading; the shimmer stops under prefers-reduced-motion #}
+{% macro skeleton(lines=3) %}
+<div class="skeleton" aria-hidden="true">{% for _ in range(lines) %}<span class="skeleton-line"></span>{% endfor %}</div>
 {% endmacro %}
 
 {% macro warnings_box(warnings) %}

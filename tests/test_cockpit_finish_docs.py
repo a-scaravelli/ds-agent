@@ -7,7 +7,7 @@ from pathlib import Path
 from cockpit_helpers import cockpit_client, cockpit_db, loopback_only  # noqa: F401  (fixtures)
 
 ROOT = Path(__file__).resolve().parent.parent
-PLAN_CASES = 50
+PLAN_CASES = 40
 
 
 def normal(rule: str) -> str:

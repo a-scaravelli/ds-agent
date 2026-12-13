@@ -122,9 +122,12 @@ def test_no_new_dependency_no_new_vendored_file_and_no_secret_or_code_in_the_ans
     names = sorted(d.split("==")[0] for d in pyproject["project"]["dependencies"])
     assert names == ["catboost", "flask", "kaggle", "lightgbm", "numpy", "pandas", "scikit-learn", "six", "xgboost"]
     static = WEB / "static"
-    assert sorted(p.name for p in (static / "vendor").iterdir()) == ["htmx.min.js", "marked.min.js", "uplot.iife.min.js", "uplot.min.css"]
+    # ticket 32: the two sub-folders hold the self-hosted fonts and the icons (checked by test_cockpit_polish_style.py)
+    vendored = [p for p in (static / "vendor").iterdir() if p.is_file()]
+    assert sorted(p.name for p in vendored) == ["htmx.min.js", "marked.min.js", "uplot.iife.min.js", "uplot.min.css"]
+    assert sorted(p.name for p in (static / "vendor").iterdir() if p.is_dir()) == ["fonts", "icons"]
     record = (static / "VENDORED.md").read_text(encoding="utf-8")
-    for p in (static / "vendor").iterdir():
+    for p in vendored:
         assert hashlib.sha256(p.read_bytes()).hexdigest() in record, p.name
     client = client_of(proba_world)
     attempt, run = attempts_of(proba_world)[-1], cycle_of(proba_world)

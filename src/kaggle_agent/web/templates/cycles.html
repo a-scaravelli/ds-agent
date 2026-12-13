@@ -1,13 +1,19 @@
 {% extends "base.html" %}
-{% from "macros.html" import badge, score, empty %}
+{% from "macros.html" import badge, score, empty, empty_state %}
 {% block title %}Runs{% endblock %}
 {% block body %}
 <h1>Runs</h1>
 <p class="subtitle">One row per cycle; a project may have several.</p>
 {% if not runs %}
-{{ empty("No project yet", "Open Setup to describe the competition, then start the run from Run control; its cycles appear here.") }}
-<p><a href="{{ url_for('setup') }}">Open Setup</a> &middot; <a href="{{ url_for('run_control') }}">Run control</a></p>
+<div class="empty empty-state" role="status"><strong>No project yet</strong><span class="empty-line">Describe the competition in Setup, then start the run; its cycles appear here.</span>
+<a class="button primary" href="{{ url_for('setup') }}">Open Setup</a></div>
+<p class="note">Or go to <a href="{{ url_for('run_control') }}">Run control</a>.</p>
 {% else %}
+<dl class="header-stats" aria-label="Runs in numbers">
+<div><dt>Runs</dt><dd class="num">{{ runs | length }}</dd></div>
+<div><dt>Rounds done</dt><dd class="num">{{ runs | sum(attribute='rounds_done') }} of {{ runs | sum(attribute='rounds_planned') }}</dd></div>
+<div><dt>With a chosen attempt</dt><dd class="num">{{ runs | selectattr('chosen') | list | length }}</dd></div>
+</dl>
 <div class="toolbar">
 <label>Search<input type="search" id="runs-q" data-filter-input data-filter-for="runs-table" data-filter="text" placeholder="id, project, plan"></label>
 <label>Status<select data-filter-for="runs-table" data-filter="status">
