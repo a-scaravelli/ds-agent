@@ -105,3 +105,72 @@ def px(value: str) -> float:
 
 def spacing_scale() -> dict:
     return {k: v for k, v in token_map(LIGHT_BLOCK).items() if k.startswith("--space-")}
+
+
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+
+def visible_html(html: str) -> str:
+    """The page without the elements that carry the ``hidden`` attribute or ``aria-hidden="true"`` (and their content)."""
+    from html.parser import HTMLParser
+
+    out: list = []
+
+    class Strip(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+            self.stack: list = []  # one flag per open element: is it hidden
+
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            hidden = "hidden" in a or a.get("aria-hidden") == "true"
+            if tag not in VOID:
+                self.stack.append(hidden)
+            if not any(self.stack) and not hidden:
+                out.append(self.get_starttag_text())
+
+        def handle_startendtag(self, tag, attrs):
+            if not any(self.stack):
+                out.append(self.get_starttag_text())
+
+        def handle_endtag(self, tag):
+            if tag in VOID:
+                return
+            was_hidden = any(self.stack)
+            if self.stack:
+                self.stack.pop()
+            if not was_hidden:
+                out.append(f"</{tag}>")
+
+        def handle_data(self, data):
+            if not any(self.stack):
+                out.append(data)
+
+        def handle_entityref(self, name):
+            if not any(self.stack):
+                out.append(f"&{name};")
+
+        def handle_charref(self, name):
+            if not any(self.stack):
+                out.append(f"&#{name};")
+
+    parser = Strip()
+    parser.feed(html)
+    return "".join(out)
+
+
+def chart_facts(html: str) -> list:
+    """What a reader gets from every chart of a page: kind, text alternative, caption and the cells of its table."""
+    out = []
+    for kind, body in re.findall(r'<figure class="[^"]*" data-chart="(\w+)">(.*?)</figure>', html, flags=re.S):
+        label = re.search(r'aria-label="([^"]*)"', body)
+        caption = re.search(r"<figcaption[^>]*>(.*?)</figcaption>", body, flags=re.S)
+        cells = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", c)).strip()
+                 for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", body, flags=re.S)]
+        out.append({"kind": kind, "label": label.group(1) if label else None,
+                    "caption": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", caption.group(1))).strip() if caption else None,
+                    "cells": cells})
+    return out
+
+
+CHART_PAGES = ("/overview", "/cycles/alpha-1/models", "/cycles/alpha-1/models/lightgbm", "/cycles/alpha-1/features")

@@ -1,0 +1,118 @@
+{
+ "/cycles/alpha-1/features": [
+  {
+   "caption": "Right of the line, attempts that used the group scored better; left of it, worse.",
+   "cells": [
+    "Feature group",
+    "Effect",
+    "In plain words",
+    "x3",
+    "+10.0 points",
+    "helps",
+    "x2",
+    "+9.0 points",
+    "helps"
+   ],
+   "kind": "effect",
+   "label": "Right of the line, attempts that used the group scored better; left of it, worse."
+  }
+ ],
+ "/cycles/alpha-1/models": [
+  {
+   "caption": "+24 points better than the baseline; baseline 60% (the line)",
+   "cells": [],
+   "kind": "compare",
+   "label": "+24 points better than the baseline, baseline 60%"
+  },
+  {
+   "caption": "+22 points better than the baseline; baseline 60% (the line)",
+   "cells": [],
+   "kind": "compare",
+   "label": "+22 points better than the baseline, baseline 60%"
+  },
+  {
+   "caption": "the same as the baseline; baseline 60% (the line)",
+   "cells": [],
+   "kind": "compare",
+   "label": "the same as the baseline, baseline 60%"
+  },
+  {
+   "caption": "+10 points better than the baseline; baseline 60% (the line)",
+   "cells": [],
+   "kind": "compare",
+   "label": "+10 points better than the baseline, baseline 60%"
+  }
+ ],
+ "/cycles/alpha-1/models/lightgbm": [
+  {
+   "caption": "Each column is one attempt of LightGBM; the line across is the simple baseline.",
+   "cells": [
+    "Attempt",
+    "Score",
+    "a1",
+    "80%",
+    "a3",
+    "82% (best)"
+   ],
+   "kind": "columns",
+   "label": "Each column is one attempt of LightGBM; the line across is the simple baseline."
+  }
+ ],
+ "/overview": [
+  {
+   "caption": "Each dot is one attempt. The thick line is the best score so far; the dashed line is the simple baseline. higher is better.",
+   "cells": [
+    "#",
+    "Attempt",
+    "Score",
+    "1",
+    "a-base",
+    "60% (new best)",
+    "2",
+    "a1",
+    "80% (new best)",
+    "3",
+    "a2",
+    "84% (new best)",
+    "4",
+    "a3",
+    "82%",
+    "5",
+    "a4",
+    "failed",
+    "6",
+    "a5",
+    "70%"
+   ],
+   "kind": "line",
+   "label": "Each dot is one attempt. The thick line is the best score so far; the dashed line is the simple baseline. higher is better."
+  },
+  {
+   "caption": "Rows are model families, columns are rounds, and each cell is the best score of that family in that round. Click a cell to open that model.",
+   "cells": [
+    "Model family",
+    "Setup",
+    "Round 1",
+    "Round 2",
+    "LightGBM",
+    "-",
+    "80%",
+    "82%",
+    "Linear model",
+    "60%",
+    "-",
+    "-",
+    "XGBoost",
+    "-",
+    "&#9733; 84%",
+    "-",
+    "Not described",
+    "-",
+    "-",
+    "70%"
+   ],
+   "kind": "matrix",
+   "label": "no attempt"
+  }
+ ]
+}

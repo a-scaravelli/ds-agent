@@ -259,8 +259,9 @@ tr[hidden] { display: none; }
 .badge.status-running { color: var(--st-running-fg); }
 .badge.status-suspended { color: var(--st-suspended-fg); }
 .badge.status-unknown, .badge.status-inconclusive, .badge.status-open { color: var(--st-unknown-fg); }
-/* the only filled, tinted pill: the thing that waits for you */
-.badge.status-waiting { background: var(--st-waiting-bg); color: var(--st-waiting-fg); padding: 0 var(--space-12); border-radius: var(--radius-pill); font-weight: var(--fw-medium); }
+.badge.status-waiting { color: var(--st-waiting-fg); }
+/* the only filled, tinted pill: the project chip of the status bar and of a project card (the thing that waits for you) */
+.status-bar .badge.status-waiting, .project-card .badge.status-waiting { background: var(--st-waiting-bg); padding: 0 var(--space-12); border-radius: var(--radius-pill); font-weight: var(--fw-medium); }
 .chosen-mark { color: var(--accent-deep); font-weight: var(--fw-medium); }
 
 /* -- forms and filters ---------------------------------------------------------------------- */

@@ -1316,3 +1316,14 @@ metric_name: string
 run_id: string
 ```
 
+
+## Visual style (ticket 32)
+
+Ticket 32 restyles the pages and changes **no route, no endpoint, no JSON field and no status code**: every URL, query
+string, `data-*` attribute, id and form name of the pages is kept (the markup only grew, see
+`tests/fixtures/web_markup_contract.json`). New static files are served by the existing `/static/` route:
+`/static/vendor/fonts/*.woff2` (Inter and Newsreader, `font/woff2`), `/static/vendor/icons/*.svg` and
+`/static/vendor/icons/LICENSE.txt`. The icons themselves are put inline in the page by the `icon_svg` template global
+(`web/icons.py`). One geometry detail of the Models page changed: the data of `charts.compare_bar` keeps its meaning,
+but its drawing width is now 224 units (one unit is one pixel) instead of 100, so a flat bar is not stretched.
+The Content-Security-Policy is unchanged (`font-src 'self'`).
