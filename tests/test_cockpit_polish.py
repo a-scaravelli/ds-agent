@@ -62,8 +62,9 @@ def test_best_seen_and_the_chosen_model_are_shown_apart_with_the_rule_and_the_nu
     assert run["best_seen"]["mean"] == 0.75 and run["chosen"]["mean"] == 0.72  # best seen is above the chosen one
     for url in ("/runs", f"/cycles/{RUN_A}"):
         html = page(client, url)
-        assert "Best seen" in html and "Chosen by the program (strict bar)" in html, url
-        assert "Best score" not in html
+        # the jargon 'Chosen by the program (strict bar)' was removed on purpose (ticket 34, plain words)
+        assert ("Best seen" if url != "/runs" else "Best result") in html and "strict bar" not in html, url
+        assert "Chosen by the program" not in html and "Best score" not in html
         assert "threshold_k" in html and "baseline noise" in html
     detail = page(client, f"/cycles/{RUN_A}")
     note = detail[detail.index('id="improvement-rule"'):].split("</p>", 1)[0]

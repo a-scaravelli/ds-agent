@@ -62,7 +62,7 @@ def test_the_removed_jargon_is_absent_from_the_main_views(tmp_path):
     assert "sealed" not in root_text.lower()
     # the codes are still on the Details pages
     details = html(pages["finished"], "/cycles/t-1/attempts")
-    assert "t-1-R1-c1" in details and "t-1-R1-c1" in html(pages["finished"], "/cycles/t-1/rounds")
+    assert "t-1-R1-c1" in details and "t-1-R1-c1" in html(pages["finished"], "/cycles/t-1/rounds/t-1-R1")
     assert plain.STATE_TEXT["ITERATING"] != "Trying ideas, round by round"
 
 
