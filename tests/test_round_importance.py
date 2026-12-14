@@ -104,8 +104,8 @@ def test_the_job_start_total_follows_the_cut_of_partitions(tmp_path):
     run_all(world, [])
     (data,) = files(world).values()
     config = load_config(str(world.config))
-    importance.compute_importance(config, data["attempt"], "jobcut1", world.sandbox, max_partitions=1)
-    lines = (world.project / "cockpit" / "jobs" / "jobcut1.progress.jsonl").read_text(encoding="utf-8").splitlines()
+    importance.compute_importance(config, data["attempt"], "abcdef012345", world.sandbox, max_partitions=1)
+    lines = (world.project / "cockpit" / "jobs" / "abcdef012345.progress.jsonl").read_text(encoding="utf-8").splitlines()
     start = json.loads(lines[0])
     assert start["total"] == 1 * len(data["features"]) and importance.REPEATS == 3
 
