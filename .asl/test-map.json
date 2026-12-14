@@ -308,8 +308,8 @@
     "name": "test_a_client_without_the_method_raises_not_supported"
    },
    {
-    "file": "tests/test_kaggle_search.py",
-    "name": "test_the_new_search_adds_lines_only"
+    "file": "tests/test_cockpit_finish_guards.py",
+    "name": "test_kaggle_is_additive_only_and_orchestrator_changes_only_the_declared_files"
    }
   ],
   "35": [

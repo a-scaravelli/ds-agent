@@ -90,12 +90,3 @@ def test_a_client_without_the_method_raises_not_supported():
     assert "search_competitions" not in Minimal.__abstractmethods__
     with pytest.raises(KaggleError, match="not supported"):
         KaggleClient.search_competitions(object(), "titanic")
-
-
-def test_the_new_search_adds_lines_only():
-    import subprocess
-    from pathlib import Path
-    root = Path(__file__).resolve().parent.parent
-    text = subprocess.run(["git", "diff", "--numstat", "6d07230", "--", "src/kaggle_agent/kaggle"], cwd=root,
-                          capture_output=True, text=True, check=True).stdout
-    assert text.strip() and all(line.split("\t")[1] == "0" for line in text.splitlines())
