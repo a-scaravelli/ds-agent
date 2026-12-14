@@ -22,6 +22,8 @@ from kaggle_agent.orchestrator import codes
 from kaggle_agent.web.codes_text import CODE_TEXT, describe_code
 from kaggle_agent.web.controller import RunController
 
+WEB_TEMPLATES = Path(__file__).resolve().parent.parent / "src" / "kaggle_agent" / "web" / "templates"
+
 
 def blocking(project, name="block"):
     """Make every fake Claude call wait while the returned file exists."""
@@ -149,8 +151,11 @@ def test_every_state_is_shown_in_plain_words_and_every_exit_code_has_text(live_f
             encoding="utf-8")
         shown = project.run_state()
         assert shown["state"] == expected and shown["text"].startswith(describe_code(code)[1][:20]), (code, shown)
-    page = project.get("/run")[1]
-    assert "Start" in page and "Resume" in page and "Pause" in page and "Stop" in page
+    # ticket 34: /run redirects to the Run page, which shows only the buttons that make sense now (finished: none);
+    # the old control page keeps all four on disk
+    assert project.get("/run")[0] == 302 and project.get("/")[0] == 200
+    old = (WEB_TEMPLATES / "_run_control_body.html").read_text(encoding="utf-8")
+    assert "Start" in old and "Resume" in old and "Pause" in old and "Stop" in old
 
 
 # 23

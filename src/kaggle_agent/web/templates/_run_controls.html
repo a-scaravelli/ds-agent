@@ -1,0 +1,43 @@
+{# the buttons that make sense now (ticket 34): never started Start; running Pause and Stop; paused, suspended, stopped or
+   failed Resume; waiting the decision below. The ids and data-post values are the ones of the old run control page. #}
+{% set c = rd.controls %}
+<section class="run-controls" aria-labelledby="runctl-h">
+<h3 id="runctl-h" class="visually-hidden">Run control</h3>
+<p class="state-row visually-hidden"><span id="state-badge" class="badge status-{{ state.state }}" data-state="{{ state.state }}">{{ state.label }}</span> <span id="state-text" class="muted">{{ state.text }}</span></p>
+<h4 id="state-h" class="visually-hidden">State</h4>
+<h4 id="buttons-h" class="visually-hidden">Actions</h4>
+{% if c.start %}
+<p class="start-explain" id="start-explain">This project has not run yet. Press Start: the agent reads the data, writes a plan and waits for your approval before it tries any model. You can pause or stop the run at any time.</p>
+{% endif %}
+<div class="toolbar run-buttons" id="run-buttons" data-started="{{ 'yes' if started else 'no' }}">
+{% if c.start %}<button type="button" class="primary big" data-post="{{ url_for('writes.run_start') }}" data-after="reload">Start</button>{% endif %}
+{% if c.resume %}<button type="button" class="primary" data-post="{{ url_for('writes.run_resume') }}" data-after="reload">Resume</button>{% endif %}
+{% if c.pause %}<button type="button" data-post="{{ url_for('writes.run_pause') }}" data-after="reload">Pause</button>{% endif %}
+{% if c.stop %}<button type="button" class="danger" data-dialog="stop-dialog">Stop...</button>{% endif %}
+</div>
+<p id="run-message" class="note" role="status"></p>
+{% if not state.get('responsive', True) %}<p class="warnings">The run does not answer (its heartbeat is old). Nothing was killed.</p>{% endif %}
+{% if c.pause %}<p class="note">Pause finishes the current step, then waits at a safe point. Stop ends the run now; you can resume it afterwards.</p>{% endif %}
+{% if c.stop %}
+<dialog id="stop-dialog" aria-labelledby="stop-h">
+<form method="dialog">
+<h2 id="stop-h">Stop the run?</h2>
+<p>The run is stopped now and can be resumed. Say why (it goes in the audit log).</p>
+<label>Reason<textarea id="stop-reason" rows="3" required></textarea></label>
+<label><input type="checkbox" id="stop-confirm"> Yes, stop the run</label>
+<div class="toolbar"><button value="cancel">Cancel</button>
+<button type="button" class="danger" id="stop-go" data-post="{{ url_for('writes.run_stop') }}" data-reason="stop-reason" data-confirm="stop-confirm" data-after="reload">Stop</button></div>
+</form>
+</dialog>
+{% endif %}
+<details class="run-more">
+<summary>Run options and what the run did lately</summary>
+<label><input type="checkbox" id="auto-resume" data-post="{{ url_for('writes.settings') }}"{% if auto_resume %} checked{% endif %}> Approve also starts the run: when I approve a plan, give guidance or accept the review, the run starts or continues in the same click</label>
+<h3 id="history-h">What the run did lately</h3>
+{% if history %}
+<div class="table-wrap"><table><thead><tr><th>When (UTC)</th><th>Who</th><th>What</th><th>Why</th></tr></thead><tbody>
+{% for h in history %}<tr><td>{{ h.at }}</td><td>{{ h.who }}</td><td>{{ h.what | audit_text }}</td><td class="wrap">{{ h.why or '-' }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="muted">Nothing yet.</p>{% endif %}
+</details>
+</section>

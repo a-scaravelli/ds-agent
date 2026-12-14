@@ -27,6 +27,7 @@ from .models import (
     SubmissionSpec,
 )
 from .submission import DailyLimitGuard
+from .models import CompetitionHit
 
 # one entry per poll of get_submission: None = pending, a float = complete with
 # that public score, "error" = scoring failed; the last entry repeats
@@ -47,6 +48,7 @@ class FakeCompetition:
     data_description: str = ""
     extra_pages: dict[str, str] = field(default_factory=dict)
     score_script: Sequence[ScoreStep] = (None, 0.5)
+    title: str = ""  # the name people know (default: the slug)
 
 
 @dataclass
@@ -99,6 +101,18 @@ class FakeKaggleClient(KaggleClient):
             (target / name).write_bytes(data)
             files.append(DownloadedFile(name, len(data), hashlib.sha256(data).hexdigest()))
         return DownloadResult(str(target), tuple(files))
+
+    def search_competitions(self, query: str, limit: int = 5) -> tuple[CompetitionHit, ...]:
+        """Deterministic: every competition whose title or slug contains the query (letters and digits only)."""
+        self.calls.append(("search_competitions", query))
+
+        def norm(text: str) -> str:
+            return "".join(c for c in str(text).lower() if c.isalnum())
+
+        needle = norm(query)
+        found = [CompetitionHit(slug, comp.title or slug) for slug, comp in sorted(self.competitions.items())
+                 if needle and (needle in norm(slug) or needle in norm(comp.title or slug))]
+        return tuple(found[:limit])
 
     def get_competition_info(self, competition: str) -> CompetitionInfo:
         self.calls.append(("get_competition_info", competition))

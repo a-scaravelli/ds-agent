@@ -2,7 +2,7 @@
 <section class="panel holdout-panel" aria-labelledby="holdout-h" data-state="{{ holdout.state }}">
 <h2 id="holdout-h">Holdout</h2>
 {% if holdout.state != 'unsealed' %}
-<p><span class="badge status-waiting">sealed</span> {{ holdout.text }}</p>
+<p><span class="badge status-waiting">kept apart</span> {{ holdout.text }}</p>
 {% else %}
 <dl class="facts">
 <dt>Status</dt><dd>{{ holdout.status }}</dd>

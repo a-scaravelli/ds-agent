@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% from "macros.html" import empty, empty_state %}
 {% from "charts.html" import line_chart, heat_matrix %}
-{% block title %}Overview{% endblock %}
+{% block title %}Results{% endblock %}
 {% block body %}
-<h1>Overview</h1>
+<h1>Results</h1>
 {% if not ov %}
-<div class="empty empty-state" role="status"><strong>Nothing has run yet</strong><span class="empty-line">Set the project up and start the first run; the results appear here.</span>
-<a class="button primary" href="{{ url_for('settings_page') }}">Open Settings</a></div>
+<div class="empty empty-state" role="status"><strong>The results appear when the run has finished</strong><span class="empty-line">Until then, follow the run on the Run page.</span>
+<a class="button primary" href="{{ url_for('project_root') }}">Back to Run</a></div>
+<p class="note">Project setup: <a href="{{ url_for('settings_page') }}">Settings</a>.</p>
 {% else %}
 {% set k = ov.kpis %}
 <p class="subtitle">Run <b>{{ run.id }}</b>, how it went. Score: <b>{{ k.metric_name if k.metric else 'not known yet' }}</b>{% if k.metric_help %} <span class="help"><button type="button" class="help-btn" aria-label="What is this?" data-help="help-metric">?</button></span>{% endif %}, {{ k.direction_text }}.</p>
@@ -31,4 +32,5 @@
 </section>
 <p class="note">More: <a href="{{ url_for('models_page', cycle_id=run.id) }}">all models</a> &middot; <a href="{{ url_for('features_page', cycle_id=run.id) }}">what the features added</a> &middot; <a href="{{ url_for('cycle', cycle_id=run.id) }}">run summary</a></p>
 {% endif %}
+{% include "_details_links.html" %}
 {% endblock %}

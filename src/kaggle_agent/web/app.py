@@ -74,6 +74,9 @@ def create_app(source, project_dir=None, journal_mode=None, controller=None, sse
     app.jinja_env.filters["short"] = _short
     app.jinja_env.filters["metric_name"] = glossary.metric_name
     app.jinja_env.filters["score_text"] = glossary.score_text
+    app.jinja_env.filters["percent"] = glossary.percent_text
+    app.jinja_env.filters["points"] = glossary.points_text
+    app.jinja_env.filters["duration"] = glossary.duration_text
     app.jinja_env.filters["family_name"] = glossary.family_name
     app.jinja_env.filters["plain_state"] = plain.plain_state
     app.jinja_env.filters["audit_text"] = plain.audit_text
@@ -125,11 +128,15 @@ def create_app(source, project_dir=None, journal_mode=None, controller=None, sse
                      "learnings": url_for("learnings_page"), "environment": url_for("environment_page"),
                      "audit": url_for("audit_page")}
         ep = request.endpoint or ""
+        facts = status_api.context()
+        status = facts["project_status"]
+        run_id = status["cycle"] if status else None
         return {"project_name": folder.name if folder else None, "nav": links, "in_project": True,
-                "tabs": navigation.TABS, "run_tabs": navigation.RUN_TABS, "run_more": navigation.RUN_MORE,
-                "current_tab": navigation.TAB_OF.get(ep), "run_subtab": navigation.RUN_TAB_OF.get(ep),
-                "show_run_tabs": ep in navigation.RUN_PAGES, "side_current": "projects",
-                **status_api.context()}
+                "tabs": navigation.tabs_for(status["key"] if status else None), "run_tabs": navigation.RUN_TABS,
+                "run_more": navigation.RUN_MORE, "current_tab": navigation.current_tab(ep), "run_subtab": None,
+                "show_run_tabs": False,  # ticket 34: no second row of tabs; the pages hang under 'Details'
+                "details_run_id": run_id, "is_detail_page": ep in navigation.DETAIL_ENDPOINTS,
+                "detail_links": navigation.detail_links(url_for, run_id), "side_current": "projects", **facts}
 
     app.register_blueprint(api.blueprint)
     app.register_blueprint(writes.blueprint)

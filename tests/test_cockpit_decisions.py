@@ -160,7 +160,7 @@ def test_review_accept_needs_the_confirmation_and_stops_the_cycle(live):
     state = live.wait_exit(0)
     assert state["state"] == "finished"
     assert registry_summary(live.registry_path())["state"] == "STOPPED"
-    assert "finished" in live.get("/run")[1]
+    assert "finished" in live.get("/")[1].lower()  # ticket 34: the Run page
 
 
 # 30

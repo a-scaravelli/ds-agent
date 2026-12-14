@@ -29,6 +29,17 @@ FAMILIES = {
     "naive_bayes": ("Naive Bayes", "A fast model that multiplies simple per-feature probabilities."),
     "scikit-learn": ("scikit-learn model", "A model from the scikit-learn library."),
 }
+# the same model written in different ways (ticket 34): library class names and long descriptions meet in one key.
+# The needles are matched on the lower-case name WITHOUT anything but letters and digits; the first hit wins, and the
+# library names come before the generic scikit-learn ones, so 'XGBClassifier gradient boosted trees' is XGBoost.
+FAMILY_ALIASES = (
+    ("xgb", "xgboost"), ("lgbm", "lightgbm"), ("lightgbm", "lightgbm"), ("catboost", "catboost"),
+    ("randomforest", "tree_ensemble"), ("extratrees", "tree_ensemble"), ("gradientboost", "tree_ensemble"),
+    ("logisticregression", "linear"), ("linearregression", "linear"), ("ridge", "linear"), ("lasso", "linear"),
+    ("elasticnet", "linear"), ("kneighbors", "nearest_neighbors"), ("nearestneighbo", "nearest_neighbors"),
+    ("svc", "svm"), ("svr", "svm"), ("supportvector", "svm"), ("gaussiannb", "naive_bayes"),
+    ("naivebayes", "naive_bayes"),
+)
 NOT_DESCRIBED = "Not described"
 NOT_DESCRIBED_LONG = "Not described for this run"
 
@@ -82,10 +93,18 @@ def result_text(value, metric=None) -> str:
     return f"{metric_name(metric)} {score_text(value, metric)}" if metric else score_text(value, metric)
 
 
+def _alnum(name) -> str:
+    return "".join(c for c in str(name or "").lower() if c.isalnum())
+
+
 def _family_key(name) -> str | None:
     text = str(name or "").strip().lower().replace(" ", "_")
     if text in FAMILIES:
         return text
+    flat = _alnum(name)
+    for needle, key in FAMILY_ALIASES:
+        if needle in flat:
+            return key
     for key in FAMILIES:
         if key != "scikit-learn" and key in text:
             return key
@@ -105,9 +124,12 @@ def family_help(name) -> str | None:
 
 
 def family_slug(name) -> str:
-    """The URL piece of a family; the undescribed group is ``not-described``."""
+    """The URL piece of a family; the undescribed group is ``not-described``. The same family has ONE slug."""
     if name is None or str(name).strip() == "":
         return "not-described"
+    known = _family_key(name)
+    if known and known != "scikit-learn":
+        return known
     import re
     return re.sub(r"[^a-z0-9]+", "-", str(name).lower()).strip("-") or "family"
 
@@ -117,3 +139,45 @@ def family_key(name) -> str:
     if name is None or str(name).strip() == "":
         return ""
     return _family_key(name) or family_slug(name)
+
+
+# -- percentages with a short label (ticket 34) --------------------------------------------------------------
+
+
+def percent_text(value, metric=None) -> str:
+    """'83.6%' for 0.836 and '84%' for 0.84; '-' for no value. A metric that is not a share (rmse, log loss) is a plain
+    number with its name ('RMSE 0.4231'), never a percentage."""
+    if value is None or isinstance(value, bool) or not isinstance(value, (int, float)) or value != value:
+        return "-"
+    entry = METRICS.get(str(metric)) if metric else None
+    if entry and entry[2] != "percent":
+        return f"{entry[0]} {value:.4g}"
+    return f"{value * 100:.1f}".rstrip("0").rstrip(".") + "%"
+
+
+def points_text(diff, metric=None) -> str:
+    """'+2.1 points' for a difference of 0.021 (a share metric); a plain signed number for the others."""
+    if diff is None or isinstance(diff, bool) or not isinstance(diff, (int, float)) or diff != diff:
+        return "-"
+    entry = METRICS.get(str(metric)) if metric else None
+    if entry and entry[2] != "percent":
+        return f"{diff:+.4g}"
+    points = round(diff * 100, 1)
+    if points == 0:
+        return "no difference"
+    text = f"{abs(points):.1f}".rstrip("0").rstrip(".")
+    return f"{'+' if points > 0 else '-'}{text} {'point' if text == '1' else 'points'}"
+
+
+def duration_text(seconds) -> str:
+    """'less than a minute', '1 minute', '3 minutes', '2 hours', '3 days': how long something took or waited."""
+    if seconds is None or isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or seconds != seconds:
+        return "-"
+    seconds = max(0.0, float(seconds))
+    if seconds < 60:
+        return "less than a minute"
+    for limit, size, unit in ((3600, 60, "minute"), (86400, 3600, "hour"), (float("inf"), 86400, "day")):
+        if seconds < limit:
+            n = int(seconds // size)
+            return f"{n} {unit}{'' if n == 1 else 's'}"
+    return "-"

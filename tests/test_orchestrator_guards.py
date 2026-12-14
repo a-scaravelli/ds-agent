@@ -24,7 +24,8 @@ PINNED = {
     # (writer/prompt.py, bundle/contract.py docstring); evaluation, loop and registry are byte-identical
     "writer": "eeea51357936f8305e667a141385b6c13ab4467b2e94b80fa5d19329444746b2",
     "llm": "acbe904742217e7fc6062554462a0f9fb1b43a2a33a92d1a7adf9b741c25464a",
-    "kaggle": "844b183fa141703d045b676cf886a7449655fad56ad375d72a1c4758dd8e594a",
+    # ticket 34: updated DELIBERATELY, additions only (search_competitions, CompetitionHit, FakeCompetition.title); no line removed
+    "kaggle": "382fb5177e135f459859114fbf2ffb8cf2d3feabea288aef6a4366bbb92a1044",
     "bundle": "4508e9950482f2176cf8ef029a3956799a4677e0b1472e0d2b69da1dcc36d9b6",
     "registry": "04350ec5249dcffe22929c187ec50b13beb028406cd58a15dbeb15992890ef23",
 }

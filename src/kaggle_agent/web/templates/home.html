@@ -16,11 +16,12 @@
 <article class="card new-card" id="new-project">
 <h2>New project</h2>
 {% if can_create %}
-<p class="muted">Start a new competition: give it a name, then set it up in its Settings.</p>
-<form id="new-project-form" class="stack" data-url="{{ url_for('create_project') }}">
-<label>Name<input name="name" required maxlength="64" autocomplete="off"></label>
-<button type="submit" class="primary">{{ icon_svg('plus', 16) }}Create project</button>
+<p class="muted">Start a new competition: write its name (for example Titanic - Machine Learning from Disaster) or paste its Kaggle link. The cockpit finds it and you confirm.</p>
+<form id="new-project-form" class="stack" data-url="{{ url_for('create_project') }}" data-lookup-url="{{ url_for('lookup_competition') }}">
+<label>Competition name or Kaggle link<input name="name" required maxlength="200" autocomplete="off"></label>
+<button type="submit" class="primary">{{ icon_svg('plus', 16) }}Find the competition</button>
 <p id="new-project-message" class="note" role="status"></p>
+<div id="lookup-result" class="lookup-result" aria-live="polite"></div>
 </form>
 {% else %}
 <p class="muted">This cockpit shows one project folder. To manage several, start it with <code>--projects-root</code> on a folder that holds your projects.</p>

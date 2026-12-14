@@ -96,3 +96,11 @@ class DailyLimit:
 STATUS_PENDING = "pending"
 STATUS_COMPLETE = "complete"
 STATUS_ERROR = "error"
+
+
+@dataclass(frozen=True)
+class CompetitionHit:
+    """One competition found by a search: its slug (the id used everywhere) and its title."""
+
+    slug: str
+    title: str

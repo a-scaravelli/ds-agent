@@ -23,6 +23,11 @@ SRC = ROOT / "src" / "kaggle_agent"
 WEB = SRC / "web"
 FROZEN = ("evaluation", "loop", "registry", "pipeline", "llm", "kaggle", "sandbox", "bundle", "writer", "analytics")
 # ticket 30 pins the two packages the older guard did not list: they are byte-identical to origin/main
+# ticket 34: the folders the ticket allows to change, and ONLY these files (one shared set for the three diff guards:
+# this file's case 50, test_cockpit_v2_guards case 45 and test_cockpit_polish_style case 35)
+EMPTY_DIFF_PACKAGES = tuple(n for n in FROZEN if n != "kaggle")
+KAGGLE_DECLARED_FILES = {"interface.py", "models.py", "real.py", "fake.py"}  # additive only: search_competitions
+ORCHESTRATOR_DECLARED_FILES = {"round_importance.py", "build.py", "importance.py", "find_competition.py", "__main__.py"}
 PINNED_TOO = {"sandbox": "497755bec46127ccbe0fdfd204fb4032213fb318d0b79ad1542ac8f3d69fcda1",
               "analytics": "10872be60fcbc9007d799fdcf4f588ad29644019d0094552e262542c43560c80"}
 SCHEMA = {
@@ -63,12 +68,34 @@ def test_the_frozen_packages_are_byte_identical_and_the_registry_schema_is_uncha
     git = ROOT / ".git"
     if git.exists():  # in a checkout: the same statement, from the repository itself
         try:
-            out = subprocess.run(["git", "diff", "--stat", "origin/main", "--", *[f"src/kaggle_agent/{n}" for n in FROZEN]],
+            out = subprocess.run(["git", "diff", "--stat", "origin/main", "--", *[f"src/kaggle_agent/{n}" for n in EMPTY_DIFF_PACKAGES]],
                                  cwd=ROOT, capture_output=True, text=True, timeout=60)
         except (OSError, subprocess.SubprocessError):
             return
         if out.returncode == 0:
             assert out.stdout.strip() == ""
+
+
+def test_kaggle_is_additive_only_and_orchestrator_changes_only_the_declared_files():
+    """Ticket 34, against origin/main: kaggle has no removed line and only its four declared files; orchestrator only its
+    five; pyproject.toml is untouched."""
+    try:
+        names = subprocess.run(["git", "diff", "--name-only", "origin/main", "--", "src/kaggle_agent/kaggle"],
+                               cwd=ROOT, capture_output=True, text=True, timeout=60)
+        numstat = subprocess.run(["git", "diff", "--numstat", "origin/main", "--", "src/kaggle_agent/kaggle"],
+                                 cwd=ROOT, capture_output=True, text=True, timeout=60)
+        orchestrator = subprocess.run(["git", "diff", "--name-only", "origin/main", "--", "src/kaggle_agent/orchestrator"],
+                                      cwd=ROOT, capture_output=True, text=True, timeout=60)
+        pyproject = subprocess.run(["git", "diff", "--stat", "origin/main", "--", "pyproject.toml"],
+                                   cwd=ROOT, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        pytest.skip("git is not available")
+    if names.returncode != 0:
+        pytest.skip("no origin/main")
+    assert {Path(n).name for n in names.stdout.split()} <= KAGGLE_DECLARED_FILES
+    assert all(line.split("\t")[1] == "0" for line in numstat.stdout.splitlines()), numstat.stdout  # no deleted line
+    assert {Path(n).name for n in orchestrator.stdout.split()} <= ORCHESTRATOR_DECLARED_FILES
+    assert pyproject.stdout.strip() == ""
 
 
 # 51
@@ -172,8 +199,12 @@ def test_the_controller_keeps_a_closed_list_and_unknown_commands_never_spawn(tmp
     fw = FinishWorld(tmp_path)
     assert controller_module.JOB_COMMANDS == ("validate-config", "profile", "preview", "importance", "reproduce",
                                               "predict", "finalize", "rerun", "submit-preview", "submit-confirm")
+    # ticket 34: the lookup is not a job (it needs no project); it has its own closed tuple
+    assert controller_module.LOOKUP_COMMANDS == ("find-competition",)
     spawned = []
     fw.controller._spawn = lambda *a, **k: spawned.append(a)
+    with pytest.raises(ValueError):
+        fw.controller.start_job("find-competition")
     for command in ("shell", "rm", "submit", "fork --x", "../x"):
         with pytest.raises(ValueError):
             fw.controller.start_job(command)

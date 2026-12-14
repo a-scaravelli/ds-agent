@@ -178,3 +178,59 @@ def heat_legend(lo, hi, direction: str = "max", fmt=str) -> list[dict]:
             a, b = hi - (hi - lo) * step / HEAT_STEPS, hi - (hi - lo) * (step - 1) / HEAT_STEPS
         out.append({"step": step, "from": fmt(a), "to": fmt(b)})
     return out
+
+
+MAX_SERIES = 6
+
+
+def multi_line_chart(series: list[dict], baseline=None, fmt=str, width: int = 640, height: int = 260) -> dict:
+    """The best score after each round, one line per run (ticket 34), with a dashed baseline.
+
+    ``series``: ``{name, points: [{round, score}]}``; ``round`` counts from 1. At most ``MAX_SERIES`` runs are drawn (the
+    most recent ones). The geometry has no colour: a CSS class ``series-<n>`` reads a token, and the name of each run
+    is written in the legend, so colour is never the only way to tell the lines apart.
+    """
+    left, right, top, bottom = 56, 16, 14, 40
+    plot_w, plot_h = width - left - right, height - top - bottom
+    series = [s for s in series if s.get("points")][-MAX_SERIES:]
+    scores = [p["score"] for s in series for p in s["points"]]
+    out = {"width": width, "height": height, "left": left, "right": width - right, "top": top,
+           "bottom": height - bottom, "empty": not scores, "series": [], "ticks": [], "xlabels": [],
+           "baseline_y": None, "baseline_label": None}
+    if not scores:
+        return out
+    lo, hi = _range(scores + ([baseline] if baseline is not None else []))
+    rounds = max(p["round"] for s in series for p in s["points"])
+
+    def y(v):
+        return _r(top + (hi - v) / (hi - lo) * plot_h)
+
+    def x(r):
+        return _r(left + (r - 0.5) * plot_w / rounds)
+
+    for n, s in enumerate(series, start=1):
+        pts = [{"x": x(p["round"]), "y": y(p["score"]), "round": p["round"], "text": fmt(p["score"]),
+                "label": f"{s['name']}, round {p['round']}: {fmt(p['score'])}"} for p in s["points"]]
+        path = ("M" + " L".join(f"{p['x']} {p['y']}" for p in pts)) if len(pts) > 1 else ""
+        out["series"].append({"name": s["name"], "index": n, "points": pts, "path": path,
+                              "last": pts[-1]["text"]})
+    out["xlabels"] = [{"x": x(r), "text": f"Round {r}" if rounds <= 8 else str(r)} for r in range(1, rounds + 1)
+                      if rounds <= 12 or r % max(1, rounds // 10) == 0]
+    out["ticks"] = [{"y": y(v), "text": fmt(v)} for v in ticks(lo, hi)]
+    if baseline is not None:
+        out["baseline_y"], out["baseline_label"] = y(baseline), fmt(baseline)
+    return out
+
+
+def weight_bars(items: list[dict], fmt=str, width: int = 640, label_width: int = 190) -> dict:
+    """Flat horizontal bars from the left edge, largest first: ``items`` are ``{label, share}`` (share 0..1)."""
+    row, pad = 28, 6
+    area = width - label_width - 70
+    peak = max((i["share"] for i in items), default=0) or 1.0
+    rows = []
+    for n, item in enumerate(sorted(items, key=lambda i: (-i["share"], i["label"]))):
+        w = item["share"] / peak * area
+        rows.append({"label": item["label"], "share": item["share"], "text": fmt(item["share"]), "y": n * row + pad,
+                     "width": _r(max(w, 1.0) if item["share"] > 0 else 0.0), "text_x": _r(label_width + w + 6)})
+    return {"width": width, "height": len(items) * row + 2 * pad, "label_x": label_width - 8, "bar_x": label_width,
+            "row": row, "bar_height": row - 10, "rows": rows}

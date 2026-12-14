@@ -349,7 +349,9 @@ def test_shadows_only_on_light_cards_never_on_dark_or_solid_accent_surfaces():
 
 # 15
 def test_hairlines_only_for_list_rows_and_splits_never_around_a_card():
-    allowed = {"th, td", ".timeline li", ".plain-timeline li", ".side-nav", ".status-bar", "th, td"}
+    # ticket 34: the idea lines of the Run page and the feature lines are list rows too
+    allowed = {"th, td", ".timeline li", ".plain-timeline li", ".side-nav", ".status-bar", "th, td", ".idea",
+               ".features-used li"}
     bordered = []
     for selector, body in APP_RULES:
         for prop, value in declarations(body):
@@ -440,24 +442,20 @@ def test_status_is_a_six_px_dot_and_a_neutral_label_and_only_waiting_is_a_filled
 
 # 19
 def test_counts_are_shown_only_on_the_decisions_tab(tmp_path):
+    # ticket 34: the Decisions tab is gone; no tab carries a count, the one loud banner says what waits
     folder, r = project_pages(tmp_path)
     html = r.text("/p/proj/overview")
     tabs = re.search(r'<nav class="tabs" aria-label="Project">.*?</nav>', html, re.S).group(0)
-    assert tabs.count("tab-badge") == 1
-    badge = re.search(r'<span class="tab-badge[^"]*" id="decisions-badge" aria-label="(\d+) decision\(s\) waiting">(\d+)</span>', tabs)
-    assert badge and badge.group(1) == badge.group(2) == "1"
-    for label in ("Overview", "Live", "Runs", "Analytics", "Submission", "Settings"):
+    assert "tab-badge" not in tabs
+    for label in ("Run", "Settings"):
         link = re.search(rf'<a [^>]*>{label}[^<]*</a>', tabs)
         assert link and not re.search(r"\d", re.sub(r'href="[^"]*"|data-key="\w"', "", link.group(0))), label
     runs = r.text("/p/proj/cycles/alpha-1")
-    assert re.search(r'<nav class="tabs run-tabs"', runs)
-    run_tabs = re.search(r'<nav class="tabs run-tabs".*?</nav>', runs, re.S).group(0)
-    assert "tab-badge" not in run_tabs
-    assert not re.search(r"<(?:span|b)[^>]*badge[^>]*>\s*\d+\s*</", run_tabs)
+    assert not re.search(r'<nav class="tabs run-tabs"', runs)  # no second row of tabs
 
 
 # 20
-@pytest.mark.parametrize("path", ["/overview", "/runs", "/decisions", "/live"])
+@pytest.mark.parametrize("path", ["/", "/runs", "/decisions", "/live"])  # ticket 34: Run replaces Overview here
 def test_waiting_is_said_once_by_the_banner_and_one_compact_chip_and_now_only_on_live(tmp_path, path):
     folder, r = project_pages(tmp_path)
     html = r.text("/p/proj" + path)
@@ -492,9 +490,10 @@ def test_the_header_form_follows_the_job_of_the_page(tmp_path):
         html = r.text("/p/proj" + path)
         titles[path] = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S).group(1).strip()
         assert "dashboard" not in titles[path].lower(), path
-    assert titles["/overview"] == "Overview" and titles["/runs"] == "Runs" and titles["/settings"] == "Settings"
+    assert titles["/overview"] == "Results" and titles["/runs"] == "Runs" and titles["/settings"] == "Settings"
     assert all(len(t) <= 24 for t in titles.values()), titles  # about the 20ch headline limit
-    overview = r.text("/p/proj/overview")
+    folder2, r2 = one_project(tmp_path / "done", "STOPPED")  # Results exists only for a finished run
+    overview = r2.text("/p/proj/overview")
     assert overview.index("<h1") < overview.index('class="kpis"') < overview.index('class="chart-fig')  # numbers first
     runs = r.text("/p/proj/runs")
     stats = re.search(r'<dl class="header-stats".*?</dl>', runs, re.S).group(0)
@@ -653,7 +652,7 @@ def test_the_matrix_is_one_light_blue_hue_in_five_steps_with_the_star_and_the_da
         assert lightness == ordered and len(set(lightness)) == 5, (mode, lightness)  # monotone
         for n in range(1, 6):
             assert contrast(block[f"--heat-{n}-fg"], block[f"--heat-{n}"]) >= 4.5, (mode, n)
-    folder, r = project_pages(tmp_path)
+    folder, r = project_pages(tmp_path, "STOPPED")  # Results exists only for a finished run (ticket 34)
     html = r.text("/p/proj/overview")
     assert html.count('<span class="best-mark">&#9733; </span>') == 1  # the best cell keeps its star
     assert '<td class="heat-empty" aria-label="no attempt">-</td>' in html  # an empty cell keeps its dash
@@ -671,7 +670,7 @@ def test_charts_keep_thin_gridlines_tabular_labels_rounded_overlays_and_their_da
     for token in ("--chart-line", "--chart-grid", "--chart-axis", "--chart-bg"):
         assert f'css("{token}")' in js
     recorded = json.loads((ROOT / "tests" / "fixtures" / "polish_chart_facts.json").read_text(encoding="utf-8"))
-    folder, r = project_pages(tmp_path, attempts=ALPHA + (("a5", 2, 0.7, None),),
+    folder, r = project_pages(tmp_path, "STOPPED", attempts=ALPHA + (("a5", 2, 0.7, None),),
                               features={"a-base": ["x1"], "a1": ["x1", "x2"], "a2": ["x1", "x3"], "a3": ["x1", "x2"], "a5": ["x1"]})
     for path in CHART_PAGES:
         assert chart_facts(r.text("/p/proj" + path)) == recorded[path], path  # captured before the restyle
@@ -741,7 +740,7 @@ def test_every_page_answers_200_with_the_new_base_template(cockpit_client, tmp_p
     assert 'class="error-state"' in cockpit_client.get("/cycles/nope").get_data(as_text=True)
     folder, r = project_pages(tmp_path)
     for path in PAGES:
-        assert r.get("/p/proj" + path).status_code in (200, 404), path
+        assert r.get("/p/proj" + path).status_code in (200, 302, 404), path  # ticket 34: three old tabs redirect
     (tmp_path / "rd").mkdir()
     root = make_root(tmp_path / "rd")
     rr = root_of(root)
@@ -782,11 +781,22 @@ def test_no_new_python_dependency_no_build_step_and_the_frozen_packages_are_unto
     base = subprocess.run(["git", "merge-base", "HEAD", "6d07230"], cwd=ROOT, capture_output=True, text=True)
     if base.returncode != 0:
         pytest.skip("no git history")
-    frozen = ["evaluation", "registry", "orchestrator", "loop", "pipeline", "engine", "sandbox", "budget", "review", "llm",
-              "kaggle", "bundle", "agents"]
+    # ticket 34: the two folders the ticket allows to change keep a narrow, declared exception; every other one stays empty
+    from test_cockpit_finish_guards import KAGGLE_DECLARED_FILES, ORCHESTRATOR_DECLARED_FILES
+
+    frozen = ["evaluation", "registry", "loop", "pipeline", "engine", "sandbox", "budget", "review", "llm", "bundle", "agents"]
     targets = [f"src/kaggle_agent/{n}" for n in frozen if (ROOT / "src" / "kaggle_agent" / n).exists()] + ["pyproject.toml"]
     diff = subprocess.run(["git", "diff", "--stat", "6d07230", "--", *targets], cwd=ROOT, capture_output=True, text=True)
     assert diff.returncode == 0 and diff.stdout.strip() == "", diff.stdout
+    kaggle = subprocess.run(["git", "diff", "--numstat", "6d07230", "--", "src/kaggle_agent/kaggle"], cwd=ROOT,
+                            capture_output=True, text=True)
+    rows = [line.split("\t") for line in kaggle.stdout.splitlines()]
+    assert kaggle.returncode == 0 and all(r[1] == "0" for r in rows), kaggle.stdout  # additive only
+    assert {Path(r[2]).name for r in rows} <= KAGGLE_DECLARED_FILES
+    orchestrator = subprocess.run(["git", "diff", "--name-only", "6d07230", "--", "src/kaggle_agent/orchestrator"],
+                                  cwd=ROOT, capture_output=True, text=True)
+    assert orchestrator.returncode == 0
+    assert {Path(n).name for n in orchestrator.stdout.split()} <= ORCHESTRATOR_DECLARED_FILES
 
 
 # 36

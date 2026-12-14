@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Run{% endblock %}
+{% block body %}
+{# the Run page (ticket 34): four questions in this order: where are we, what is being done, who won, how it changes.
+   While the run works the block refreshes itself every 5 s; while it waits for you it never does, so a half-written guidance text is not lost. #}
+{% set details_chips = rd_details or none %}
+<div id="run-view" data-state="{{ rd.state }}"{% if rd.state == 'running' %} hx-get="{{ url_for('project_root', run=run.id if run else none) }}" hx-trigger="every 5s" hx-select="#run-view" hx-swap="outerHTML"{% endif %}>
+<h1>Run</h1>
+<p class="help-line" id="run-help"><b>Run</b> is the whole experiment, from the plan to the report. A <b>round</b> is one cycle of ideas inside it.</p>
+{% include "_run_where.html" %}
+{% if question and question.kind != 'guidance' %}{% include "_run_decision.html" %}{% endif %}
+{% include "_run_ideas.html" %}
+{% include "_run_winner.html" %}
+{% if question and question.kind == 'guidance' %}{% include "_run_decision.html" %}{% endif %}
+{% include "_run_history.html" %}
+</div>
+{% include "_details_links.html" %}
+{% endblock %}

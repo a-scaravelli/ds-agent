@@ -4,7 +4,7 @@
 {% block scripts %}<script src="{{ url_for('static', filename='js/flow.js') }}" defer></script>{% endblock %}
 {% block body %}
 <h1>Live</h1>
-<p class="subtitle">What the run is doing, in plain words. The page follows the run by itself.</p>
+<p class="subtitle">What the run is doing, in plain words. The page follows the run by itself. <a href="{{ url_for('project_root') }}">Back to the Run page</a>.</p>
 
 <section class="panel now-next" aria-labelledby="now-h">
 <h2 id="now-h" class="visually-hidden">Now and next</h2>

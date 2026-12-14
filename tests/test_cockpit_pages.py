@@ -53,11 +53,12 @@ def test_the_shell_has_navigation_status_bar_ticker_skip_link_and_landmarks(cock
         assert re.search(r'<div id="live-ticker"[^>]*data-stream-url="/api/events/stream"[^>]*>[^<]*</div>', html), url  # live since ticket 27
         assert 'href="/overview"' in html and "Projects" in html  # ticket 31: the sidebar is global; standalone, Projects is the one project
     html = page(cockpit_client, f"/cycles/{RUN_A}")
-    for label, path in (("Summary", f"/cycles/{RUN_A}"), ("Rounds", f"/cycles/{RUN_A}/rounds"),
+    # ticket 34: no second row of tabs; the same pages are chips of the details strip
+    for label, path in (("Run summary", f"/cycles/{RUN_A}"), ("Rounds", f"/cycles/{RUN_A}/rounds"),
                         ("Attempts", f"/cycles/{RUN_A}/attempts"), ("LLM trace", f"/cycles/{RUN_A}/traces"),
                         ("Report", f"/cycles/{RUN_A}/report"),
                         ("Guidance", f"/cycles/{RUN_A}/guidance")):
-        assert re.search(rf'<a href="{path}"[^>]*>{label}', html), label
+        assert re.search(rf'<a [^>]*href="{path}"[^>]*>{label}', html), label
     bar = html[html.index('<header class="status-bar"'): html.index("</header>")]
     # ticket 31: the bar shows the project folder and the run in plain words (the raw state is in the Live details)
     assert "Project" in bar and RUN_A in bar and "STOPPED" not in bar and "status-succeeded" in bar
@@ -75,7 +76,7 @@ def test_empty_and_error_states(tmp_path):
     empty = tmp_path.resolve() / "empty.db"
     SqliteRegistry(empty).close()
     client = client_for(empty)
-    assert "No project yet" in page(client, "/runs")  # ticket 27: the empty list points to Setup
+    assert "No run yet" in page(client, "/runs")  # ticket 34: the empty list points to the Run page
     assert "No suggestions" in page(client, "/suggestions")
     assert page(client, "/cycles/nope", 404).count('class="error-state"') == 1
     # a cycle without rounds or attempts
@@ -110,18 +111,17 @@ def test_runs_list_shows_one_row_per_cycle_with_its_figures(cockpit_client):
     html = page(cockpit_client, "/runs")
     a, b = row_of(html, f'href="/cycles/{RUN_A}"'), row_of(html, f'href="/cycles/{RUN_B}"')
     text_a, text_b = text_of(a), text_of(b)
-    assert "proj-1" in text_a and "proj-1" in text_b
-    assert "m, v" in text_a  # plan summary: metric and validation, then the models
+    # ticket 34: at most six columns, a one-word badge, percentages, 'Run 1..n' with the id as small text
+    assert "Run 1" in text_a and "Run 2" in text_b
     assert "2 of 4" in text_a and "0 of 5" in text_b
-    assert "0.72" in text_a and "0.5" in text_b  # best score
-    assert "a1-b1" in text_a  # chosen model (the bundle)
-    assert "status-succeeded" in a and "status-running" in b
+    assert "72%" in text_a and "50%" in text_b  # best score as a percentage
+    assert "status-succeeded" in a and "status-running" in b and "<br" not in a
     assert "complete, public 0.68" in text_a and "complete" not in text_b
     # ticket 30: the holdout number shows only after the DS unsealed it
-    assert "0.69" not in text_a and "sealed" in text_a and "0.69" not in text_b and "sealed" in text_b
+    assert "69%" not in text_a and "kept apart" in text_a and "69%" not in text_b and "kept apart" in text_b
     unseal(cockpit_client.application.config["PROJECT_DIR"] / "registry.db")
     unsealed = text_of(row_of(page(cockpit_client, "/runs"), f'href="/cycles/{RUN_A}"'))
-    assert "0.69" in unsealed
+    assert "69%" in unsealed
     assert re.search(r'<input type="search"[^>]*data-filter-input', html)
 
 
@@ -156,7 +156,7 @@ def test_overview_shows_chart_container_fallback_table_protocol_and_limits(cockp
         assert expected in proto_text, expected
     limits = text_of(html[html.index('id="limits-h"'): html.index('id="plan-h"')])
     assert "rounds 4" in limits and "stagnation_k 2" in limits and "candidates 2" in limits
-    assert "Improvement bar" in html and "0.63" in html and "Baseline" in html
+    assert "Score to beat" in html and "0.63" in html and "Baseline" in html
     assert "/abs/path/&lt;b&gt;x&lt;/b&gt;/bundle" in html and "<b>x</b>" not in html
 
 

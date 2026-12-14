@@ -34,7 +34,14 @@ def test_the_slice_is_bounded_so_later_text_cannot_satisfy_the_checks():
 
 
 # 5
-def test_the_test_map_names_existing_tests_for_the_five_cases_of_this_round():
+def test_the_test_map_names_existing_tests_for_the_cases_of_this_round():
+    # ticket 34: the map holds the cases of the current ticket (1..N without gaps), not a fixed five
+    import ast
     import json
     cases = json.loads((ROOT / ".asl" / "test-map.json").read_text(encoding="utf-8"))["cases"]
-    assert sorted(int(k) for k in cases) == [1, 2, 3, 4, 5]
+    assert sorted(int(k) for k in cases) == list(range(1, len(cases) + 1))
+    for key, entries in cases.items():
+        assert entries, key
+        for entry in entries:
+            tree = ast.parse((ROOT / entry["file"]).read_text(encoding="utf-8"))
+            assert entry["name"] in {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}, (key, entry)

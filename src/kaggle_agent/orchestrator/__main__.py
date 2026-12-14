@@ -11,6 +11,7 @@
   ``--request-id``, ``--threshold-k``, ``--reason``): the carry-over reaches the roles (see ``cycles``).
 - ``reproduce``, ``predict``, ``finalize``, ``rerun`` and ``submit --out``: jobs of the cockpit on the persisted
   bundle (see ``bundle_jobs`` and ``rerun``); ``finalize`` and ``rerun`` take the run lock.
+- ``find-competition --query=TEXT``: prints the competitions that match a name or a link (JSON, ticket 34).
 - ``validate-config``, ``preview``, ``profile`` (``--out FILE``): small jobs of the cockpit that write one JSON
   result to ``--out`` (see ``jobs``). ``start`` and ``resume`` take ``--supervised`` (heartbeat, events and
   pause for the cockpit's run controller) and always take the run lock: a second run exits 1 at once.
@@ -98,6 +99,8 @@ def _parser() -> argparse.ArgumentParser:
             p.add_argument("--attempt", required=True, help="id of the attempt")
             p.add_argument("--seed-offset", type=int, default=0, help="0: retry a failed attempt")
             p.add_argument("--decision", default=None, help="id of the rerun decision to mark applied")
+    p = sub.add_parser("find-competition", help="find a competition by name or link (no project needed)")
+    p.add_argument("--query", required=True, help="the name of the competition or its Kaggle link")
     p = sub.add_parser("importance", help="cockpit job: permutation importance of one attempt")
     p.add_argument("--config", required=True, help="path of the TOML configuration file")
     p.add_argument("--attempt", required=True, help="id of the attempt")
@@ -159,7 +162,26 @@ def _write_exit(files: CockpitFiles, code: int, meaning: str) -> None:
                                          "pid": os.getpid()}))
 
 
+def _find_competition(args, deps: Dependencies | None) -> CommandResult:
+    """Ticket 34: print ``{status, matches}`` as JSON. It checks the query itself and never trusts the caller."""
+    from .find_competition import check_query, lookup
+    try:
+        query = check_query(args.query)
+    except ValueError as error:
+        print(json.dumps({"status": "invalid", "matches": [], "error": str(error)}, ensure_ascii=False))
+        return CommandResult(codes.USAGE, ())
+    client = None
+    try:
+        client = (deps or real_dependencies()).kaggle
+    except Exception:  # no token, no library: the answer says Kaggle could not be asked
+        client = None
+    print(json.dumps(lookup(client, query), ensure_ascii=False))
+    return CommandResult(codes.FINISHED, ())
+
+
 def run(args, deps: Dependencies | None) -> CommandResult:
+    if args.command == "find-competition":  # before any project exists: no config
+        return _find_competition(args, deps)
     if args.command == "validate-config":  # reports an invalid file as a result, not as a usage error
         return CommandResult(jobs.run_job(args.command, args.config, args.out, None), ())
     try:

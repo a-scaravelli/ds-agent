@@ -6,7 +6,7 @@ no attempt, one round and attempts whose bundle has no ``describe.json`` (they f
 
 from . import analytics_data, charts, data, glossary
 
-HOLDOUT_WORDS = {"sealed": "Sealed until the end", "ready": "Ready to read at the review", "unsealed": "Unsealed by you"}
+HOLDOUT_WORDS = {"sealed": "Kept apart until the end", "ready": "Ready to read at the review", "unsealed": "Opened by you"}
 
 
 def attempt_rows(src, run_id: str) -> list[dict]:
@@ -36,7 +36,7 @@ def kpis(src, run_id: str, core: dict, rows: list[dict]) -> dict:
         "attempts": {"total": len(attempts), "failed": failed},
         "model": {"name": glossary.family_name(family) if family else glossary.NOT_DESCRIBED_LONG,
                   "help": glossary.family_help(family) if family else None, "described": bool(family)},
-        "holdout": {"state": holdout["state"], "text": HOLDOUT_WORDS.get(holdout["state"], "Sealed until the end")},
+        "holdout": {"state": holdout["state"], "text": HOLDOUT_WORDS.get(holdout["state"], "Kept apart until the end")},
     }
 
 
@@ -106,8 +106,9 @@ def build(src, run_id: str) -> dict:
     series = score_series(core, rows)
     fmt = lambda v: glossary.score_text(v, metric)  # noqa: E731
     line = charts.line_chart(
-        [{"attempt": p["attempt"], "score": p["score"], "failed": p["failed"],
-          "label": f"{p['attempt']}: {fmt(p['score']) if p['score'] is not None else 'failed'}"} for p in series],
+        [{"attempt": f"attempt {n}", "score": p["score"], "failed": p["failed"],  # no candidate code in the main view
+          "label": f"Attempt {n}: {fmt(p['score']) if p['score'] is not None else 'failed'}"}
+         for n, p in enumerate(series, start=1)],
         cards["baseline"]["value"], core["protocol"]["direction"], fmt)
     return {"run_id": run_id, "kpis": cards, "series": series, "line": line, "matrix": matrix(run_id, core, rows, metric),
             "attempt_count": len(series), "described": any(r["describe"] for r in rows)}

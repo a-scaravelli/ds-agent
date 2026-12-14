@@ -16,7 +16,9 @@ is a CLOSED ALLOWLIST, checked on this source by a test:
    ``rerun`` + ``--config --out --attempt <id> --seed-offset <int> --decision <id>``, ``submit`` + ``--config --out``
    (the dry run) and ``submit --config --out --confirm-submit [--expect-sha256 <64 hex>] [--assume-not-sent |
    --adopt-id <id>]``; every id, hash and number is validated by a regular expression or ``int`` BEFORE the spawn, a
-   free text (the reason of a fork) is only ever one argv element; ``("ps", "-o", "lstart=", "-p", str(int(pid)))``;
+   free text (the reason of a fork) is only ever one argv element; ``find-competition --query=<text>`` (ticket 34:
+   no project and no config yet; the text is checked here AND again by the subcommand, and is ONE argv element);
+   ``("ps", "-o", "lstart=", "-p", str(int(pid)))``;
    ``(claude_executable, "auth", "status")``;
 3. ``DEFAULT_ORCHESTRATOR_ARGV`` is exactly ``(sys.executable, "-m", "kaggle_agent.orchestrator")``;
 4. ``orchestrator_argv`` and ``claude_executable`` are constructor parameters only: this file reads no
@@ -50,9 +52,14 @@ DEFAULT_ORCHESTRATOR_ARGV = (sys.executable, "-m", "kaggle_agent.orchestrator")
 RUN_COMMANDS = ("start", "resume")
 BUNDLE_JOBS = ("reproduce", "predict", "finalize", "rerun")
 SUBMIT_JOBS = ("submit-preview", "submit-confirm")
+LOOKUP_COMMANDS = ("find-competition",)  # runs before any project exists: not a job (no folder, config or record)
+QUERY_MAX = 200  # the same limit as ``orchestrator.find_competition.QUERY_MAX`` (a test compares them)
+LOOKUP_STATUSES = ("found", "ambiguous", "not_found", "unavailable", "invalid")
+LOOKUP_TIMEOUT = 30.0
 JOB_COMMANDS = ("validate-config", "profile", "preview", "importance", *BUNDLE_JOBS, *SUBMIT_JOBS)
 HEAVY_JOBS = ("importance", *BUNDLE_JOBS, *SUBMIT_JOBS)
 WRITE_JOBS = ("finalize", "rerun", "submit-confirm")  # the registry is written: refused while a run is active
+SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")  # the competition slug, as ``load_config`` checks it
 ATTEMPT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 SHA256 = re.compile(r"[a-f0-9]{64}")
 HEX_ID = re.compile(r"[a-f0-9]{12,64}")
@@ -512,6 +519,55 @@ class RunController:
         for path in paths[:-KEEP_JOBS]:
             store.remove(path)
             store.remove(path.with_name(path.stem + ".out.json"))
+
+    # -- the competition lookup of the 'New project' card (ticket 34) ---------------------------------------
+
+    @staticmethod
+    def check_query(text) -> str:
+        """The text to look up (a name or a link): one line of 1 to ``QUERY_MAX`` characters, no NUL; else ValueError."""
+        if not isinstance(text, str) or "\0" in text or "\n" in text or "\r" in text:
+            raise ValueError("write the name of the competition or its Kaggle link on one line")
+        clean = text.strip()
+        if not clean:
+            raise ValueError("write the name of the competition or its Kaggle link")
+        if len(clean) > QUERY_MAX:
+            raise ValueError(f"the text is too long: use at most {QUERY_MAX} characters")
+        return clean
+
+    def find_competition(self, text) -> dict:
+        """Ask the orchestrator to find a competition by name or link: ``{status, matches[, message]}``.
+
+        Synchronous (30 s). The web never imports Kaggle: the child process reads the token and asks Kaggle. Any failure
+        of the child is an ``unavailable`` answer in plain words, never an error page.
+        """
+        query = self.check_query(text)
+        query_arg = "--query=" + query
+        unavailable = {"status": "unavailable", "matches": [],
+                       "message": "Kaggle could not be asked just now. Try again, or paste the link of the competition."}
+        try:
+            proc = self._spawn((*self.orchestrator_argv, "find-competition", query_arg), stdout=subprocess.PIPE)
+            try:
+                out, _ = proc.communicate(timeout=LOOKUP_TIMEOUT)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.communicate()
+                return unavailable
+        except OSError:
+            return unavailable
+        try:
+            answer = json.loads(out.decode("utf-8", "replace").strip().splitlines()[-1])
+        except (ValueError, IndexError, AttributeError):
+            return unavailable
+        if not isinstance(answer, dict) or answer.get("status") not in LOOKUP_STATUSES:
+            return unavailable
+        matches = [{"slug": str(m["slug"]), "title": str(m.get("title") or m["slug"])}
+                   for m in answer.get("matches") or []
+                   if isinstance(m, dict) and isinstance(m.get("slug"), str) and SLUG.fullmatch(m["slug"])][:10]
+        result = {"status": answer["status"], "matches": matches}
+        for key in ("message", "error"):
+            if isinstance(answer.get(key), str):
+                result[key] = answer[key][:300]
+        return result
 
     # -- Claude login check ------------------------------------------------------------------------
 

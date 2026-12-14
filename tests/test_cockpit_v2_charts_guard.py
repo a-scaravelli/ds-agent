@@ -80,7 +80,7 @@ def test_no_colour_and_no_inline_style_in_any_stylesheet_template_macro_or_scrip
 # 41
 @pytest.fixture()
 def pages(tmp_path):
-    folder, r = one_project(tmp_path, "AWAITING_PLAN_APPROVAL", attempts=ALPHA + (("a5", 2, 0.7, None),),
+    folder, r = one_project(tmp_path, "STOPPED", attempts=ALPHA + (("a5", 2, 0.7, None),),
                             features={"a-base": ["x1"], "a1": ["x1", "x2"], "a2": ["x1", "x3"], "a3": ["x1", "x2"], "a5": ["x1"]})
     return r
 
