@@ -2,7 +2,7 @@
 
 from flask import current_app, redirect, render_template, request, url_for
 
-from . import analytics_pages, override_pages, report_export
+from . import analytics_pages, override_pages, report_export, run_data, status_api
 from . import data, features_data, flow_data, models_data, overview_data, timeline_data
 from . import audit, decisions, live, store
 from kaggle_agent.proposals import ALLOWED_LIBRARIES
@@ -22,16 +22,35 @@ def register(app) -> None:
 
     @get("/")
     def project_root():
-        return redirect(url_for("overview"))
+        """The Run page (ticket 34): four questions in order, the controls that make sense now, then Details."""
+        src = _source()
+        facts = status_api._facts()
+        run_id = request.args.get("run") or (decisions.cycle_id_of(src) if project() else None)
+        status = facts["status"]
+        events = flow_data.read_events(project())[-2000:]
+        rd = run_data.build(src, project(), facts["controller"], status, run_id, events,
+                            lambda rid: url_for("project_root", run=rid))
+        question = None
+        if status["key"] == "waiting" and run_id == decisions.cycle_id_of(src):
+            try:
+                question = decisions.current_question(src)
+            except Exception:
+                question = None
+        context = _run_context()
+        context["state"] = facts["controller"] if facts["controller"].get("label") else context["state"]
+        return _page("run.html", src, rd["run"], rd=rd, question=question, suppress_banner=True, **context)
 
     @get("/overview")
     def overview():
+        """Results when the run has finished; otherwise one line with a link to Run (always 200)."""
         src = _source()
+        status = status_api._facts()["status"]
         run_id = request.args.get("run") or decisions.cycle_id_of(src)
-        if run_id is None:
-            return _page("overview.html", src, ov=None)
+        if run_id is None or status["key"] != "finished":
+            return _page("overview.html", src, ov=None, finished=False)
         run = data.run_row(src, run_id)
-        return _page("overview.html", src, run, ov=overview_data.build(src, run_id), show_run_tabs=False)
+        return _page("overview.html", src, run, ov=overview_data.build(src, run_id), finished=True,
+                     show_run_tabs=False)
 
     @get("/cycles/<path:cycle_id>/models/<family_slug>")
     def model_family_page(cycle_id, family_slug):
@@ -56,7 +75,13 @@ def register(app) -> None:
     def cycles():
         src = _source()
         q = request.args.get("q") or None
-        return _page("cycles.html", src, runs=data.runs(src, q), q=q or "")
+        rows = data.runs(src, q)
+        for row in rows:  # the metric of each run, so its scores read as percentages (ticket 34)
+            try:
+                row["metric"] = data._core(src, row["id"])["protocol"]["metric"]
+            except Exception:
+                row["metric"] = None
+        return _page("cycles.html", src, runs=rows, q=q or "")
 
     @get("/cycles/<path:cycle_id>/rounds/<path:round_id>")
     def round_view(cycle_id, round_id):
@@ -199,8 +224,8 @@ def register(app) -> None:
 
     @get("/run")
     def run_control():
-        src = _source()
-        return _page("run_control.html", src, **_run_context())
+        """The old run control page: its buttons moved to the Run page (ticket 34)."""
+        return redirect(url_for("project_root"))
 
     @get("/decisions")
     def decisions_page():
@@ -241,7 +266,7 @@ def register(app) -> None:
     @get("/settings")
     def settings_page():
         src = _source()
-        return _page("settings.html", src, **{**_setup_context(), **_run_context()},
+        return _page("settings.html", src, **_setup_context(),
                      entries=audit.timeline(project()) if project() else [])
 
     def _active_run(src):
@@ -249,21 +274,14 @@ def register(app) -> None:
 
     @get("/analytics")
     def analytics_tab():
-        src = _source()
-        run_id = _active_run(src)
-        if run_id is None:
-            return _page("tab_empty.html", src, title="Analytics",
-                         message="Analytics appear when the project has a run with scored attempts.")
-        return current_app.view_functions["analytics_compare"](run_id)
+        """Old project tab: the analytics of the active run, or the Run page when there is none (302)."""
+        run_id = _active_run(_source())
+        return redirect(url_for("analytics_compare", run_id=run_id) if run_id else url_for("project_root"))
 
     @get("/submission")
     def submission_tab():
-        src = _source()
-        run_id = _active_run(src)
-        if run_id is None:
-            return _page("tab_empty.html", src, title="Submission",
-                         message="The submission is prepared once a run has a final result.")
-        return current_app.view_functions["submission_page"](run_id)
+        run_id = _active_run(_source())
+        return redirect(url_for("submission_page", cycle_id=run_id) if run_id else url_for("project_root"))
 
     @get("/environment")
     def environment_page():

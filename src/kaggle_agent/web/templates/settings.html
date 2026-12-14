@@ -3,9 +3,7 @@
 {% block title %}Settings{% endblock %}
 {% block body %}
 <h1>Settings</h1>
-<p class="subtitle">Set the project up and control the run.</p>
-<section aria-labelledby="runctl-h"><h2 id="runctl-h">Run control</h2>
-{% include "_run_control_body.html" %}</section>
+<p class="subtitle">Set the project up. Start, pause, stop and resume the run on the <a href="{{ url_for('project_root') }}">Run page</a>.</p>
 <section aria-labelledby="setup-h"><h2 id="setup-h">Project setup</h2>
 {% include "_setup_body.html" %}</section>
 <section class="panel" aria-labelledby="audit-h"><h2 id="audit-h">What you did in this project</h2>

@@ -6,7 +6,7 @@ no attempt, one round and attempts whose bundle has no ``describe.json`` (they f
 
 from . import analytics_data, charts, data, glossary
 
-HOLDOUT_WORDS = {"sealed": "Sealed until the end", "ready": "Ready to read at the review", "unsealed": "Unsealed by you"}
+HOLDOUT_WORDS = {"sealed": "Kept apart until the end", "ready": "Ready to read at the review", "unsealed": "Opened by you"}
 
 
 def attempt_rows(src, run_id: str) -> list[dict]:
@@ -36,7 +36,7 @@ def kpis(src, run_id: str, core: dict, rows: list[dict]) -> dict:
         "attempts": {"total": len(attempts), "failed": failed},
         "model": {"name": glossary.family_name(family) if family else glossary.NOT_DESCRIBED_LONG,
                   "help": glossary.family_help(family) if family else None, "described": bool(family)},
-        "holdout": {"state": holdout["state"], "text": HOLDOUT_WORDS.get(holdout["state"], "Sealed until the end")},
+        "holdout": {"state": holdout["state"], "text": HOLDOUT_WORDS.get(holdout["state"], "Kept apart until the end")},
     }
 
 

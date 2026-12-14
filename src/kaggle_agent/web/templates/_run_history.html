@@ -1,0 +1,27 @@
+{# question 4: how it changes over time: the best score after each round, one line per run, the baseline dashed #}
+{% set hist = rd.history %}
+<section class="run-block run-history" data-block="history" aria-labelledby="history-block-h">
+<h2 id="history-block-h" class="block-title">How it changes over time</h2>
+{% if not hist.chart %}<p class="muted block-empty">{{ hist.empty }}</p>
+{% else %}
+{% set ch = hist.chart %}
+<figure class="chart-fig" data-chart="history">
+<svg class="chart-svg" viewBox="0 0 {{ ch.width }} {{ ch.height }}" role="img" aria-label="Best score after each round, one line per run">
+{% for t in ch.ticks %}<line class="chart-grid" x1="{{ ch.left }}" x2="{{ ch.right }}" y1="{{ t.y }}" y2="{{ t.y }}"/><text class="chart-tick" x="{{ ch.left - 6 }}" y="{{ t.y + 4 }}" text-anchor="end">{{ t.text }}</text>{% endfor %}
+<line class="chart-axis" x1="{{ ch.left }}" x2="{{ ch.right }}" y1="{{ ch.bottom }}" y2="{{ ch.bottom }}"/>
+{% for x in ch.xlabels %}<text class="chart-tick" x="{{ x.x }}" y="{{ ch.bottom + 16 }}" text-anchor="middle">{{ x.text }}</text>{% endfor %}
+{% if ch.baseline_y is not none %}<line class="chart-baseline-line" x1="{{ ch.left }}" x2="{{ ch.right }}" y1="{{ ch.baseline_y }}" y2="{{ ch.baseline_y }}"/><text class="chart-tick" x="{{ ch.right }}" y="{{ ch.baseline_y - 4 }}" text-anchor="end">simple baseline {{ ch.baseline_label }}</text>{% endif %}
+{% for s in ch.series %}
+{% if s.path %}<path class="series-line series-{{ s.index }}" data-run="{{ s.name }}" d="{{ s.path }}"/>{% endif %}
+{% for p in s.points %}<circle class="series-dot series-{{ s.index }}" cx="{{ p.x }}" cy="{{ p.y }}" r="4"><title>{{ p.label }}</title></circle>{% endfor %}
+{% endfor %}
+</svg>
+<p class="chart-key">{% for s in ch.series %}<span class="key key-series-{{ s.index }}"><span class="key-swatch key-series" aria-hidden="true"></span>{{ s.name }}: {{ s.last }} now</span> {% endfor %}<span class="key key-base"><span class="key-swatch key-dash" aria-hidden="true"></span>simple baseline</span></p>
+<details class="chart-alt"><summary>Table of the same numbers</summary>
+<div class="table-wrap"><table><thead><tr><th>Run</th><th>After round</th><th class="num">Best score so far</th></tr></thead><tbody>
+{% for s in ch.series %}{% for p in s.points %}<tr><td>{{ s.name }}</td><td>{{ loop.index }}</td><td class="num">{{ p.text }}</td></tr>{% endfor %}{% endfor %}
+</tbody></table></div></details>
+<figcaption>The best score after each round. {% if hist.runs > 1 %}One line per run: it shows whether new runs get better or worse.{% else %}The dashed line is the simple baseline to beat.{% endif %}</figcaption>
+</figure>
+{% endif %}
+</section>

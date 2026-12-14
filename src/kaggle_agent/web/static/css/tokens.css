@@ -159,6 +159,13 @@
   --chart-axis: #5b677c;
   --chart-cursor: #2563eb;
   --chart-select: #dce8fd;
+  /* one line per run in the history chart (ticket 34): 3:1 on --chart-bg; the legend names the runs */
+  --series-1: #2563eb;
+  --series-2: #9a5a0a;
+  --series-3: #0f766e;
+  --series-4: #6d28d9;
+  --series-5: #be123c;
+  --series-6: #0f2a5f;
 
   /* matrix: one light-blue hue, five steps, lightness falls as the score rises */
   --heat-1: #eef4ff;
@@ -250,6 +257,12 @@
   --chart-axis: #a9b6cc;
   --chart-cursor: #8cb4ff;
   --chart-select: #22385f;
+  --series-1: #7fa8ff;
+  --series-2: #e5a24a;
+  --series-3: #4fd1c5;
+  --series-4: #b79bff;
+  --series-5: #ff8fa8;
+  --series-6: #d6e5ff;
 
   --heat-1: #1b2c4d;
   --heat-2: #24407a;

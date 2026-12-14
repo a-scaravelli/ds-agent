@@ -17,13 +17,15 @@
     var open = button.getAttribute("aria-expanded") === "true";
     button.setAttribute("aria-expanded", open ? "false" : "true");
     if (detail) { detail.hidden = open; }
+    var step = button.closest(".flow-step");
+    if (step) { step.classList.toggle("is-open", !open); }
   });
 
   function apply(data) {
     data.steps.forEach(function (s) {
       var li = diagram.querySelector('[data-step="' + s.key + '"]');
       if (!li) { return; }
-      li.className = "flow-step flow-" + s.state;
+      li.className = "flow-step flow-" + s.state + (li.querySelector('.flow-btn[aria-expanded="true"]') ? " is-open" : "");
       if (s.current) { li.setAttribute("aria-current", "step"); } else { li.removeAttribute("aria-current"); }
       li.querySelector(".flow-icon").textContent = s.icon;
       li.querySelector(".flow-words").textContent = s.words;

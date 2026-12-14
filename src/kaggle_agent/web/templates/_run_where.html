@@ -1,0 +1,22 @@
+{# question 1: where are we. One line, one bar; when the run waits for you, the ONE loud notice of the page #}
+{% set w = rd.where %}
+<section class="run-block run-where" data-block="where" aria-labelledby="where-h">
+<h2 id="where-h" class="block-title">Where are we</h2>
+{% if w.waiting %}
+{% set waiting_text = w.waiting.text %}{% set waiting_href = '#decision' %}
+{% include "_waiting_banner.html" %}
+{% elif waiting and waiting.saved %}
+{% include "_waiting_banner.html" %}
+{% endif %}
+<p class="where-line" id="where-line">{{ w.line }}</p>
+{% if w.bar %}<p class="where-bar-row"><progress class="where-bar" max="{{ w.max }}" value="{{ w.value }}" aria-label="Rounds done"></progress> <span class="muted">{{ w.value }} of {{ w.max }} rounds done</span></p>{% endif %}
+{% if rd.choices.show %}
+<nav class="run-picker" aria-label="Choose a run">
+{% if rd.choices.prev %}<a class="chip" href="{{ rd.choices.prev }}">Previous run</a>{% endif %}
+<span class="run-picker-label">{{ rd.choices.label }}</span>
+{% if rd.choices.next %}<a class="chip" href="{{ rd.choices.next }}">Next run</a>{% endif %}
+</nav>
+{% endif %}
+{% if rd.explain %}<p class="why" id="run-why">{{ rd.explain.text }}</p>{% endif %}
+{% include "_run_controls.html" %}
+</section>

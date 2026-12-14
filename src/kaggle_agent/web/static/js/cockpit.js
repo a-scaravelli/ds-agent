@@ -288,19 +288,79 @@
   }
 })();
 
-/* New project card of the projects home: one POST, then the Settings tab of the new project. */
+/* New project card of the projects home (ticket 34): the lead types the NAME of the competition or its link, the page asks
+   the cockpit to find it ("Found: <name>"), the lead confirms, then the project is created and its Run page opens. */
 (function () {
   "use strict";
   var form = document.getElementById("new-project-form");
   if (!form) { return; }
+  var message = document.getElementById("new-project-message");
+  var result = document.getElementById("lookup-result");
+
+  function say(text, bad) {
+    message.textContent = text;
+    message.className = "note" + (bad ? " error" : "");
+  }
+
+  function failure(r, fallback) {
+    var e = (r.json || {}).error;
+    return e ? e.message : fallback;
+  }
+
+  function create(match) {
+    say("Creating the project...", false);
+    window.cockpitPost(form.getAttribute("data-url"), { competition: match.slug, title: match.title }).then(function (r) {
+      if (r.status === 200 && r.json && r.json.data) { window.location.href = r.json.data.url; return; }
+      say(failure(r, "The project could not be created."), true);
+    });
+  }
+
+  function choice(match, label) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "primary";
+    button.textContent = label;
+    button.addEventListener("click", function () { create(match); });
+    return button;
+  }
+
+  function show(answer, typed) {
+    result.textContent = "";
+    var matches = answer.matches || [];
+    if (answer.status === "found" && matches.length === 1) {
+      var p = document.createElement("p");
+      p.textContent = "Found: " + matches[0].title;
+      result.appendChild(p);
+      result.appendChild(choice(matches[0], "Yes, create the project"));
+      say("", false);
+    } else if (answer.status === "ambiguous") {
+      say("Several competitions match. Choose yours:", false);
+      var list = document.createElement("ul");
+      list.className = "lookup-choices";
+      matches.forEach(function (m) {
+        var item = document.createElement("li");
+        item.appendChild(choice(m, m.title));
+        list.appendChild(item);
+      });
+      result.appendChild(list);
+    } else if (answer.status === "not_found") {
+      say("I could not find a competition called " + typed + " on Kaggle. Check the spelling or paste its link.", true);
+    } else if (answer.status === "invalid") {
+      say(answer.error || "That is not a competition name or a kaggle.com link.", true);
+    } else {
+      say(answer.message || "Kaggle could not be asked just now.", true);
+      if (matches.length === 1) { result.appendChild(choice(matches[0], "Create the project for " + matches[0].slug)); }
+    }
+  }
+
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-    var message = document.getElementById("new-project-message");
-    window.cockpitPost(form.getAttribute("data-url"), { name: form.elements.name.value }).then(function (r) {
-      if (r.status === 200 && r.json && r.json.data) { window.location.href = r.json.data.url; return; }
-      var e = (r.json || {}).error;
-      message.textContent = e ? e.message : "The project could not be created.";
-      message.className = "note error";
+    var typed = form.elements.name.value.trim();
+    result.textContent = "";
+    say("Looking it up on Kaggle...", false);
+    window.cockpitPost(form.getAttribute("data-lookup-url"), { query: typed }).then(function (r) {
+      if (r.status === 200 && r.json && r.json.data) { show(r.json.data, typed); return; }
+      say(failure(r, "The lookup failed."), true);
     });
   });
 })();

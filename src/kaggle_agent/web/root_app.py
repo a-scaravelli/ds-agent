@@ -128,7 +128,7 @@ class SubApps:
 
 
 def create_root_app(root: ProjectsRoot, registry_factory, journal_mode_of=None, controller_factory=None,
-                    clock=time.time, sse=None, environment=None):
+                    clock=time.time, sse=None, environment=None, lookup_controller=None):
     """Build the dispatcher (a WSGI app with ``.config`` and ``.root_app``) for a projects root.
 
     ``registry_factory(db_path)`` returns a read-only registry (or a stand-in when the file is missing); it is called
@@ -140,7 +140,7 @@ def create_root_app(root: ProjectsRoot, registry_factory, journal_mode_of=None, 
     app.jinja_env.lstrip_blocks = True
     from . import glossary, plain
     for name, fn in (("metric_name", glossary.metric_name), ("score_text", glossary.score_text),
-                     ("family_name", glossary.family_name), ("plain_state", plain.plain_state), ("audit_text", plain.audit_text)):
+                     ("percent", glossary.percent_text), ("family_name", glossary.family_name), ("plain_state", plain.plain_state), ("audit_text", plain.audit_text)):
         app.jinja_env.filters[name] = fn
     token = security.new_token()
     shutdown = threading.Event()
@@ -184,7 +184,7 @@ def create_root_app(root: ProjectsRoot, registry_factory, journal_mode_of=None, 
         finally:
             if registry is not None:
                 registry.close()
-        card["url"] = prefix(project) + "/overview"
+        card["url"] = prefix(project) + "/"
         return card
 
     def get(rule):
@@ -200,21 +200,48 @@ def create_root_app(root: ProjectsRoot, registry_factory, journal_mode_of=None, 
         return jsonify({"api_version": API_VERSION, "warnings": [],
                         "data": {"projects": [card_of(p) for p in root.projects()], "single": root.is_single}})
 
+    @app.route("/api/projects/lookup", methods=["POST"], provide_automatic_options=False)
+    @security.write_guard
+    def lookup_competition():
+        """Find a competition by name or link (ticket 34); the root controller asks the orchestrator, never Kaggle itself."""
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict) or not isinstance(body.get("query"), str):
+            raise ValidationError("query", "is required: the name of the competition or its Kaggle link")
+        try:
+            found = root_controller.find_competition(body["query"])
+        except ValueError as exc:
+            raise ValidationError("query", str(exc)) from None
+        return jsonify({"api_version": API_VERSION, "warnings": [], "data": found})
+
     @app.route("/api/projects", methods=["POST"], provide_automatic_options=False)
     @security.write_guard
     def create_project():
         body = request.get_json(silent=True)
-        if not isinstance(body, dict) or not isinstance(body.get("name"), str):
+        if not isinstance(body, dict):
+            raise ValidationError("name", "is required: the name of the new project")
+        slug = body.get("competition")
+        if slug is not None:  # ticket 34: a competition the lookup found; the title only names the folder
+            if not isinstance(slug, str) or not projects.COMPETITION_SLUG.fullmatch(slug):
+                raise ValidationError("competition", "must be the address of a competition (letters, digits, - and _)")
+            title = body.get("title")
+            if title is not None and (not isinstance(title, str) or len(title) > 300):
+                raise ValidationError("title", "must be a short text")
+            name = ProjectsRoot.folder_name(title, slug)
+        elif isinstance(body.get("name"), str):
+            name = body["name"]
+        else:
             raise ValidationError("name", "is required: the name of the new project")
         try:
-            project = root.create(body["name"])
+            project = root.create(name, competition=slug)
         except FileExistsError:
             return _error(409, "Cannot do that now", "A project with this name (or the same address) already exists.")
         except ValueError as exc:
             raise ValidationError("name", str(exc)) from None
-        audit.record(project.folder, "project.create", None, {"name": project.name})
+        audit.record(project.folder, "project.create", None,
+                     {"name": project.name, **({"competition": slug} if slug else {})})
         return jsonify({"api_version": API_VERSION, "warnings": [],
-                        "data": {"name": project.name, "slug": project.slug, "url": prefix(project) + "/settings"}})
+                        "data": {"name": project.name, "slug": project.slug,
+                                 "url": prefix(project) + ("/" if slug else "/settings")}})
 
     # -- global pages: every project, read only ---------------------------------------------------------
 
@@ -272,7 +299,8 @@ def create_root_app(root: ProjectsRoot, registry_factory, journal_mode_of=None, 
         return render_template("environment.html", side_current="environment", global_view=True,
                                env_cards_url=url_for("environment_cards"))
 
-    env = environment or Environment(RunController(root.lock_folder), root.lock_folder)
+    root_controller = lookup_controller or RunController(root.lock_folder)
+    env = environment or Environment(root_controller, root.lock_folder)
 
     @get("/api/root/environment")
     def environment_cards():

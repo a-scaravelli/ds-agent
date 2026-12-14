@@ -1,0 +1,9 @@
+{# ONE closed 'Details' section at the bottom of Run and Results (ticket 34): every other page as a simple link chip #}
+{% set chips = details_chips or detail_links %}
+<details id="details" class="details-section">
+<summary>Details</summary>
+<p class="note">Everything else about the run, one click away. The pages are the same as before.</p>
+<ul class="chips" aria-label="Detail pages">
+{% for l in chips %}<li><a class="chip" href="{{ l.url }}">{{ l.label }}</a></li>{% endfor %}
+</ul>
+</details>

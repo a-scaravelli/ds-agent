@@ -30,6 +30,7 @@ WAITING_TEXT = {
     "review": "The run is waiting for you: review the final report",
 }
 SLUG_BAD = re.compile(r"[^a-z0-9_-]+")
+COMPETITION_SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")  # as ``load_config`` checks competition.slug
 NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}")
 
 
@@ -95,8 +96,20 @@ class ProjectsRoot:
     def by_slug(self, slug: str) -> Project | None:
         return next((p for p in self.projects() if p.slug == slug), None)
 
-    def create(self, name) -> Project:
-        """A new project folder ``<root>/<name>/cockpit/``; raises ValueError (bad name) or FileExistsError."""
+    @staticmethod
+    def folder_name(title, slug: str) -> str:
+        """A folder name from a competition title: only the characters of ``NAME_OK``, at most 64 long (else the slug)."""
+        text = re.sub(r"[^A-Za-z0-9 ._-]+", " ", str(title or ""))
+        text = re.sub(r"\s+", " ", text).strip(" ._-")[:64].rstrip(" ._-")
+        return text if NAME_OK.fullmatch(text) else slug
+
+    def create(self, name, competition: str | None = None) -> Project:
+        """A new project folder ``<root>/<name>/cockpit/``; raises ValueError (bad name) or FileExistsError.
+
+        With ``competition`` (a slug, checked like ``load_config`` does) the folder also gets a minimal ``config.toml``:
+        the slug and nothing else, so the limits and the protocol are the standard ones and the metric and the target
+        come from the competition. No secret is ever written.
+        """
         if self.is_single:
             raise ValueError("a single project cannot create other projects")
         if not isinstance(name, str) or not NAME_OK.fullmatch(name.strip()) or name.strip().endswith((".", " ")):
@@ -105,7 +118,12 @@ class ProjectsRoot:
         taken = {slugify(n) for n in store.folder_names(self.root)}
         if slugify(clean) in taken:
             raise FileExistsError(clean)
+        if competition is not None and not (isinstance(competition, str) and COMPETITION_SLUG.fullmatch(competition)):
+            raise ValueError("the competition address has letters, digits, dashes or underscores only")
         folder = store.make_project_folder(self.root, clean)
+        if competition is not None:
+            store.write_atomic(folder / "config.toml",
+                               f'[project]\nfolder = "."\n\n[competition]\nslug = "{competition}"\n')
         return next(p for p in self.projects() if p.folder == folder)
 
 

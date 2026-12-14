@@ -1,0 +1,12 @@
+{# question 2: what is being done in the round: one short line per idea (state word, score only when done) #}
+{% set ide = rd.ideas %}
+<section class="run-block run-ideas" data-block="ideas" aria-labelledby="ideas-h">
+<h2 id="ideas-h" class="block-title">What is being done{% if ide.label %} <span class="muted">({{ ide.label | lower }})</span>{% endif %}</h2>
+{% if ide.lines %}
+<ul class="idea-list" id="idea-list">
+{% for l in ide.lines %}
+<li class="idea idea-{{ l.state }}" data-state="{{ l.state }}"><span class="idea-text">{{ l.text }}</span><span class="badge status-{{ {'done': 'succeeded', 'running': 'running', 'todo': 'unknown', 'failed': 'failed'}[l.state] }}">{{ l.words }}</span><span class="idea-score">{% if l.percent %}{{ l.percent }}{% endif %}</span></li>
+{% endfor %}
+</ul>
+{% else %}<p class="muted block-empty">{{ ide.empty }}</p>{% endif %}
+</section>

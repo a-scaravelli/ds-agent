@@ -1,0 +1,36 @@
+{# what the run waits for, answered here: the plan (with a short summary), the guidance after a round, the final review #}
+<section class="run-decision panel" id="decision" aria-labelledby="decision-h">
+{% if question.kind == 'plan' %}
+<h2 id="decision-h">Approve the plan</h2>
+{% set p = rd.plan %}
+<dl class="facts plan-summary" id="plan-summary">
+<dt>Goal</dt><dd>{{ p.goal if p else '-' }}</dd>
+<dt>Score</dt><dd>{{ p.metric if p else '-' }}</dd>
+<dt>How it is checked</dt><dd>{{ p.validation if p else '-' }}</dd>
+<dt>Rounds</dt><dd>{{ p.rounds if p else '-' }}</dd>
+</dl>
+<p><a href="{{ url_for('decisions_page') }}#plan-question">Read the full plan</a></p>
+<p class="note">Approving freezes how results are judged. Nothing is approved for you.</p>
+<div class="toolbar"><button type="button" class="primary" data-post="{{ url_for('writes.decide_plan') }}" data-body='{"action": "approve", "address": {{ question.address }}}' data-after="reload">Approve and start the run</button>
+<a class="button" href="{{ url_for('decisions_page') }}#plan-question">Change the plan</a></div>
+{% elif question.kind == 'guidance' %}
+<h2 id="decision-h">Your guidance after round {{ question.address }}</h2>
+<p class="note">The ideas and the winner of this round are above. Tell the agent what to try next, or let it go on alone.</p>
+<label class="wide-field"><span class="field-label">Guidance for the next round</span><textarea id="guidance-text" rows="5"></textarea></label>
+<div class="toolbar">
+<button type="button" class="primary" data-post="{{ url_for('writes.decide_guidance') }}" data-fields="guidance-text:text" data-body='{"action": "guidance", "address": {{ question.address }}}' data-after="reload">Send guidance</button>
+<button type="button" data-post="{{ url_for('writes.decide_guidance') }}" data-body='{"action": "continue", "address": {{ question.address }}}' data-after="reload">Continue without guidance</button>
+</div>
+{% else %}
+<h2 id="decision-h">Review the final report</h2>
+<p><a href="{{ url_for('report', cycle_id=question.cycle) }}">Open the full report</a></p>
+<div class="toolbar"><button type="button" class="primary" data-dialog="accept-dialog">Accept...</button></div>
+<dialog id="accept-dialog" aria-labelledby="accept-h"><form method="dialog">
+<h2 id="accept-h">Accept the report?</h2><p>The run stops and is finished.</p>
+<label><input type="checkbox" id="accept-confirm"> Yes, accept</label>
+<div class="toolbar"><button value="cancel">Cancel</button>
+<button type="button" id="accept-go" data-post="{{ url_for('writes.decide_review') }}" data-confirm="accept-confirm" data-after="reload">Accept</button></div>
+</form></dialog>
+{% endif %}
+<p id="decision-message" class="note" role="status"></p>
+</section>

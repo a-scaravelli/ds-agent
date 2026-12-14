@@ -1,0 +1,28 @@
+{# question 3: who won the round: ONE card with the model, the features, the weight of each one and the score #}
+{% set win = rd.winner %}
+<section class="run-block run-winner" data-block="winner" aria-labelledby="winner-h">
+<h2 id="winner-h" class="block-title">Who won the round{% if win %} <span class="muted">({{ win.label | lower }})</span>{% endif %}</h2>
+{% if not win %}<p class="muted block-empty">The winner of a round appears here when the round is done.</p>
+{% elif win.none %}<p class="muted block-empty">{{ win.text }}</p>
+{% else %}
+<article class="card winner-card" id="winner-card">
+<p class="winner-model"><b>{{ win.model }}</b>{% if win.idea %} <span class="muted">{{ win.idea }}</span>{% endif %}</p>
+<p class="winner-score"><span class="winner-percent" id="winner-score">{{ win.percent }}</span>
+{% if win.diff is not none %}<span class="winner-diff">{{ win.diff }} over the simple baseline ({{ win.baseline }})</span>{% else %}<span class="muted">no simple baseline to compare with</span>{% endif %}</p>
+<p class="winner-features"><span class="muted">Features it used:</span> {% if win.features_text %}{{ win.features_text }}{% else %}not described by the model{% endif %}{% if win.derived_text %}<br><span class="muted">Made from them:</span> {{ win.derived_text }}{% endif %}</p>
+{% if win.bars %}
+<figure class="chart-fig weight-fig" data-chart="weights">
+<svg class="chart-svg" viewBox="0 0 {{ win.bars.width }} {{ win.bars.height }}" role="img" aria-label="Weight of each feature, largest first">
+{% for r in win.bars.rows %}
+<text class="chart-tick" x="{{ win.bars.label_x }}" y="{{ r.y + win.bars.bar_height / 2 + 4 }}" text-anchor="end">{{ r.label | short(24) }}</text>
+<rect class="weight-bar" x="{{ win.bars.bar_x }}" y="{{ r.y }}" width="{{ r.width }}" height="{{ win.bars.bar_height }}"><title>{{ r.label }}: {{ r.text }}</title></rect>
+<text class="chart-tick" x="{{ r.text_x }}" y="{{ r.y + win.bars.bar_height / 2 + 4 }}">{{ r.text }}</text>
+{% endfor %}
+</svg>
+<figcaption>How much each feature counts: the score drops by this share when the feature is scrambled.</figcaption>
+</figure>
+{% if win.unweighted %}<p class="muted" id="unweighted">Used, weight not measured: {{ win.unweighted | join(', ') }}</p>{% endif %}
+{% else %}<p class="muted" id="no-weights">{{ win.no_weights }}</p>{% endif %}
+</article>
+{% endif %}
+</section>

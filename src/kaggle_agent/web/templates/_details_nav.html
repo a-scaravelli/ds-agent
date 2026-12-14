@@ -1,0 +1,7 @@
+{# a detail page: one line back to Run and the same chips, never a second row of tabs (ticket 34) #}
+<nav class="details-nav" aria-label="Back to Run">
+<a class="back-link" href="{{ url_for('project_root') }}">{{ icon_svg('arrow-right', 16) }}Back to Run</a>
+<ul class="chips" aria-label="Detail pages">
+{% for l in detail_links %}<li><a class="chip" href="{{ l.url }}"{% if request.endpoint == l.endpoint %} aria-current="page"{% endif %}>{{ l.label }}</a></li>{% endfor %}
+</ul>
+</nav>

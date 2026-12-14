@@ -45,7 +45,8 @@
 {% if in_project %}
 <span class="field notify"><button type="button" id="enable-notifications">{{ icon_svg('bell', 16) }}Turn on browser notifications</button>
 <label><input type="checkbox" id="notify-sound"> sound</label>
-<span id="notify-state" class="muted">Off. Asked for only when you press the button.</span></span>
+<span id="notify-state" class="muted">Off. Asked for only when you press the button.</span>
+<span class="muted notify-help">It tells you when the run waits for you.</span></span>
 {% endif %}
 <button type="button" id="theme-toggle" aria-pressed="false">{{ icon_svg('moon', 16) }}Dark theme</button>
 {% if in_project %}
@@ -55,9 +56,10 @@
 <main id="main" tabindex="-1">
 {% from "macros.html" import warnings_box %}
 {% if in_project %}
-{% include "_waiting_banner.html" %}
+{% if not suppress_banner %}{% include "_waiting_banner.html" %}{% endif %}
 {% include "_project_tabs.html" %}
 {% if run and show_run_tabs %}{% include "_run_tabs.html" %}{% endif %}
+{% if is_detail_page and detail_links %}{% include "_details_nav.html" %}{% endif %}
 {% endif %}
 {{ warnings_box(warnings) }}
 {% block body %}{% endblock %}

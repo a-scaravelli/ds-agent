@@ -3,6 +3,9 @@
 
 {% macro score(mean, dispersion=none) %}{% if mean is none %}-{% else %}{{ mean | num }}{% if dispersion is not none %} <span class="muted">&plusmn; {{ dispersion | num(4) }}</span>{% endif %}{% endif %}{% endmacro %}
 
+{# a score as a percentage with a short label and NO plus-minus sign (ticket 34): `pct(0.836)` is 83.6% #}
+{% macro pct(value, metric=none) %}{{ value | percent(metric) }}{% endmacro %}
+
 {% macro hash(value) %}{% if value %}<code title="{{ value }}">{{ value[:12] }}</code>{% else %}-{% endif %}{% endmacro %}
 
 {# an inline SVG line icon from the fixed allowlist of icons.py; aria-hidden, the text next to it is the name #}

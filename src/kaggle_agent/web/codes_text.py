@@ -36,3 +36,20 @@ STATE_TEXT = {
 
 def describe_code(code) -> tuple[str, str]:
     return CODE_TEXT.get(code, ("failed", f"The run ended with the unknown exit code {code}."))
+
+
+# why a run is not going and what to do, in plain words (ticket 34); ``kind`` is the suspension kind of the event log
+REASON_TEXT = {
+    "login": "Claude login expired: run claude auth login in a Terminal, then press Resume.",
+    "quota": "The Claude usage limit was reached, so the run stopped by itself. Nothing was lost: wait until the limit resets, then press Resume.",
+    "suspended": "The run was suspended (quota, rate limit or an expired Claude login). Nothing was lost: check the Claude login in a Terminal, then press Resume.",
+    12: "The lead file (lead.toml) is not valid, so the run could not read your answer. Fix the file or answer from this page, then press Resume.",
+    2: "The run was refused because the settings do not match the project. Open Settings, check them, then press Resume.",
+    13: "The run crashed unexpectedly. The registry is intact: press Resume to continue.",
+    1: "The run could not start or stopped with an error. Check the details under Details, then press Resume.",
+    14: "The run is paused at a safe point, as you asked. Press Resume to continue.",
+    15: "You stopped the run. Nothing was lost: press Resume to continue.",
+    "vanished": "The run process disappeared (it was killed or the machine stopped). The registry is intact: press Resume.",
+    "stale": "The run is alive but has not answered for a while, so it may be stuck. Press Stop, then Resume.",
+    "unknown": "The run stopped for a reason this page does not know. Open Details and read the log, then press Resume.",
+}

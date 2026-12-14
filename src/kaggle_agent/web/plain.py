@@ -13,7 +13,7 @@ STATE_TEXT = {
     "AWAITING_PLAN_APPROVAL": "Waiting for you: approve or change the plan",
     "SPLITTING": "Splitting the data into training and holdout",
     "BASELINE": "Measuring the simple baseline",
-    "ITERATING": "Trying ideas, round by round",
+    "ITERATING": "Trying ideas",
     "AWAITING_GUIDANCE": "Waiting for you: give guidance or continue",
     "REPORTING": "Writing the final report",
     "AWAITING_REVIEW": "Waiting for you: review the final report",
