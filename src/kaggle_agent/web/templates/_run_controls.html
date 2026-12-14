@@ -3,7 +3,7 @@
 {% set c = rd.controls %}
 <section class="run-controls" aria-labelledby="runctl-h">
 <h3 id="runctl-h" class="visually-hidden">Run control</h3>
-<p class="state-row"><span id="state-badge" class="badge status-{{ state.state }}" data-state="{{ state.state }}">{{ state.label }}</span> <span id="state-text" class="muted visually-hidden">{{ state.text }}</span></p>
+<p class="state-row visually-hidden"><span id="state-badge" class="badge status-{{ state.state }}" data-state="{{ state.state }}">{{ state.label }}</span> <span id="state-text" class="muted">{{ state.text }}</span></p>
 <h4 id="state-h" class="visually-hidden">State</h4>
 <h4 id="buttons-h" class="visually-hidden">Actions</h4>
 {% if c.start %}

@@ -264,7 +264,7 @@ def test_every_page_the_error_page_and_the_empty_registry_answer(cockpit_client,
     empty = tmp_path.resolve() / "empty.db"
     SqliteRegistry(empty).close()
     client = client_for(empty)
-    assert "No project yet" in client.get("/runs").get_data(as_text=True)
+    assert "No run yet" in client.get("/runs").get_data(as_text=True)
     assert "No suggestions" in client.get("/suggestions").get_data(as_text=True)
 
 

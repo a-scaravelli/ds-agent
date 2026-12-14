@@ -86,10 +86,12 @@ def test_attempts_and_report_sit_under_the_sub_tabs_with_export_print_and_unseal
     folder, r = _run(tmp_path)
     for path in ("", "/models", "/features", "/attempts", "/report", "/rounds"):
         html = r.text("/p/proj/cycles/alpha-1" + path)
-        tabs = re.search(r'<nav class="tabs run-tabs".*?</nav>', html, re.S)
-        assert tabs, path
-        labels = re.findall(r">([A-Za-z]+)</a>", tabs.group(0))
-        assert labels[:5] == ["Summary", "Models", "Features", "Attempts", "Report"], (path, labels)
+        # ticket 34: no second row of tabs; a 'Back to Run' strip carries the same pages as chips
+        assert not re.search(r'<nav class="tabs run-tabs"', html), path
+        strip = re.search(r'<nav class="details-nav".*?</nav>', html, re.S)
+        assert strip, path
+        labels = re.findall(r'<a class="chip"[^>]*>([^<]+)</a>', strip.group(0))
+        assert {"Models", "Features", "Attempts", "Report", "Run summary"} <= set(labels), (path, labels)
     report = r.text("/p/proj/cycles/alpha-1/report")
     assert "export" in report.lower() and "print" in report.lower()
     assert r.get("/p/proj/cycles/alpha-1/report/print").status_code in (200, 404)
@@ -98,12 +100,13 @@ def test_attempts_and_report_sit_under_the_sub_tabs_with_export_print_and_unseal
 # 37
 def test_analytics_submission_and_settings_keep_their_features(tmp_path):
     folder, r = _run(tmp_path)
-    analytics = r.text("/p/proj/analytics")
-    assert "/p/proj/analytics/compare" in analytics or "compare" in analytics.lower()
-    submission = r.text("/p/proj/submission")
-    assert "submission" in submission.lower()
+    # ticket 34: /analytics and /submission redirect to the detail pages of the active run
+    analytics = r.get("/p/proj/analytics", follow_redirects=True)
+    assert analytics.status_code == 200 and "compare" in analytics.get_data(as_text=True).lower()
+    submission = r.get("/p/proj/submission", follow_redirects=True)
+    assert submission.status_code == 200 and "submission" in submission.get_data(as_text=True).lower()
     settings = r.text("/p/proj/settings")
     assert "Project setup" in settings
-    for needle in ("Start", "Pause", "Stop", "Approve also starts the run"):
-        assert needle in settings, needle
+    for needle in ('id="run-buttons"', 'id="stop-dialog"', "Approve also starts the run"):  # moved to the Run page
+        assert needle not in settings, needle
     assert "audit" in settings.lower()

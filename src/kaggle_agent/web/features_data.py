@@ -57,7 +57,7 @@ def used_features(src, rows: list[dict], best_attempt, project_dir) -> list[dict
     describe = best.get("describe") or {}
     names = [str(n) for n in describe.get("features_used") or []]
     derived = {str(d.get("name")) for d in describe.get("derived_features") or [] if isinstance(d, dict)}
-    bars, _ = run_data.weights(project_dir, best.get("bundle_id")) if best.get("bundle_id") else ([], None)
+    bars, _, _ = run_data.weights(project_dir, best.get("bundle_id")) if best.get("bundle_id") else ([], None, set())
     share = {b["label"]: b["share"] for b in bars}
     if not names:  # the best attempt did not describe itself: the features of the others, then the measured ones
         for r in rows:

@@ -23,7 +23,7 @@
 <body>
 <a class="skip-link" href="#main">Skip to the content</a>
 {% set ep = request.endpoint or '' %}
-{% set is_live = current_tab == 'live' %}
+{% set is_live = current_tab == 'live' or request.endpoint == 'live_page' %}
 <nav class="side-nav" aria-label="Main">
 <p class="brand">kaggle_agent</p>
 <ul>

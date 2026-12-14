@@ -49,27 +49,25 @@ def register(app) -> None:
         if run_id is None or status["key"] != "finished":
             return _page("overview.html", src, ov=None, finished=False)
         run = data.run_row(src, run_id)
-        return _page("overview.html", src, run, ov=overview_data.build(src, run_id), finished=True,
-                     show_run_tabs=False)
+        return _page("overview.html", src, run, ov=overview_data.build(src, run_id), finished=True)
 
     @get("/cycles/<path:cycle_id>/models/<family_slug>")
     def model_family_page(cycle_id, family_slug):
         src = _source()
         run = data.run_row(src, cycle_id)
-        return _page("model_family.html", src, run, fam=models_data.family(src, cycle_id, family_slug),
-                     show_run_tabs=True)
+        return _page("model_family.html", src, run, fam=models_data.family(src, cycle_id, family_slug))
 
     @get("/cycles/<path:cycle_id>/models")
     def models_page(cycle_id):
         src = _source()
         run = data.run_row(src, cycle_id)
-        return _page("models.html", src, run, models=models_data.build(src, cycle_id), show_run_tabs=True)
+        return _page("models.html", src, run, models=models_data.build(src, cycle_id))
 
     @get("/cycles/<path:cycle_id>/features")
     def features_page(cycle_id):
         src = _source()
         run = data.run_row(src, cycle_id)
-        return _page("features.html", src, run, fx=features_data.build(src, cycle_id), show_run_tabs=True)
+        return _page("features.html", src, run, fx=features_data.build(src, cycle_id))
 
     @get("/runs")
     def cycles():

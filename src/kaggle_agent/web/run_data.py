@@ -70,18 +70,21 @@ def _round_lists(src, run_id: str, core: dict) -> tuple[list, int | None]:
         "candidates")
 
 
-def _complete(detail) -> bool:
-    return bool(detail.candidates) and all(c.outcome is not None for c in detail.candidates)
+def _complete(detail, per_round: int | None = None) -> bool:
+    """Every candidate is closed and, when the limit is known, the round has all of them (a round whose last idea was
+    not created yet is still open)."""
+    return bool(detail.candidates) and all(c.outcome is not None for c in detail.candidates) \
+        and (not per_round or len(detail.candidates) >= per_round)
 
 
-def shown_round(rounds: list, running: bool):
+def shown_round(rounds: list, running: bool, per_round: int | None = None):
     """The round to describe: the open one while the run works, else the last complete one (None before any)."""
     if not rounds:
         return None
     last = rounds[-1]
-    if running and not _complete(last):
+    if running and not _complete(last, per_round):
         return last
-    complete = [r for r in rounds if _complete(r)]
+    complete = [r for r in rounds if _complete(r, per_round)]
     return complete[-1] if complete else (last if running else None)
 
 
@@ -98,7 +101,7 @@ def _describe_line(row: dict | None, hypothesis: str | None) -> str:
 
 def ideas(src, run_id: str, core: dict, rows: list[dict], running: bool, metric) -> dict:
     rounds, per_round = _round_lists(src, run_id, core)
-    detail = shown_round(rounds, running)
+    detail = shown_round(rounds, running, per_round)
     if detail is None:
         return {"lines": [], "label": None, "empty": "No round has started yet: the ideas of the first round appear here."}
     by_attempt = {r["attempt"]: r for r in rows}
@@ -134,29 +137,31 @@ def ideas(src, run_id: str, core: dict, rows: list[dict], running: bool, metric)
 
 
 def last_complete_round(src, run_id: str, core: dict):
-    rounds, _ = _round_lists(src, run_id, core)
-    done = [r for r in rounds if _complete(r)]
+    rounds, per_round = _round_lists(src, run_id, core)
+    done = [r for r in rounds if _complete(r, per_round)]
     return (done[-1], 1 + [r.round.id for r in rounds].index(done[-1].round.id)) if done else (None, None)
 
 
-def weights(project_dir, bundle_id) -> tuple[list[dict], str | None]:
-    """``([{label, share}], why_not)``: the weights of the importance file as shares of the positive importance."""
+def weights(project_dir, bundle_id) -> tuple[list[dict], str | None, set]:
+    """``([{label, share}], why_not, measured)``: the weights of the importance file as shares of the positive importance;
+    ``measured`` is every column the file names (a column that did not matter is measured but has no bar)."""
     if not bundle_id or project_dir is None or not store.BUNDLE_ID.fullmatch(str(bundle_id)):
-        return [], "The weights of the features were not worked out for this model."
+        return [], "The weights of the features were not worked out for this model.", set()
     perm = store.read_importance(project_dir, bundle_id)
     if perm is None:
-        return [], "The weights of the features are not available yet."
+        return [], "The weights of the features are not available yet.", set()
     if perm.get("status") == "not_available":
-        return [], "The weights of the features are not available for this model."
+        return [], "The weights of the features are not available for this model.", set()
     rows = [(str(r["feature"]), float(r["importance"])) for r in perm.get("features") or []
             if isinstance(r, dict) and isinstance(r.get("importance"), (int, float)) and r.get("feature") is not None]
     positive = [(name, max(value, 0.0)) for name, value in rows]
     total = sum(v for _, v in positive)
+    measured = {name for name, _ in rows}
     if not rows:
-        return [], "The weights of the features are not available for this model."
+        return [], "The weights of the features are not available for this model.", set()
     if total <= 0:
-        return [], "Scrambling any single feature did not change the score, so no feature stands out."
-    return [{"label": name, "share": value / total} for name, value in positive if value > 0], None
+        return [], "Scrambling any single feature did not change the score, so no feature stands out.", measured
+    return [{"label": name, "share": value / total} for name, value in positive if value > 0], None, measured
 
 
 def winner(src, run_id: str, core: dict, rows: list[dict], metric, project_dir) -> dict | None:
@@ -176,8 +181,8 @@ def winner(src, run_id: str, core: dict, rows: list[dict], metric, project_dir) 
     derived = _derived_names(describe)
     used = _items(describe, "features_used")
     raw_used = [f for f in used if f not in derived]
-    bars, why = weights(project_dir, row.get("bundle_id"))
-    weighted = {b["label"] for b in bars}
+    bars, why, measured = weights(project_dir, row.get("bundle_id"))
+    weighted = measured
     baseline = core["baseline"].mean if core["baseline"] else None
     diff = None if baseline is None else (score - baseline if direction == "max" else baseline - score)
     return {
@@ -192,7 +197,7 @@ def winner(src, run_id: str, core: dict, rows: list[dict], metric, project_dir) 
         "diff_value": diff,
         "bars": charts.weight_bars(bars, lambda v: f"{v * 100:.0f}%") if bars else None,
         "bars_items": bars,
-        "unweighted": [f for f in raw_used if f not in weighted] if bars else [],
+        "unweighted": [f for f in raw_used if f not in weighted] if (bars or weighted) else [],
         "no_weights": why, "bundle_id": row.get("bundle_id"),
     }
 
@@ -204,6 +209,7 @@ def _run_series(src, run_id: str, name: str):
     core = data._core(src, run_id)
     direction = core["protocol"]["direction"]
     setup = data.setup_round_id(run_id)
+    per_round = data.limits_view(src, core["cycle"])["effective"].get("candidates")
     best, points, n = None, [], 0
     for r in core["rounds"]:
         if r.round.id == setup or not r.candidates:
@@ -214,7 +220,7 @@ def _run_series(src, run_id: str, name: str):
             if c.outcome == "succeeded" and point is not None and (
                     best is None or (point.mean > best if direction == "max" else point.mean < best)):
                 best = point.mean
-        if best is not None and _complete(r):
+        if best is not None and _complete(r, per_round):
             points.append({"round": n, "score": best})
     baseline = core["baseline"].mean if core["baseline"] else None
     return {"name": name, "points": points}, baseline, core["protocol"]["metric"]
@@ -268,7 +274,9 @@ def where(src, run: dict | None, status: dict, controller_state: dict | None, ev
     if run is None:
         return {"line": "Nothing has run yet.", "value": 0, "max": 1, "bar": False, "waiting": None}
     total = max(int(run["rounds_planned"] or 0), 0)
-    done = int(run["rounds_done"] or 0)
+    core = data._core(src, run["id"])
+    rounds, per_round = _round_lists(src, run["id"], core)
+    done = sum(1 for r in rounds if _complete(r, per_round))
     state = run["state"]
     step = step_label(src, controller_state, events)
     waiting = None

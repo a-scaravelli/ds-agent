@@ -139,7 +139,7 @@ def test_the_live_ui_has_ticker_timeline_progress_calls_console_and_opt_in_notif
                    'id="call-log"', "Tokens in", "Tokens out", 'id="console"', 'id="enable-notifications"',
                    'id="notify-sound"'):
         assert needle in page, needle
-    assert "waiting for you (your approval of the plan)" in live.get("/run")[1]
+    assert "Waiting for you: approve the plan" in live.get("/")[1]  # ticket 34: the Run page
     chip = live.get("/live")[1]
     assert 'id="run-chip"' in chip
     notify = (STATIC / "notify.js").read_text(encoding="utf-8")

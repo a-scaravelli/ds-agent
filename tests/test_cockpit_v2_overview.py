@@ -18,7 +18,7 @@ def test_the_kpi_cards_say_the_result_in_plain_words(tmp_path):
     html = r.text("/p/proj/overview")
     cards = dict(re.findall(r'data-kpi="(\w+)"><div class="label">[^<]*</div><div class="value">([^<]*)<', html))
     assert cards["best"] == "Accuracy 84%" and cards["baseline"] == "Accuracy 60%"
-    assert cards["attempts"] == "5" and cards["model"] == "XGBoost" and "Sealed until the end" in cards["holdout"]
+    assert cards["attempts"] == "5" and cards["model"] == "XGBoost" and "Kept apart until the end" in cards["holdout"]
     assert "higher is better" in html and "roc_auc" not in html and "xgboost" not in html.replace("/xgboost", "")
     body = r.get("/p/proj/api/runs/alpha-1/overview").get_json()["data"]
     assert body["kpis"]["best"]["value"] == 0.84 and body["kpis"]["direction"] == "max"
@@ -84,7 +84,7 @@ def test_a_lower_is_better_matrix_darkens_the_lower_score(tmp_path):
 
 def test_empty_one_round_and_no_registry_overviews_answer_200(tmp_path):
     folder, r = _run(tmp_path, attempts=())
-    assert "No scored attempt yet" in r.text("/p/proj/overview")
+    assert "Back to Run" in r.text("/p/proj/overview")  # ticket 34: a run with no result is not finished, Results points back to Run
     folder2, r2 = _run(tmp_path / "b", attempts=(("only", 0, 0.7, "lightgbm"),))
     assert "LightGBM" in r2.text("/p/proj/overview")
 

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 from cockpit_v2_helpers import make_root, root_of
-from test_cockpit_finish_guards import FROZEN, PINNED_TOO, SCHEMA
+from test_cockpit_finish_guards import EMPTY_DIFF_PACKAGES, FROZEN, PINNED_TOO, SCHEMA
 from test_orchestrator_guards import PINNED
 
 from kaggle_agent.sandbox.protected import hash_path
@@ -115,7 +115,7 @@ def test_the_frozen_packages_the_schema_and_the_dependencies_are_unchanged():
     deps = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
     assert not [d for d in deps if re.match(r"(?i)(node|npm|sass|tailwind|bootstrap|webpack|vite)", d)]
     try:
-        for target in (["src/kaggle_agent/" + n for n in FROZEN] + ["pyproject.toml"]):
+        for target in (["src/kaggle_agent/" + n for n in EMPTY_DIFF_PACKAGES] + ["pyproject.toml"]):  # ticket 34: kaggle and orchestrator have declared files
             out = subprocess.run(["git", "diff", "--stat", "origin/main", "--", target], cwd=ROOT, capture_output=True,
                                  text=True, timeout=60)
             if out.returncode == 0:

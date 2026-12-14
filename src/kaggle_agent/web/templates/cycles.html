@@ -7,6 +7,7 @@
 {% if not runs %}
 <div class="empty empty-state" role="status"><strong>No run yet</strong><span class="empty-line">Start the first run on the Run page; it appears here.</span>
 <a class="button primary" href="{{ url_for('project_root') }}">Open the Run page</a></div>
+<p class="note">Project setup: <a href="{{ url_for('setup') }}">Setup</a>; the old run control: <a href="{{ url_for('run_control') }}">Run control</a>.</p>
 {% else %}
 {% set status_word = {'succeeded': 'finished', 'running': 'running', 'waiting': 'waiting', 'failed': 'failed', 'unknown': 'stopped'} %}
 <dl class="header-stats" aria-label="Runs in numbers">
@@ -25,7 +26,7 @@
 <div class="table-fit">
 <table id="runs-table" data-filterable>
 <thead><tr>
-<th data-sort="text"><button class="sort" type="button">Run</button></th>
+<th class="plan-col" data-sort="text"><button class="sort" type="button">Run</button></th>
 <th data-sort="text"><button class="sort" type="button">Status</button></th>
 <th data-sort="number"><button class="sort" type="button">Rounds</button></th>
 <th class="num" data-sort="number"><button class="sort" type="button">Best result</button></th>
@@ -35,7 +36,7 @@
 <tbody>
 {% for r in runs %}
 <tr data-status="{{ r.status }}" data-text="{{ (r.id ~ ' ' ~ (r.project_id or '') ~ ' ' ~ r.plan.metric ~ ' ' ~ r.plan.validation ~ ' ' ~ r.plan.models | join(' ') ~ ' ' ~ r.state ~ ' ' ~ (r.notes | map(attribute='text') | join(' ')) ~ ' ' ~ (r.tags | join(' '))) | lower }}">
-<td class="run-label plan-cell"><a href="{{ url_for('project_root', run=r.id) }}">Run {{ loop.index }}</a><small>{{ r.id }}</small>{% for t in r.tags %} <span class="tag">{{ t }}</span>{% endfor %}</td>
+<td class="run-label plan-cell"><a href="{{ url_for('project_root', run=r.id) }}">Run {{ loop.index }}</a><small><a href="{{ url_for('cycle', cycle_id=r.id) }}">{{ r.id }}</a></small>{% for t in r.tags %} <span class="tag">{{ t }}</span>{% endfor %}</td>
 <td>{{ badge(r.status, status_word[r.status]) }}</td>
 <td data-value="{{ r.rounds_done }}"><progress max="{{ r.rounds_planned }}" value="{{ r.rounds_done }}" aria-label="rounds done"></progress> <span class="muted">{{ r.rounds_done }} of {{ r.rounds_planned }}</span></td>
 <td class="num" data-value="{{ r.best.mean if r.best else '' }}">{{ r.best.mean | percent(r.metric) if r.best else '-' }}</td>
@@ -46,9 +47,9 @@
 </tbody>
 </table>
 </div>
-<details class="note"><summary>How the program judges an improvement</summary>
+<details class="note table-wrap"><summary>How the program judges an improvement</summary>
 {% for r in runs %}{% set rule = r.improvement_rule %}
-<p class="note" id="rule-{{ r.id }}"><b>Run {{ loop.index }}</b>: {{ rule.text }}{% if rule.threshold_k is not none and rule.baseline_noise is not none %} Here: threshold_k {{ rule.threshold_k | num }} &times; baseline noise {{ rule.baseline_noise | num(4) }} = bar {{ rule.bar | num(4) }}{% if rule.difference is not none %}; difference of the chosen attempt {{ rule.difference | num(4) }}{% endif %}.{% endif %}</p>
+<p class="note wrap" id="rule-{{ r.id }}"><b>Run {{ loop.index }}</b>: {{ rule.text }}{% if rule.threshold_k is not none and rule.baseline_noise is not none %} Here: threshold_k {{ rule.threshold_k | num }} &times; baseline noise {{ rule.baseline_noise | num(4) }} = bar {{ rule.bar | num(4) }}{% if rule.difference is not none %}; difference of the chosen attempt {{ rule.difference | num(4) }}{% endif %}.{% endif %}</p>
 {% endfor %}
 </details>
 {% endif %}

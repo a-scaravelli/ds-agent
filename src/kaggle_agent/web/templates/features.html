@@ -13,13 +13,18 @@
 {% if fx.used %}
 <ul class="features-used">{% for f in fx.used %}<li><span>{{ f.name }}{% if f.derived %} <span class="muted">(made from other features)</span>{% endif %}</span><span class="muted">{% if f.weight %}weight {{ f.weight }}{% else %}weight not measured{% endif %}</span></li>{% endfor %}</ul>
 {% else %}<p class="muted">The best attempt did not list its features.</p>{% endif %}
+{% if fx.importance_chart %}
+<section aria-labelledby="imp-h"><h3 id="imp-h">What the best model relies on</h3>
+{{ effect_chart(fx.importance_chart, "How much the score drops when a feature is scrambled: right of the line, the model needs it; left, it is better off without.", fx.importance) }}</section>
+{% else %}<p class="note" id="imp-h">How much the best model relies on each feature appears here once the importance check has run.</p>{% endif %}
 </section>
 <section class="panel" id="group-effects" aria-labelledby="groups-h"><h2 id="groups-h">What each group changes</h2>
 <p class="note" id="groups-rule">{{ fx.rule }}</p>
 {% if fx.ablation_chart %}
+<section aria-labelledby="abl-h"><h3 id="abl-h">Attempts with a feature group against attempts without it</h3>
 {{ effect_chart(fx.ablation_chart, "Right of the line, attempts that used the group scored better; left of it, worse.", fx.ablation) }}
-<p class="note">{{ fx.caveat }}</p>
-{% else %}<p class="muted">{{ fx.message or "No group can be compared yet." }}</p>{% endif %}
+<p class="note">{{ fx.caveat }}</p></section>
+{% else %}<p class="muted" id="abl-h">{{ fx.message or "No group can be compared yet." }}</p>{% endif %}
 </section>
 {% endif %}
 {% endblock %}

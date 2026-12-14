@@ -290,7 +290,7 @@ def all_page_urls(run=RUN_A):
         f"/cycles/{run}/attempts", f"/cycles/{run}/traces", f"/cycles/{run}/traces/3",
         f"/cycles/{run}/report", f"/cycles/{run}/guidance", "/attempts/a1", "/suggestions",
         # ticket 27: the cockpit pages
-        "/live", "/run", "/decisions", "/setup", "/environment", "/audit", "/settings", "/analytics", "/submission",
+        "/", "/live", "/decisions", "/setup", "/environment", "/audit", "/settings",  # ticket 34: /run, /analytics and /submission redirect
         f"/cycles/{run}/models", f"/cycles/{run}/features",
         # ticket 29: the performance analytics pages
         "/attempts/a1/analytics", f"/runs/{run}/compare", f"/runs/{run}/compare?sort=score&order=desc&q=trees",

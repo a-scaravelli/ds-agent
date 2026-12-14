@@ -106,8 +106,9 @@ def build(src, run_id: str) -> dict:
     series = score_series(core, rows)
     fmt = lambda v: glossary.score_text(v, metric)  # noqa: E731
     line = charts.line_chart(
-        [{"attempt": p["attempt"], "score": p["score"], "failed": p["failed"],
-          "label": f"{p['attempt']}: {fmt(p['score']) if p['score'] is not None else 'failed'}"} for p in series],
+        [{"attempt": f"attempt {n}", "score": p["score"], "failed": p["failed"],  # no candidate code in the main view
+          "label": f"Attempt {n}: {fmt(p['score']) if p['score'] is not None else 'failed'}"}
+         for n, p in enumerate(series, start=1)],
         cards["baseline"]["value"], core["protocol"]["direction"], fmt)
     return {"run_id": run_id, "kpis": cards, "series": series, "line": line, "matrix": matrix(run_id, core, rows, metric),
             "attempt_count": len(series), "described": any(r["describe"] for r in rows)}

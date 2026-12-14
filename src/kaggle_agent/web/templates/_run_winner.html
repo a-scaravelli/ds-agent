@@ -6,7 +6,7 @@
 {% elif win.none %}<p class="muted block-empty">{{ win.text }}</p>
 {% else %}
 <article class="card winner-card" id="winner-card">
-<p class="winner-model"><b>{{ win.model }}</b>{% if win.idea %} <span class="muted">{{ win.idea }}</span>{% endif %}</p>
+<p class="winner-model"><b>{{ win.model }}</b></p>
 <p class="winner-score"><span class="winner-percent" id="winner-score">{{ win.percent }}</span>
 {% if win.diff is not none %}<span class="winner-diff">{{ win.diff }} over the simple baseline ({{ win.baseline }})</span>{% else %}<span class="muted">no simple baseline to compare with</span>{% endif %}</p>
 <p class="winner-features"><span class="muted">Features it used:</span> {% if win.features_text %}{{ win.features_text }}{% else %}not described by the model{% endif %}{% if win.derived_text %}<br><span class="muted">Made from them:</span> {{ win.derived_text }}{% endif %}</p>

@@ -173,7 +173,7 @@ class Root:
         return self.client.post(path, json=body if body is not None else {}, headers=headers)
 
     def text(self, path):
-        response = self.get(path)
+        response = self.get(path, follow_redirects=True)  # ticket 34: /analytics and /submission redirect
         assert response.status_code == 200, (path, response.status_code)
         return response.get_data(as_text=True)
 
@@ -209,7 +209,7 @@ def event(n, type_, **data):
 
 
 
-PAGES = ["/overview", "/live", "/decisions", "/runs", "/analytics", "/submission", "/settings", "/setup", "/run", "/audit",
+PAGES = ["/", "/overview", "/live", "/decisions", "/runs", "/analytics", "/submission", "/settings", "/setup", "/run", "/audit",
          "/cycles/alpha-1", "/cycles/alpha-1/models", "/cycles/alpha-1/features", "/cycles/alpha-1/attempts",
          "/cycles/alpha-1/report", "/cycles/alpha-1/rounds", "/cycles/alpha-1/guidance", "/cycles/nope"]
 

@@ -46,7 +46,7 @@ def test_every_write_endpoint_refuses_missing_wrong_foreign_and_bad_host_request
 # 36
 def test_a_form_token_is_accepted_like_the_header_and_a_get_never_writes(live_clean):
     before = cockpit_snapshot(live_clean)
-    for path in ("/overview", "/live", "/run", "/decisions", "/setup", "/environment", "/audit", "/api/run",
+    for path in ("/overview", "/live", "/", "/decisions", "/setup", "/environment", "/audit", "/api/run",
                  "/api/events", "/api/console", "/api/audit", "/api/notes", "/api/decisions/pending",
                  "/api/config"):
         assert live_clean.get(path)[0] == 200, path

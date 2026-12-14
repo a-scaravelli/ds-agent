@@ -48,7 +48,7 @@ def test_home_lists_one_card_per_project_folder_and_a_new_project_card(tmp_path)
     assert "Accuracy 55%" in cards["beta"]
     assert re.search(r"<dt>Runs</dt><dd>1</dd>", cards["alpha"])
     assert 'id="new-project"' in html and "New project" in html and 'id="new-project-form"' in html
-    assert "/p/alpha/overview" in html
+    assert "/p/alpha/" in html  # ticket 34: the card opens the Run page
     for raw in ("STOPPED", "ITERATING", "SPLITTING"):
         assert raw not in html
 
@@ -125,7 +125,7 @@ def test_project_option_is_one_project_whatever_the_folder_name_and_old_urls_wor
         old, new = client.get(path), client.get(f"/p/{slug}{path}")
         assert old.status_code == 200 and old.get_json()["data"] == new.get_json()["data"]
     home = client.get("/").get_data(as_text=True)
-    assert name in home and f"/p/{slug}/overview" in home
+    assert name in home and f"/p/{slug}/" in home
     token = app.config["CSRF_TOKEN"]
     posted = client.post("/api/settings", json={"auto_resume": False},
                          headers={"X-CSRF-Token": token, "Origin": "http://localhost"})

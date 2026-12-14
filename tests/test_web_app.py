@@ -36,14 +36,14 @@ def test_runs_list_shows_every_cycle_with_its_data(web_client):
     for cycle_id in (EMPTY, MAIN, CHILD):
         assert f'href="/cycles/{cycle_id}"' in html
     # ticket 31: the state is shown in plain words (the raw names are in the Live details)
-    assert "proj-1" in html and "Trying ideas, round by round" in html and "The agent is writing the plan" in html
+    assert "Trying ideas, round by round" not in html and "Run 1" in html  # ticket 34: plain words
     assert "3 of 12" in html and "0 of 10" in html
 
 
 def test_empty_registry_shows_a_message():
     with SqliteRegistry() as reg:
         html = page(create_app(reg).test_client(), "/runs")
-    assert "No project yet" in html and "Open Setup" in html  # ticket 27: setup mode
+    assert "No run yet" in html and "Open the Run page" in html  # ticket 34: the empty list points to Run
 
 
 def test_overview_lists_the_rounds_in_the_chart_table_and_the_bundles(web_client):

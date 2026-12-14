@@ -529,6 +529,8 @@ ORCHESTRATOR_LITERALS = {"start", "resume", "validate-config", "profile", "previ
                          "--supervised", "--out", "--attempt", "--job"}
 # ticket 30: the bundle, submit and fork shapes; every value after them is a validated ``*args`` / ``*extra`` tail
 ORCHESTRATOR_LITERALS |= {"fork", "reproduce", "predict", "finalize", "rerun", "submit"}
+# ticket 34: the lookup of a competition (its own closed tuple LOOKUP_COMMANDS; its one free element is ``query_arg``)
+ORCHESTRATOR_LITERALS |= {"find-competition"}
 ORCHESTRATOR_STARRED = {"args", "extra"}  # the argv tails built by ``_job_args`` and ``_fork_args`` (regex-validated)
 
 
@@ -586,7 +588,7 @@ def _check_argv(arg: ast.AST, line: int) -> list[str]:
             if isinstance(element, ast.Starred) and isinstance(element.value, ast.Name) \
                     and element.value.id in ORCHESTRATOR_STARRED:
                 continue  # a tail validated against the closed shapes by ``_job_args`` / ``_fork_args``
-            if isinstance(element, ast.Name) and element.id in ("command", "kind", "attempt", "job_id"):
+            if isinstance(element, ast.Name) and element.id in ("command", "kind", "attempt", "job_id", "query_arg"):
                 continue  # validated against the closed tuples RUN_COMMANDS / JOB_COMMANDS at the top of the function
             if isinstance(element, ast.Call) and getattr(element.func, "id", "") == "str" and \
                     len(element.args) == 1 and isinstance(element.args[0], (ast.Name, ast.Attribute)):
@@ -602,12 +604,12 @@ def test_the_web_controller_spawns_only_the_closed_list_of_commands():
     tree = ast.parse(source)
     spawns = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
               and n.func.attr == "_spawn"]
-    assert len(spawns) == 5  # ps, the run (and the fork), the jobs (importance and the others) and the claude check
+    assert len(spawns) == 6  # ps, the run (and the fork), the jobs, the claude check and (ticket 34) the lookup
     # (c) the default command is exactly (sys.executable, -m, kaggle_agent.orchestrator)
     default = next(n for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == "DEFAULT_ORCHESTRATOR_ARGV")
     assert ast.unparse(default.value) == "(sys.executable, '-m', 'kaggle_agent.orchestrator')"
     # the commands are the closed tuples
-    names = ("RUN_COMMANDS", "BUNDLE_JOBS", "SUBMIT_JOBS", "JOB_COMMANDS")  # tuples of literals and earlier tuples
+    names = ("RUN_COMMANDS", "BUNDLE_JOBS", "SUBMIT_JOBS", "JOB_COMMANDS", "LOOKUP_COMMANDS")  # tuples of literals and earlier tuples
     values: dict = {}
     for n in tree.body:
         if isinstance(n, ast.Assign) and n.targets[0].id in names:
@@ -616,7 +618,8 @@ def test_the_web_controller_spawns_only_the_closed_list_of_commands():
                       "BUNDLE_JOBS": ("reproduce", "predict", "finalize", "rerun"),
                       "SUBMIT_JOBS": ("submit-preview", "submit-confirm"),
                       "JOB_COMMANDS": ("validate-config", "profile", "preview", "importance", "reproduce", "predict",
-                                       "finalize", "rerun", "submit-preview", "submit-confirm")}
+                                       "finalize", "rerun", "submit-preview", "submit-confirm"),
+                      "LOOKUP_COMMANDS": ("find-competition",)}
     # (d) the two seams are constructor parameters, and nothing else passes them
     init = next(n for c in tree.body if isinstance(c, ast.ClassDef) and c.name == "RunController"
                 for n in c.body if isinstance(n, ast.FunctionDef) and n.name == "__init__")
@@ -642,6 +645,13 @@ def test_the_allowlist_guard_detects_a_violation():
     assert any("literal tuple" in p for p in found) and any("environ" in p for p in found)
     good = "class C:\n    def f(self, pid):\n        self._spawn(('ps', '-o', 'lstart=', '-p', str(int(pid))))\n"
     assert _spawn_violations(good) == []
+    # ticket 34: the lookup shape is accepted, a free-text element is not
+    lookup = ("class C:\n    def f(self, text):\n        query_arg = '--query=' + text\n"
+              "        self._spawn((*self.orchestrator_argv, 'find-competition', query_arg))\n")
+    assert _spawn_violations(lookup) == []
+    free = ("class C:\n    def f(self, text):\n"
+            "        self._spawn((*self.orchestrator_argv, 'find-competition', text))\n")
+    assert any("not allowed" in p for p in _spawn_violations(free))
 
 
 def test_only_wrappers_build_and_service_touch_the_event_log():
