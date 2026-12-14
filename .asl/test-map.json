@@ -2,36 +2,346 @@
  "cases": {
   "1": [
    {
-    "file": "tests/test_cockpit_v2_docs.py",
-    "name": "test_the_readme_the_api_document_and_the_design_note_cover_cockpit_v2"
+    "file": "tests/test_cockpit_simple_nav.py",
+    "name": "test_a_project_that_never_ran_has_two_tabs_a_big_start_and_four_placeholder_blocks"
    }
   ],
   "2": [
    {
-    "file": "tests/test_docs_memory_slice.py",
-    "name": "test_the_ticket_31_section_is_intact_and_the_docs_test_keeps_all_four_checks"
+    "file": "tests/test_cockpit_simple_nav.py",
+    "name": "test_the_tabs_while_a_run_is_going_have_no_second_row"
    }
   ],
   "3": [
    {
-    "file": "tests/test_docs_memory_slice.py",
-    "name": "test_the_slice_is_bounded_so_later_text_cannot_satisfy_the_checks"
+    "file": "tests/test_cockpit_simple_nav.py",
+    "name": "test_the_tabs_while_waiting_paused_suspended_or_failed_are_run_and_settings"
    }
   ],
   "4": [
    {
-    "file": "tests/test_cockpit_v2_docs.py",
-    "name": "test_the_readme_the_api_document_and_the_design_note_cover_cockpit_v2"
-   },
-   {
-    "file": "tests/test_cockpit_v2_docs.py",
-    "name": "test_the_test_map_holds_exactly_the_cases_of_this_ticket_and_no_older_test_pins_the_old_count"
+    "file": "tests/test_cockpit_simple_nav.py",
+    "name": "test_results_appears_only_when_finished_and_sits_on_the_right"
    }
   ],
   "5": [
    {
+    "file": "tests/test_cockpit_simple_nav.py",
+    "name": "test_the_detail_pages_hang_under_one_closed_details_section"
+   }
+  ],
+  "6": [
+   {
+    "file": "tests/test_cockpit_simple_nav.py",
+    "name": "test_the_old_project_tabs_redirect_and_no_route_is_deleted"
+   }
+  ],
+  "7": [
+   {
+    "file": "tests/test_cockpit_simple_run.py",
+    "name": "test_a_project_with_no_run_has_four_blocks_in_order_each_with_one_line"
+   }
+  ],
+  "8": [
+   {
+    "file": "tests/test_cockpit_simple_run.py",
+    "name": "test_with_one_run_the_page_opens_that_run_with_no_list_filter_or_selector"
+   }
+  ],
+  "9": [
+   {
+    "file": "tests/test_cockpit_simple_run.py",
+    "name": "test_with_three_runs_a_selector_and_one_line_per_run"
+   }
+  ],
+  "10": [
+   {
+    "file": "tests/test_cockpit_simple_run.py",
+    "name": "test_question_one_is_one_line_and_one_bar_with_labels"
+   }
+  ],
+  "11": [
+   {
+    "file": "tests/test_cockpit_simple_run.py",
+    "name": "test_question_two_is_three_short_lines_with_a_percentage_only_when_done"
+   }
+  ],
+  "12": [
+   {
+    "file": "tests/test_cockpit_simple_run.py",
+    "name": "test_question_three_is_one_card_with_weights_sorted_and_the_difference_from_the_baseline"
+   }
+  ],
+  "13": [
+   {
+    "file": "tests/test_cockpit_simple_run.py",
+    "name": "test_question_four_is_a_line_chart_with_a_dashed_baseline_and_one_line_per_run"
+   }
+  ],
+  "14": [
+   {
+    "file": "tests/test_cockpit_simple_controls.py",
+    "name": "test_each_state_shows_only_the_buttons_that_make_sense"
+   }
+  ],
+  "15": [
+   {
+    "file": "tests/test_cockpit_simple_controls.py",
+    "name": "test_a_suspended_or_failed_run_says_why_and_what_to_do"
+   },
+   {
+    "file": "tests/test_cockpit_simple_controls.py",
+    "name": "test_a_run_that_vanished_and_a_stale_heartbeat_are_explained"
+   }
+  ],
+  "16": [
+   {
+    "file": "tests/test_cockpit_simple_controls.py",
+    "name": "test_waiting_for_you_is_one_loud_notice_with_the_duration_and_the_button_inside"
+   }
+  ],
+  "17": [
+   {
+    "file": "tests/test_cockpit_simple_controls.py",
+    "name": "test_the_plan_is_approved_on_the_run_page_next_to_a_short_summary"
+   }
+  ],
+  "18": [
+   {
+    "file": "tests/test_cockpit_simple_controls.py",
+    "name": "test_the_guidance_step_has_a_wide_box_with_the_label_above_and_two_buttons"
+   }
+  ],
+  "19": [
+   {
+    "file": "tests/test_cockpit_simple_words.py",
+    "name": "test_the_removed_jargon_is_absent_from_the_main_views"
+   }
+  ],
+  "20": [
+   {
+    "file": "tests/test_cockpit_simple_words.py",
+    "name": "test_run_and_round_are_explained_once_in_one_line"
+   }
+  ],
+  "21": [
+   {
+    "file": "tests/test_cockpit_simple_words.py",
+    "name": "test_scores_are_percentages_with_a_short_label"
+   }
+  ],
+  "22": [
+   {
+    "file": "tests/test_cockpit_simple_pages.py",
+    "name": "test_the_runs_table_has_at_most_six_columns_one_word_status_and_no_horizontal_scroll"
+   }
+  ],
+  "23": [
+   {
+    "file": "tests/test_cockpit_simple_pages.py",
+    "name": "test_the_live_step_boxes_are_wide_with_the_label_above_the_value_and_the_structure_is_kept"
+   }
+  ],
+  "24": [
+   {
+    "file": "tests/test_cockpit_simple_pages.py",
+    "name": "test_the_same_model_written_in_different_ways_is_one_row"
+   }
+  ],
+  "25": [
+   {
+    "file": "tests/test_cockpit_simple_pages.py",
+    "name": "test_the_features_page_has_two_parts_and_never_suggests_the_second_is_the_full_list"
+   }
+  ],
+  "26": [
+   {
+    "file": "tests/test_cockpit_simple_create.py",
+    "name": "test_a_competition_found_by_name_is_confirmed_and_creates_a_project_with_the_standard_setup"
+   }
+  ],
+  "27": [
+   {
+    "file": "tests/test_cockpit_simple_create.py",
+    "name": "test_a_kaggle_link_gives_the_slug"
+   },
+   {
+    "file": "tests/test_cockpit_simple_create.py",
+    "name": "test_a_link_on_another_host_is_refused_in_plain_words"
+   },
+   {
+    "file": "tests/test_cockpit_simple_create.py",
+    "name": "test_with_no_token_the_slug_of_a_link_is_still_offered"
+   }
+  ],
+  "28": [
+   {
+    "file": "tests/test_cockpit_simple_create.py",
+    "name": "test_not_found_ambiguous_and_unavailable_say_so_and_create_nothing"
+   },
+   {
+    "file": "tests/test_cockpit_simple_create.py",
+    "name": "test_the_home_page_asks_for_a_name_or_a_link_and_never_for_a_secret"
+   },
+   {
+    "file": "tests/test_cockpit_simple_create.py",
+    "name": "test_both_endpoints_reject_a_missing_token_or_a_bad_origin"
+   },
+   {
+    "file": "tests/test_cockpit_simple_create.py",
+    "name": "test_the_controller_refuses_a_bad_text_before_any_spawn"
+   },
+   {
+    "file": "tests/test_cockpit_simple_create.py",
+    "name": "test_the_query_reaches_argv_as_one_element_and_both_limits_are_equal"
+   },
+   {
+    "file": "tests/test_cockpit_simple_create.py",
+    "name": "test_the_subcommand_checks_the_query_itself_and_never_builds_a_client"
+   }
+  ],
+  "29": [
+   {
+    "file": "tests/test_cockpit_simple_nav.py",
+    "name": "test_a_project_that_never_ran_answers_overview_with_a_link_back_and_shows_start"
+   }
+  ],
+  "30": [
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_the_winner_gets_its_importance_at_the_end_of_every_round_with_guidance"
+   },
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_a_pause_for_guidance_every_two_rounds_gets_all_three_transitions_and_a_resume_recomputes_nothing"
+   },
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_a_forked_run_never_fails_and_each_round_gets_a_file_or_a_marker"
+   },
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_a_round_cut_short_gets_no_winner_and_an_empty_next_round_is_ignored"
+   },
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_the_rows_equal_a_manual_job_on_the_same_columns_and_partitions"
+   },
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_the_job_start_total_follows_the_cut_of_partitions"
+   }
+  ],
+  "31": [
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_a_failing_step_records_not_available_and_the_round_goes_on"
+   },
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_the_time_limit_writes_a_partial_result"
+   },
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_the_run_page_says_not_available_and_answers_200"
+   }
+  ],
+  "32": [
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_scores_selection_and_the_registry_do_not_change_with_the_step_on_or_off"
+   },
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_the_step_reads_no_holdout_and_writes_nothing_to_the_registry"
+   },
+   {
+    "file": "tests/test_cockpit_finish_guards.py",
+    "name": "test_the_frozen_packages_are_byte_identical_and_the_registry_schema_is_unchanged"
+   },
+   {
+    "file": "tests/test_cockpit_finish_guards.py",
+    "name": "test_kaggle_is_additive_only_and_orchestrator_changes_only_the_declared_files"
+   },
+   {
+    "file": "tests/test_cockpit_v2_guards.py",
+    "name": "test_the_frozen_packages_the_schema_and_the_dependencies_are_unchanged"
+   },
+   {
+    "file": "tests/test_cockpit_polish_style.py",
+    "name": "test_no_new_python_dependency_no_build_step_and_the_frozen_packages_are_untouched"
+   },
+   {
+    "file": "tests/test_orchestrator_guards.py",
+    "name": "test_the_frozen_and_untouched_packages_keep_their_pinned_hashes"
+   }
+  ],
+  "33": [
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_the_real_chain_resolves_check_pause_through_both_delegations_and_a_pause_is_honoured"
+   },
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_the_cap_stops_a_slow_model_with_a_patched_clock_and_an_unsupervised_run_has_no_pause_check"
+   },
+   {
+    "file": "tests/test_round_importance.py",
+    "name": "test_only_a_stored_iterating_state_is_a_round_end"
+   }
+  ],
+  "34": [
+   {
+    "file": "tests/test_kaggle_search.py",
+    "name": "test_the_fake_client_matches_title_and_slug_deterministically"
+   },
+   {
+    "file": "tests/test_kaggle_search.py",
+    "name": "test_the_real_client_reads_slug_and_title_and_drops_duplicates"
+   },
+   {
+    "file": "tests/test_kaggle_search.py",
+    "name": "test_a_failing_library_gives_a_sanitized_error_without_token_or_raw_message"
+   },
+   {
+    "file": "tests/test_kaggle_search.py",
+    "name": "test_a_client_without_the_method_raises_not_supported"
+   },
+   {
+    "file": "tests/test_kaggle_search.py",
+    "name": "test_the_new_search_adds_lines_only"
+   }
+  ],
+  "35": [
+   {
+    "file": "tests/test_cockpit_simple_pages.py",
+    "name": "test_the_markup_contract_is_additive_and_the_moved_controls_are_in_the_run_page"
+   }
+  ],
+  "36": [
+   {
+    "file": "tests/test_cockpit_simple_pages.py",
+    "name": "test_every_page_answers_in_both_themes_and_the_new_style_rules_hold"
+   }
+  ],
+  "37": [
+   {
+    "file": "tests/test_cockpit_simple_run.py",
+    "name": "test_the_page_follows_the_run_only_while_it_is_running"
+   }
+  ],
+  "38": [
+   {
+    "file": "tests/test_cockpit_simple_docs.py",
+    "name": "test_the_readme_note_the_api_document_and_the_manual_checklist_exist"
+   },
+   {
+    "file": "tests/test_cockpit_simple_docs.py",
+    "name": "test_the_test_map_holds_the_cases_of_this_ticket_and_the_literal_line_of_ticket_31_is_still_there"
+   },
+   {
     "file": "tests/test_docs_memory_slice.py",
-    "name": "test_the_test_map_names_existing_tests_for_the_five_cases_of_this_round"
+    "name": "test_the_test_map_names_existing_tests_for_the_cases_of_this_round"
    }
   ]
  }

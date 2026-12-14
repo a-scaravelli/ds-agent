@@ -1327,3 +1327,46 @@ string, `data-*` attribute, id and form name of the pages is kept (the markup on
 (`web/icons.py`). One geometry detail of the Models page changed: the data of `charts.compare_bar` keeps its meaning,
 but its drawing width is now 224 units (one unit is one pixel) instead of 100, so a flat bar is not stretched.
 The Content-Security-Policy is unchanged (`font-src 'self'`).
+
+
+## Simple run page (ticket 34)
+
+The Run page and the redirects are pages, not JSON; the JSON changes are these.
+
+### POST /api/projects/lookup (projects root)
+
+Finds a competition from its name or a Kaggle link, for the New project card. Body `{"query": "<text>"}`: one line of 1 to 200
+characters, no NUL; CSRF token and Origin guarded like every write (403 without them), 400 for a bad text. The root controller runs
+`find-competition --query=<text>` in a child process (the web never imports Kaggle; the token is read there, never typed in the page)
+and answers within 30 seconds. It writes nothing and creates no project.
+
+```json
+{"api_version": 1, "warnings": [], "data": {"status": "found", "matches": [{"slug": "titanic", "title": "Titanic - Machine Learning from Disaster"}]}}
+```
+
+`status` is `found` (one match), `ambiguous` (several: the page asks the lead to pick one), `not_found`, `unavailable` (Kaggle could not be
+asked: no token or no network; for a link `matches` still holds the slug read from the link, and `message` says so in plain words) or
+`invalid` (a link that is not a `kaggle.com` / `www.kaggle.com` competition link; `error` says why). `message` and `error` are plain
+sentences.
+
+### POST /api/projects (extended)
+
+Still takes `{"name": "..."}`. It also takes `{"competition": "<slug>", "title": "<name>"}`: the slug is checked with the same
+pattern as `load_config`, the title only names the folder (the usual project name rules). The project folder gets a minimal
+`config.toml` (`[project] folder = "."` and `[competition] slug = ...`), so limits and protocol are the standard ones and the metric
+and target come from the competition; one audit entry `project.create`. The answer's `url` is the Run page of the new project (`/p/<slug>/`)
+for a competition and the Settings page for a plain name. 409 when the project or the same address exists.
+
+### Redirects of the project pages
+
+`GET /` of a project is the Run page (`?run=<id>` chooses another run; an unknown id is the usual 404 page). `GET /overview` is Results
+when the run has finished and otherwise a short page with a link to Run (always 200). `GET /run` answers 302 to the Run page;
+`GET /analytics` and `GET /submission` answer 302 to the analytics and submission pages of the active run, or to the Run page when there
+is none. No other route changed.
+
+### The importance file: `not_available`
+
+`analytics/importance/<bundle>.json` (`importance` job and the round-end step) has `status` `done`, `time_limit` or, new in ticket 34,
+`not_available`: `{"v": 1, "bundle_id": ..., "attempt": ..., "status": "not_available", "reason": "<short text>", "features": []}`, written when
+the round-end step failed (the round itself never fails). The step also uses `repeats` 2 and at most 2 partitions and 20 columns; the file
+records the `partitions` and `repeats` really used. The Run page says in one plain line that the weights are not available.
