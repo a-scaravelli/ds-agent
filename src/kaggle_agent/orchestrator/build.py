@@ -43,6 +43,7 @@ from .events import NULL, Emitter
 from .finalize import make_ds_report_hook
 from .lead_file import FileLeadInput, Ledger, make_plan_hook
 from .overrides_registry import OverridingRegistry
+from .round_importance import RoundImportanceRegistry
 from .steering import steering_roles
 from .metric import infer_metric
 from .project import (
@@ -175,12 +176,13 @@ def resolve_project(config: Config, deps: Dependencies) -> ProjectState:
 
 
 def build_context(config: Config, deps: Dependencies, cockpit: CockpitFiles | None = None,
-                  emitter: Emitter = NULL) -> Built:
+                  emitter: Emitter = NULL, round_importance: bool = True) -> Built:
     """Create the project on the first call, then build the context; creates the cycle if missing.
 
     With ``cockpit`` (a supervised run) the registry given to everything except ``start_cycle`` is an
     ``EventingRegistry`` (events, pause, effective limits), the roles, the writer and the runner
     factory emit events, and the lead input also reads the web decisions. Without it nothing changes.
+    ``round_importance=False`` switches off the weights of the round winner (ticket 34; tests compare both).
     """
     paths = config.paths
     state = read_project(paths)
@@ -218,6 +220,9 @@ def build_context(config: Config, deps: Dependencies, cockpit: CockpitFiles | No
         # ticket 30: the DS overrides are honoured by EVERY run, supervised or not
         registry = OverridingRegistry(registry, files, emitter if cockpit is not None else None,
                                       state.cycle_id, first_cycle)
+        if round_importance:  # ticket 34: the weights of the winner of every round, never failing the round
+            registry = RoundImportanceRegistry(registry, config, state.cycle_id, deps.sandbox,
+                                               protocol.direction == "maximize")
         engine = EvaluationEngine(registry, state.cycle_id, protocol)
         client = deps.llm()
         if client.on_call is not None:

@@ -32,6 +32,7 @@ from pathlib import Path
 import time
 
 from .errors import DailyLimitReachedError, ScoreTimeoutError
+from .errors import KaggleError
 from .models import (
     STATUS_PENDING,
     CompetitionInfo,
@@ -41,6 +42,7 @@ from .models import (
     SubmissionSpec,
 )
 from .submission import validate_submission
+from .models import CompetitionHit
 
 DEFAULT_DOWNLOAD_ROOT = Path("data")
 
@@ -94,6 +96,14 @@ class KaggleClient(ABC):
     @abstractmethod
     def get_submission(self, competition: str, submission_id: str) -> SubmissionRecord:
         """The current state of one submission, with its score once complete."""
+
+    def search_competitions(self, query: str, limit: int = 5) -> tuple[CompetitionHit, ...]:
+        """Competitions whose name matches ``query`` (ticket 34): ``(slug, title)`` pairs, best match first.
+
+        NOT abstract: a client that cannot search keeps working and raises ``KaggleError`` here. A read only
+        call: it needs no accepted rules and changes nothing.
+        """
+        raise KaggleError("search is not supported")
 
     # -- submission ----------------------------------------------------------
 

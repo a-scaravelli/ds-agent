@@ -62,7 +62,8 @@ def _bundle_of(registry, attempt_id: str) -> str:
 
 
 def compute_importance(config, attempt_id: str, job_id: str | None, sandbox, max_seconds: float = DEFAULT_MAX_SECONDS,
-                       max_features: int = MAX_FEATURES, repeats: int = REPEATS) -> dict:
+                       max_features: int = MAX_FEATURES, repeats: int = REPEATS,
+                       max_partitions: int | None = None) -> dict:
     paths = config.paths
     state = read_project(paths)
     if state is None:
@@ -80,6 +81,8 @@ def compute_importance(config, attempt_id: str, job_id: str | None, sandbox, max
     frame = pd.read_csv(paths.data / state.train_file)
     split = FrozenSplit.create(frame, protocol)
     parts = [p for p in split.partitions() if p.repetition == 0]
+    if max_partitions is not None:  # the round-end step (ticket 34) uses fewer partitions; the cut is shared by everything below
+        parts = parts[:max_partitions]
     policy = SandboxPolicy(timeout_seconds=config.runtime.bundle_timeout, hidden_paths=(paths.registry,))
     runner = BundleRunner(sandbox, policy, loaded, target_column=state.target, input_kind=state.input_kind)
     metric = get_metric(protocol.metric)

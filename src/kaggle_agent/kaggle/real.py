@@ -63,6 +63,7 @@ from .errors import (
     RulesNotAcceptedError,
 )
 from .interface import DEFAULT_DOWNLOAD_ROOT, KaggleClient, _utc_now, sha256_of_file
+from .models import CompetitionHit
 from .models import (
     STATUS_PENDING,
     CompetitionInfo,
@@ -332,6 +333,20 @@ class RealKaggleClient(KaggleClient):
             if str(item.ref) == str(submission_id):
                 return self._record(competition, item)
         raise KaggleError(f"submission '{submission_id}' not found in the list of Kaggle")
+
+    def search_competitions(self, query: str, limit: int = 5) -> tuple[CompetitionHit, ...]:
+        """The competitions that match ``query`` (library ``competitions_list(search=...)``, ticket 34).
+
+        In ``kaggle==2.2.4`` the answer has ``.competitions``, each with ``.ref`` (the URL of the competition,
+        whose last path piece is the slug) and ``.title``. Errors go through ``_call`` (sanitized).
+        """
+        response = self._call(query, self._api.competitions_list, search=query, page_size=max(20, limit * 4))
+        hits: list[CompetitionHit] = []
+        for item in getattr(response, "competitions", None) or []:
+            slug = str(getattr(item, "ref", "") or "").rstrip("/").rsplit("/", 1)[-1]
+            if slug and all(h.slug != slug for h in hits):
+                hits.append(CompetitionHit(slug, str(getattr(item, "title", "") or slug)))
+        return tuple(hits[:limit])
 
     # -- submission ----------------------------------------------------------
 
