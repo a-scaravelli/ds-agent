@@ -127,7 +127,8 @@ def test_not_found_ambiguous_and_unavailable_say_so_and_create_nothing(tmp_path)
     ambiguous = lookup(r, "titanic")
     assert ambiguous["status"] == "ambiguous" and {m["slug"] for m in ambiguous["matches"]} == {"titanic-a", "spaceship-titanic"}
     assert sorted(p.name for p in folder.iterdir() if p.is_dir()) == []
-    broken, _, _ = world(tmp_path / "b", mode="broken") if (tmp_path / "b").mkdir() is None else None
+    (tmp_path / "b").mkdir()
+    broken, _, _ = world(tmp_path / "b", mode="broken")
     answer = lookup(broken, NAME)
     assert answer["status"] == "unavailable" and answer["matches"] == [] and "HTTP 500" not in json.dumps(answer)
 
